@@ -7,7 +7,7 @@ Notes live next to each video as `<video>.comments.json`; scene cuts as `<video>
   notes.py list PATH...              open notes of every video under PATH (files or folders)
       --all                          include notes marked done
       --timeline-fps 24 --timeline-start 01:00:00:00
-                                     also print the matching Resolve timeline timecode
+                                     also print the matching editing-timeline timecode
                                      (assumes the render covers the timeline from its start)
       --json                         machine-readable output
   notes.py frames VIDEO [--id ID]... [--all] [--out DIR]
