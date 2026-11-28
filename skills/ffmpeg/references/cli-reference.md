@@ -1,6 +1,6 @@
 # ffmpeg / ffprobe CLI reference
 
-Checked against `ffmpeg -h full` on FFmpeg 9.0.2. Option position matters:
+Checked against `ffmpeg -h full` on FFmpeg 9.1. Option position matters:
 an option applies to the **next** `-i` (input options) or the **next output file**
 (output options).
 

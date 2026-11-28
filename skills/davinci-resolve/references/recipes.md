@@ -3,7 +3,7 @@
 Job scripts for `bash scripts/resolve-run.sh job.py`. The names they use without defining —
 `resolve`, `project`, `mp`, `OUT`, `ARGS`, `need`, `import_media`, `place`, `render`, … — are
 injected by the runner (see the table in [SKILL.md](../SKILL.md#injected-namespace)).
-Recipes marked *verified* were run against Resolve Studio 21.1.0 and rechecked on 21.1.2; the rest follow the 21.1
+Recipes marked *verified* were run against Resolve Studio 21.1.0 and rechecked on 21.1.2 and 21.2.0; the rest follow the 21.1+
 stub and are unverified — check return values.
 
 ## Contents
@@ -255,7 +255,8 @@ bash scripts/resolve-run.sh -c 'print(project.GetRenderPresetList()); print(proj
 
 For a picture of the current frame: `tl.SetCurrentTimecode(...)` then
 `project.ExportCurrentFrameAsStill(OUT + "/f.png")` and Read the PNG. For the delivered file,
-`ffprobe` it and pull frames with `ffmpeg -ss <t> -i out.mp4 -frames:v 1 f.png`.
+import it back and read `GetClipProperty()`, then pull frames with
+`clip.ExportFrame(<offset>, {"outputType": "file", "filePath": OUT + "/f.jpg"})`.
 
 ## Running inside Resolve (free edition)
 

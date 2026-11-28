@@ -1,6 +1,6 @@
 # Encoders and quality settings
 
-Available in Homebrew FFmpeg 9.0.2 (`ff.sh --check` shows the live list):
+Available in Homebrew FFmpeg 9.1 (`ff.sh --check` shows the live list):
 libx264, libx265, libsvtav1, libvpx-vp9, h264/hevc/prores_videotoolbox, prores_ks,
 aac, aac_at, libopus, libmp3lame, flac, pcm_*. Not built in: libfdk_aac, libaom-av1
 (use libsvtav1), NVENC/QSV (not on a Mac).
@@ -30,7 +30,7 @@ Bitrate targets instead of quality (streaming caps, size budgets): `-b:v 8M
 | Instagram/TikTok Reels | 1080x1920, H.264, 30 fps, `-crf 20`, AAC 128–256k, ≤ 90 s for Reels |
 | Web embed | H.264 `-crf 23 -preset slow`, `-movflags +faststart`. Optional VP9/AV1 alternative |
 | Apple devices | HEVC `-tag:v hvc1` or H.264. Avoid 4:2:2 and 4:4:4 |
-| Editors (Resolve/FCP/Premiere) | ProRes 422 / HQ MOV, or DNxHR `-c:v dnxhd -profile:v dnxhr_hq -pix_fmt yuv422p` (MOV/MXF), constant frame rate |
+| Editors (FCP/Premiere/Avid) | ProRes 422 / HQ MOV, or DNxHR `-c:v dnxhd -profile:v dnxhr_hq -pix_fmt yuv422p` (MOV/MXF), constant frame rate |
 | Proxies | ProRes Proxy at half resolution, or H.264 540p `-crf 23 -preset veryfast -g 1`-ish short GOPs for scrubbing |
 
 ## Audio

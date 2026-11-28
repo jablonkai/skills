@@ -2,22 +2,19 @@
 
 `S` is this skill's `scripts/` directory.
 
-## Cut to music in DaVinci Resolve
+## Cut to music with timeline markers
 ```bash
 python3 $S/aubio_tool.py beats music.wav --out beats.csv
 python3 $S/export_markers.py beats.csv --format resolve-json --select bars --out bars.json \
     --fps 25 --offset 0          # offset = where the music clip starts on the timeline, in s
 ```
-Then use the davinci-resolve skill's helper. Pass `--fps` as the timeline frame rate,
-so that same-frame merging matches Resolve:
-```python
-import json
-for m in json.load(open("bars.json")):
-    R.marker(m["seconds"], m["name"], m["color"], m["note"], m["duration"])
-```
-Without scripting, use `--format resolve-edl --fps 25 --tc-start 01:00:00:00`, then
-Timeline ▸ Import ▸ Timeline Markers from EDL. The `--tc-start` value must equal the
-timeline's start timecode.
+Pass `--fps` as the timeline frame rate, so that same-frame merging and the marker
+durations (in frames) match the timeline. Each JSON entry becomes one marker at
+`seconds` from the timeline start.
+
+For an editor that imports marker EDLs instead, use
+`--format resolve-edl --fps 25 --tc-start 01:00:00:00` and import the file as timeline
+markers. The `--tc-start` value must equal the timeline's start timecode.
 
 For a faster cut, use `--select all`: downbeats come out red and the other beats
 blue. For every second beat, use `--select every:2`.

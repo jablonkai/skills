@@ -1,7 +1,7 @@
 # ffmpeg gotchas
 
 Read before writing raw ffmpeg commands. Each item is a mistake that produces a
-file that *looks* fine (exit 0, plays) but is wrong. All checked on FFmpeg 9.0.2.
+file that *looks* fine (exit 0, plays) but is wrong. All checked on FFmpeg 9.1.
 
 ## Cutting and seeking
 

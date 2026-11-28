@@ -1,7 +1,7 @@
 # DaVinci Resolve scripting — gotchas
 
 Everything here was reproduced against **DaVinci Resolve Studio 21.1.0** (sections 4, 7 and 11
-rechecked on 21.1.2) through
+rechecked on 21.1.2; sections 4, 7 and 9 on 21.2.0) through
 `scripts/resolve-run.sh`. Most of what a model remembers about this API comes from the
 18–20 era README and blog posts, and several of those habits now fail silently.
 
@@ -80,7 +80,7 @@ equivalent and is not deprecated.
 ## 4. Import
 
 - **`MediaPool.ImportMedia([{"FilePath": p}])` — the README's canonical form — returns
-  `None` for ordinary files in 21.1.0–21.1.2.** It is meant for image sequences (`%04d` +
+  `None` for ordinary files in 21.1.0–21.2.0.** It is meant for image sequences (`%04d` +
   `StartIndex`/`EndIndex`). For files, `MediaStorage.AddItemListToMediaPool([{"media": p}])`
   works; `ImportMedia([p1, p2])` (path list) is the fallback. `import_media()` does this.
 - Import lands in the Media Pool's **current folder** — `SetCurrentFolder(bin)` first.
@@ -126,11 +126,16 @@ Media Pool folder.
 
 ## 7. Fusion compositions
 
-- **`TimelineItem.AddFusionComp()` returns a composition that is never rendered** (21.1.0–21.1.2):
-  tools built on it look right, `ExportFusionComp` shows them wired, but the Edit page and
-  renders ignore them. `ImportFusionComp(path)` works — `overlay_text()` imports
+- **`TimelineItem.AddFusionComp()` returns a composition that is never rendered** (21.1.0–21.1.2;
+  fixed in 21.2.0, where a Text+ merged in it renders): on 21.1 tools built on it look right,
+  `ExportFusionComp` shows them wired, but the Edit page and renders ignore them.
+  `ImportFusionComp(path)` works on both — `overlay_text()` imports
   [assets/text-overlay.comp](../assets/text-overlay.comp), whose `MediaIn1` rebinds to the host
   clip.
+- **Text placed low in a clip whose resolution differs from the timeline's can vanish**
+  (21.2.0): on a 720p clip in a UHD timeline, `overlay_text()` at `center=(0.5, 0.15)` rendered
+  nothing while `(0.5, 0.5)` showed; on a 1080p clip in a 1080p timeline the default position
+  renders. Check a still, and match the timeline resolution to the footage when you can.
 - Live edits to a comp that is already attached do render: a title's comp
   (`item.GetFusionCompByIndex(1)`), or one you imported.
 - Find tools with `comp.FindTool("Text1")` (name) or `comp.FindToolByID("TextPlus")` (type);
@@ -158,6 +163,11 @@ Media Pool folder.
 
 ## 9. Rendering
 
+- **Don't render from the startup *Untitled Project*** (21.2.0). In that never-saved project
+  the render format reads `{'format': 'unknown'}`, `SetCurrentRenderFormatAndCodec` returns
+  `False` for every pair until a preset is loaded, and `AddRenderJob()` made Resolve quit — twice
+  in a row. A named project (`pm.CreateProject(name)` / `LoadProject`) renders normally;
+  `render()` refuses the Untitled Project with an error.
 - `LoadRenderPreset` **overwrites** format, codec and settings — load the preset first, then
   `SetCurrentRenderFormatAndCodec`, then `SetRenderSettings`.
 - Format is the **extension key** (`'mp4'`, `'mov'`); codec is the **value** of

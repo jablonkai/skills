@@ -298,7 +298,7 @@ class Helpers:
 
         Uses ImportFusionComp with assets/text-overlay.comp: TimelineItem.AddFusionComp()
         returns a composition that is not the one Resolve renders (21.1.0–21.1.2), so tools built
-        on it never reach the output. Returns the TextPlus tool for further styling.
+        on it never reach the output; ImportFusionComp works on 21.1 and 21.2. Returns the TextPlus tool for further styling.
         """
         path = comp_path or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                                          "assets", "text-overlay.comp")
@@ -331,6 +331,10 @@ class Helpers:
         The finished job is removed from the queue unless keep_job=True.
         """
         p = self.project
+        if p.GetName() == "Untitled Project":
+            # 21.2: AddRenderJob() in the never-saved startup project made Resolve quit.
+            raise ResolveError("render() refuses the startup 'Untitled Project' (AddRenderJob there "
+                               "crashed Resolve 21.2); create or load a named project first")
         tl = self.use_timeline(tl) if tl else self.current_timeline()
         bad = set('/:\\*?"<>|') & set(name or tl.GetName())
         if bad:
@@ -339,7 +343,15 @@ class Helpers:
         if preset:
             need(p.LoadRenderPreset(preset), f"LoadRenderPreset({preset!r}) — see project.GetRenderPresetList()")
         if format:
-            need(p.SetCurrentRenderFormatAndCodec(format, codec), f"SetCurrentRenderFormatAndCodec({format!r}, {codec!r})")
+            ok = p.SetCurrentRenderFormatAndCodec(format, codec)
+            if not ok and not preset:
+                # A project whose render format reads 'unknown' refuses every format/codec
+                # until some preset has been loaded once.
+                presets = p.GetRenderPresetList() or []
+                base = "H.264 Master" if "H.264 Master" in presets else (presets[0] if presets else None)
+                if base and p.LoadRenderPreset(base):
+                    ok = p.SetCurrentRenderFormatAndCodec(format, codec)
+            need(ok, f"SetCurrentRenderFormatAndCodec({format!r}, {codec!r})")
         os.makedirs(target_dir, exist_ok=True)
         s = {"SelectAllFrames": True, "TargetDir": os.path.abspath(target_dir)}
         if name:

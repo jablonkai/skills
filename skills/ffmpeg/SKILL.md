@@ -1,9 +1,9 @@
 ---
 name: ffmpeg
-description: 'Cut, convert and process video and audio with the ffmpeg/ffprobe CLI: lossless keyframe-aware trims and joins, H.264/HEVC/AV1/ProRes delivery encodes and proxies (VideoToolbox too), files or folders, two-pass loudnorm to a LUFS target, burned-in or soft subtitles, 9:16 versions with blurred fill, watermarks, crossfades, GIF/WebM loops, contact sheets, frame grabs, speed changes and audio extract/replace, ffprobe-checked. Also for writing or debugging any ffmpeg command or filtergraph (xfade timebase errors, missing filters). Use for "trim this without re-encoding", "join these clips", "normalize to -16 LUFS", "burn the SRT in", "make a vertical version", "turn this into a GIF", "thumbnail grid", "4x timelapse". Not for HandBrake presets or disc rips (handbrake), Apple Compressor settings (compressor), a Resolve/Final Cut/FilmCraft timeline (davinci-resolve, final-cut-pro, filmcraft), gyro stabilization (gyroflow), beat or pitch analysis (aubio), recording or streaming (obs), multitrack mixing (soundcraft).'
+description: 'Cut, convert and process video and audio with the ffmpeg/ffprobe CLI: lossless keyframe-aware trims and joins, H.264/HEVC/AV1/ProRes delivery encodes and proxies (VideoToolbox too), files or folders, two-pass loudnorm to a LUFS target, burned-in or soft subtitles, 9:16 versions with blurred fill, watermarks, crossfades, GIF/WebM loops, contact sheets, frame grabs, speed changes and audio extract/replace, ffprobe-checked. Also for writing or debugging any ffmpeg command or filtergraph (xfade timebase errors, missing filters). Use for "trim this without re-encoding", "join these clips", "normalize to -16 LUFS", "burn the SRT in", "make a vertical version", "turn this into a GIF", "thumbnail grid", "4x timelapse". Not for HandBrake presets or disc rips (handbrake), Apple Compressor settings (compressor), a Final Cut/FilmCraft timeline (final-cut-pro, filmcraft), gyro stabilization (gyroflow), recording or streaming (obs), multitrack mixing (soundcraft).'
 summary: "cut, convert and process video and audio with the ffmpeg CLI — lossless keyframe-aware trims and joins, H.264/HEVC/AV1/ProRes encodes and proxies incl. VideoToolbox, two-pass loudnorm, subtitle burn-in and muxing, 9:16 reframes, crossfades, GIF loops and contact sheets, ffprobe-verified outputs"
 category: video
-compatibility: "Built for FFmpeg 9.0.2 (Homebrew ffmpeg, plus the keg-only ffmpeg-full 9.0.2 for libass/drawtext) on macOS 27, Apple silicon."
+compatibility: "Built for FFmpeg 9.1 (Homebrew ffmpeg, plus the keg-only ffmpeg-full 9.1 for libass/drawtext) on macOS 27, Apple silicon."
 risk: low
 tags:
     - ffmpeg
@@ -14,7 +14,7 @@ tags:
     - subtitles
 license: GPL-3.0-only
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   author: "Tamás Jablonkai"
 ---
 
@@ -25,7 +25,7 @@ background between them. The hard part is not running it but picking the right
 command. Stream copy or re-encode? Which seek, which concat? And there are the
 silent traps: exit 0 with an unplayable pixel format, non-square pixels, 192 kHz
 audio, a cut that lands on the wrong frame. The scripts make those choices
-explicitly and check the result. Verified against **FFmpeg 9.0.2** (Homebrew,
+explicitly and check the result. Verified against **FFmpeg 9.1** (Homebrew,
 arm64) on macOS 27.
 
 **Two builds.** Homebrew's `ffmpeg` has no libass or freetype, so it lacks the

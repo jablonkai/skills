@@ -1,9 +1,9 @@
 ---
 name: davinci-resolve
-description: 'Remote-control a running DaVinci Resolve (Studio) with Python through its built-in scripting API — import media into bins, assemble timelines from clips, place B-roll on upper tracks, add markers, titles and lower thirds, import SRT or auto-generate subtitles, apply LUTs/CDL/DRX grades, normalize audio, queue and render deliverables (YouTube, TikTok/vertical, ProRes masters), and export EDL/FCPXML/OTIO/AAF. Use whenever the user wants something done in DaVinci Resolve or with a Resolve project, timeline, bin or render queue — e.g. "cut these clips together in Resolve", "build a rough cut from this folder", "render this timeline for YouTube and TikTok", "add markers from this list", "put a lower third on", "export an EDL", "batch render all timelines" — even if they just say "Resolve" or "DaVinci". Not for ffmpeg-only edits with no Resolve involved, and not for Fusion Studio standalone.'
+description: 'Remote-control a running DaVinci Resolve (Studio) with Python through its built-in scripting API — import media into bins, assemble timelines from clips, place B-roll on upper tracks, add markers, titles and lower thirds, import SRT or auto-generate subtitles, apply LUTs/CDL/DRX grades, normalize audio, queue and render deliverables (YouTube, TikTok/vertical, ProRes masters), and export EDL/FCPXML/OTIO/AAF. Use whenever the user wants something done in DaVinci Resolve or with a Resolve project, timeline, bin or render queue — e.g. "cut these clips together in Resolve", "build a rough cut from this folder", "render this timeline for YouTube and TikTok", "add markers from this list", "put a lower third on", "export an EDL", "batch render all timelines" — even if they just say "Resolve" or "DaVinci". Not for Fusion Studio standalone.'
 summary: "remote-control a running DaVinci Resolve by Python via its scripting API — media import and bins, timeline assembly, markers, titles and lower thirds, subtitles, LUT/CDL grades, render queue deliverables, EDL/FCPXML/OTIO export"
 category: video
-compatibility: "Built for DaVinci Resolve Studio 21.1.2 on macOS (scripting API needs the Studio edition)."
+compatibility: "Built for DaVinci Resolve Studio 21.2.0 on macOS (scripting API needs the Studio edition)."
 risk: medium
 tags:
     - davinci-resolve
@@ -13,7 +13,7 @@ tags:
     - scripting
 license: GPL-3.0-only
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   author: "Tamás Jablonkai"
 ---
 
@@ -25,7 +25,7 @@ a job script runs in a local Python process and talks to the **running** Resolve
 (Resolve 21.1+ ships `ResolvePython`, which needs no environment setup; otherwise `python3` with
 the SDK variables), connects, injects the live objects and helpers, and runs your script.
 Everything here was executed and verified on **DaVinci Resolve Studio 21.1.0**, and rechecked on
-**21.1.2** (macOS). Check
+**21.1.2** and **21.2.0** (macOS). Check
 `version` in the ping reply — on another release, the installed stub
 (`bash scripts/resolve-api.sh <Name>`) is the source of truth.
 
@@ -38,13 +38,13 @@ Everything here was executed and verified on **DaVinci Resolve Studio 21.1.0**, 
 
 **Read [references/gotchas.md](references/gotchas.md) before writing anything.** The API fails
 silently, uses absolute frames in some calls and offsets in others, and several remembered
-patterns — `ImportMedia([{"FilePath": …}])`, `AddFusionComp()`, `InsertTitleIntoTimeline` on a
-cut — quietly do the wrong thing on 21.1.
+patterns — `ImportMedia([{"FilePath": …}])`, `InsertTitleIntoTimeline` on a cut, rendering
+from the startup *Untitled Project* — quietly do the wrong thing on 21.1–21.2.
 
 ## The control loop
 
 1. **Ping**: `bash scripts/resolve-run.sh --ping` →
-   `{"ok": true, "product": "DaVinci Resolve Studio", "version": "21.1.2.10", "studio": true, …}`.
+   `{"ok": true, "product": "DaVinci Resolve Studio", "version": "21.2.0.6", "studio": true, …}`.
    If it fails, the user has to fix it — you can't from here:
    - Resolve not running, or no project open → ask them to open one.
    - "refused the connection" → Studio: Preferences ▸ System ▸ General ▸ *External scripting
@@ -152,8 +152,11 @@ timeline.Export(OUT + "/day1.otio", resolve.EXPORT_OTIO, resolve.EXPORT_NONE)
 - **A frame**: `timeline.SetCurrentTimecode(frame_to_tc(at(3)))`, then
   `project.ExportCurrentFrameAsStill(OUT + "/check.png")` and Read the PNG — seconds, not a
   render.
-- **The deliverable**: `render()` raises unless the job ends `Complete`; confirm the file with
-  `ffprobe`, and pull a frame or two with `ffmpeg -ss <t> -i <file> -frames:v 1 f.png` to Read.
+- **The deliverable**: `render()` raises unless the job ends `Complete`; import the file back
+  (`import_media([info["path"]], "Renders")[0]`), check `GetClipProperty()` (`Video Codec`,
+  `Resolution`, `Frames`, `Audio Codec`), and pull a frame with
+  `clip.ExportFrame(<offset>, {"outputType": "file", "filePath": OUT + "/f.jpg", "maxDimension": 960})`
+  to Read.
 - A call that returned `True` is not proof: `AddMarker` accepts frames past the end, an
   out-of-range `trackIndex` lands elsewhere. Read the state back.
 
