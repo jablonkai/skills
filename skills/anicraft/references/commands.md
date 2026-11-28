@@ -1,4 +1,4 @@
-# Commands pinned for 0.2.1
+# Commands pinned for 0.3.0
 
 240 commands: `file` 24, `timeline` 21, `layer` 16, `element` 15, `draw` 14, `motion` 13,
 `raw` 11, `edit` 10, `library` 10, `scene` 9, `frames` 9, `modify` 8, `align` 8, `bone` 7,

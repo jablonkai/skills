@@ -1,4 +1,4 @@
-# Gotchas (AniCraft 0.2.1)
+# Gotchas (AniCraft 0.3.0)
 
 Each of these was hit while building the skill.
 
