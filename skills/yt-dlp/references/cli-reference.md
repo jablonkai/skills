@@ -1,6 +1,6 @@
 # yt-dlp CLI reference
 
-Checked against `yt-dlp --help` of 2026.10.26. Only the options this skill relies
+Checked against `yt-dlp --help` of 2026.11.23. Only the options this skill relies
 on; `yt-dlp --help` and the README's "FORMAT SELECTION" and "OUTPUT TEMPLATE"
 sections have the rest.
 

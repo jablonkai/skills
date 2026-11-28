@@ -7,20 +7,20 @@
   export_markers.py quiet.csv --format resolve-json --out cuts.json --color Red
 
 Formats
-  resolve-json  [{"seconds", "name", "color", "note", "duration"}] — feed each entry to the
-                davinci-resolve skill's R.marker(seconds, name, color, note, duration)
-  resolve-edl   CMX3600 marker EDL — Resolve: Timeline > Import > Timeline Markers from EDL
+  resolve-json  [{"seconds", "name", "color", "note", "duration"}] — timeline marker JSON for a
+                scripted editor; duration is in frames
+  resolve-edl   CMX3600 marker EDL — import it as timeline markers from EDL
   fcp-csv       at,name,kind,note — final-cut-pro skill: fcpxml-edit.py IN --markers this.csv
   csv           seconds,name,duration_s — plain list
 
 --select (beats CSV): all | bars (beat 1 of every bar) | every:N (every Nth beat)
 --offset SEC shifts every marker, for music that does not start at the timeline start.
-Markers that round to the same frame are merged (Resolve allows one marker per frame).
+Markers that round to the same frame are merged (editors allow one marker per frame).
 """
 import argparse, csv, io, json, sys
 
-RESOLVE_COLORS = {"Blue", "Cyan", "Green", "Yellow", "Red", "Pink", "Purple", "Fuchsia", "Rose",
-                  "Lavender", "Sky", "Mint", "Lemon", "Sand", "Cocoa", "Cream"}
+MARKER_COLORS = {"Blue", "Cyan", "Green", "Yellow", "Red", "Pink", "Purple", "Fuchsia", "Rose",
+                 "Lavender", "Sky", "Mint", "Lemon", "Sand", "Cocoa", "Cream"}
 
 
 def load(path):
@@ -136,15 +136,15 @@ def main():
     ap.add_argument("--fps", type=float, default=25.0, help="timeline frame rate (frame rounding, EDL timecode)")
     ap.add_argument("--tc-start", default="01:00:00:00", help="EDL: timeline start timecode")
     ap.add_argument("--title", default="aubio markers", help="EDL title")
-    ap.add_argument("--color", default="Blue", help="Resolve marker colour")
-    ap.add_argument("--downbeat-color", default="Red", help="Resolve colour for beat 1 when --select all")
+    ap.add_argument("--color", default="Blue", help="marker colour")
+    ap.add_argument("--downbeat-color", default="Red", help="marker colour for beat 1 when --select all")
     ap.add_argument("--kind", default="marker", choices=["marker", "chapter", "todo"], help="fcp-csv marker kind")
     a = ap.parse_args()
     if not (a.select in ("all", "bars") or (a.select.startswith("every:") and a.select[6:].isdigit())):
         ap.error("--select must be all, bars or every:N")
     for c in (a.color, a.downbeat_color):
-        if c not in RESOLVE_COLORS:
-            ap.error(f"unknown Resolve colour {c!r}; one of {', '.join(sorted(RESOLVE_COLORS))}")
+        if c not in MARKER_COLORS:
+            ap.error(f"unknown marker colour {c!r}; one of {', '.join(sorted(MARKER_COLORS))}")
     if abs(a.fps - round(a.fps)) > 0.01 and a.format == "resolve-edl":
         print("note: fractional fps — EDL timecode is non-drop-frame", file=sys.stderr)
 
@@ -154,7 +154,7 @@ def main():
         sys.exit("error: no markers selected")
     if a.format == "resolve-json":
         for m in ms:
-            m["duration"] = max(1, int(round(m["duration"] * a.fps)))  # Resolve marker duration is frames
+            m["duration"] = max(1, int(round(m["duration"] * a.fps)))  # marker duration is in frames
         text = json.dumps(ms, indent=1)
     elif a.format == "resolve-edl":
         text = write_edl(ms, a)

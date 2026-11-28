@@ -74,11 +74,9 @@ delete it after the job.
 
 | Next step | Skill |
 |---|---|
-| exact cuts, joins, loudness, burn-in of the downloaded SRT | ffmpeg |
 | batch shrink to H.265 | handbrake |
-| timeline with the clip, subtitles from the SRT | davinci-resolve |
 | Markdown transcript for notes or an LLM | markitdown |
 
-Download the highest quality the next step needs, once. Re-encode afterwards
-with ffmpeg rather than letting yt-dlp re-encode (`--recode-video`) during
+Download the highest quality the next step needs, once. Re-encode afterwards,
+in a separate step, rather than letting yt-dlp re-encode (`--recode-video`) during
 download, so one source file can serve several outputs.
