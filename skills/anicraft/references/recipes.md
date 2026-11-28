@@ -1,8 +1,8 @@
 # Recipes (ac_build.py specs)
 
 All specs are run as `python3 $S/ac_build.py spec.json` and use **1-based frames**.
-Every recipe here was run on AniCraft 0.2.1; ids in results (`$name.key`) are what the
-engine returned.
+Every recipe here was run on AniCraft 0.2.1; the bouncing ball and the bone rig were
+re-run on 0.3.0. Ids in results (`$name.key`) are what the engine returned.
 
 ## Contents
 - [Bouncing ball on a motion path, squash, camera zoom](#bouncing-ball)

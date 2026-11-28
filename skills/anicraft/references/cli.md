@@ -1,16 +1,21 @@
-# anicraft-cli 0.2.1
+# anicraft-cli 0.3.0
 
 | Subcommand | Does |
 |---|---|
 | `new --out F [--width W] [--height H] [--fps F]` | empty document (default 1280×720; 1 frame, one `Layer 1`) |
 | `info F` | JSON: stage, scenes, layers → keyframes (0-based `start`, `duration`, element **count**, `tween` name, `motion` props, `script`, `sound`), library symbols, selection, history |
 | `exec F CMD ['{json}'] [--save OUT]` | one command; prints its result. Without `--save` nothing is written |
-| `run F script.json [--save OUT]` | a list of `{"cmd","params"}`; stops at the first error. Results can't feed later steps |
+| `run F script.json [--save OUT \| --in-place]` | a list of `{"cmd","params"}`, or a saved command; one undo step, and **nothing changes if a step fails**. Results can't feed later steps |
 | `serve F` | JSON lines: `{"id","cmd","params"}` in → `{"id","ok","result"|"error","frame","revision"}` out. Keeps going after an error. First line is `{"ready":true,"version":…}` |
 | `mcp [F]` | Model Context Protocol server on stdio (not used by this skill) |
 | `render F --out f.png [--frame N] [--scale S]` | one frame, **1-based** |
 | `render-seq F --out-dir D [--from A] [--to B] [--scale S]` | `frame_00001.png`…, 1-based |
 | `gif F --out a.gif [--from A] [--to B] [--scale S] [--overwrite yes]` | quick GIF, 1-based |
+| `apng` / `webp F --out a.png\|a.webp [--from A] [--to B] [--scale S] [--loop forever\|N] [--background yes] [--overwrite yes]` | full-colour animation with real transparency (WebP lossless), 1-based; prints `{frames, width, height, bytes}` |
+| `export F --format ID --out PATH [--from A] [--to B] [--frame N] [--options '{json}'] [--overwrite yes]` | any built-in format (`gif apng webp lottie html video svg png png-sequence svg-sequence sprite-sheet`) or an exporter plug-in |
+| `formats` | every export format as JSON: `id, command, extensions, target (path\|dir), plugin` |
+| `fla-dump F.fla [--stream NAME]` | streams and CPic* record tags of a legacy Flash 8–CS4 `.fla`, as JSON |
+| `guide --out DIR` / `guide search "terms"` | write the user guide as HTML, or search it (chapter, heading, page, passage) — the quickest way to look up a command's params |
 | `commands` | registry JSON: `id, label, menu, mutates, params, shortcut` (use `ac_commands.py`) |
 | `bench [--check yes]` | performance probe |
 | `--plugins DIR` / `ANICRAFT_PLUGINS` | load WebAssembly plug-ins; **off by default** so headless runs are repeatable |
