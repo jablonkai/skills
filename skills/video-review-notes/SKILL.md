@@ -1,20 +1,19 @@
 ---
 name: video-review-notes
-description: "Read and act on the review notes the user leaves on rendered cuts with their Video Review app (the desktop app that writes `VIDEO.comments.json` next to each render). Use this whenever the user says they watched a cut and left notes or comments, asks what their notes say, wants notes fixed in DaVinci Resolve, mentions a `.comments.json` file, or refers to notes, comments or marks they put on a video, in any language (the user often writes in Hungarian), even if they don't name the app or the file. Also use it before editing a reel that has a comments file next to its render, so open notes are not missed. Not for adding Resolve markers or general editing with no review notes (davinci-resolve)."
-summary: "read and act on timecoded, scene and on-frame review notes left in the Video Review app — list open notes, extract the marked frames with the box or point drawn on, map them to Resolve timeline timecode, and mark them done atomically"
+description: "Read and act on the review notes the user leaves on rendered cuts with their Video Review app (the desktop app that writes `VIDEO.comments.json` next to each render). Use this whenever the user says they watched a cut and left notes or comments, asks what their notes say, wants the notes fixed in the edit, mentions a `.comments.json` file, or refers to notes, comments or marks they put on a video, in any language (the user often writes in Hungarian), even if they don't name the app or the file. Also use it before editing a reel that has a comments file next to its render, so open notes are not missed. Not for general editing with no review notes."
+summary: "read and act on timecoded, scene and on-frame review notes left in the Video Review app — list open notes, extract the marked frames with the box or point drawn on, map them to editing-timeline timecode, and mark them done atomically"
 category: video
-compatibility: "Built for the Video Review app 0.1.0 (github.com/jablonkai/video-review) with mpv and ffmpeg; Resolve steps use DaVinci Resolve Studio 21.1.2."
+compatibility: "Built for the Video Review app 0.1.0 (github.com/jablonkai/video-review) with mpv and ffmpeg."
 risk: low
 tags:
   - video-review
   - review-notes
-  - davinci-resolve
   - ffmpeg
 allowed-tools: Bash, Read
 argument-hint: "[render folder or video file]"
 license: GPL-3.0-only
 metadata:
-  version: "1.0.6"
+  version: "1.0.7"
   author: "Tamás Jablonkai"
 ---
 
@@ -24,13 +23,13 @@ The user reviews finished renders in their own Video Review app and leaves notes
 tied to time (a single frame, a range, or whole scenes) and optionally to a place on the
 picture (a point or a box). The app saves them next to the video. Your job is to turn
 each note into a concrete, located request: *which frame(s), which part of the picture,
-which clip on which Resolve timeline, and what the user wants changed*.
+which clip on which editing timeline, and what the user wants changed*.
 
 The app is open source: <https://github.com/jablonkai/video-review> (Rust/egui desktop app
 for macOS, built on libmpv and ffmpeg; `brew install mpv ffmpeg`, then
 `cargo run --release -- <folder-or-videos...>` or install the `.dmg` from
 `tools/make-dmg.sh`). Check its README and `src/model.rs` there if the file format seems
-to have changed. The app can also export notes itself as EDL (Resolve markers), FCPXML or
+to have changed. The app can also export notes itself as EDL (markers), FCPXML or
 Markdown; point the user to that when they only want markers, not fixes.
 
 Notes are often terse, half-typed, or in Hungarian. A note is only as clear as the frame it
@@ -71,7 +70,7 @@ How to read each field:
 | `area` with `w = h = 0` | A **point** at `x, y` (fractions of picture width/height from the top-left). Something specific there: a face, a logo, a bib number, an artifact. |
 | `area` with `w, h` | A **box**: the region `x..x+w`, `y..y+h`. |
 | `done` | The user (or you) already handled it. Skip unless asked. |
-| `frame_in/out` | Frame numbers at the file's `fps`, counted from 0. They are derived from `t_in/t_out` with `floor(t * fps + 0.001)`; use them rather than seconds when you talk to Resolve. |
+| `frame_in/out` | Frame numbers at the file's `fps`, counted from 0. They are derived from `t_in/t_out` with `floor(t * fps + 0.001)`; use them rather than seconds when you work on the timeline. |
 
 The app numbers notes 1, 2, 3… in time order **including done ones**. Use the same numbers
 when you talk to the user ("#2"), because that is what they see in the app.
@@ -98,7 +97,7 @@ when you talk to the user ("#2"), because that is what they see in the app.
    the picture usually does: a soft shot, a jump cut, a face cut off by a title, a bad
    colour match.
 
-3. **Locate it in Resolve** when a fix is needed (see below).
+3. **Locate it on the timeline** when a fix is needed (see below).
 
 4. **Report back in the user's language** (usually Hungarian), one line per note:
    number, where it is, what you think it asks for, and what you will do or did.
@@ -113,11 +112,10 @@ when you talk to the user ("#2"), because that is what they see in the app.
    the format the app writes. The app then shows the note as done. Don't mark a note
    done that you only interpreted and didn't fix.
 
-## Mapping to the Resolve timeline
+## Mapping to the editing timeline
 
 Renders are usually made from a whole timeline, so render frame 0 is the timeline's first
-frame. Get the timeline's start timecode and frame rate from Resolve (the
-`davinci-resolve` skill: `resolve-run.sh --state` prints both). Then:
+frame. Get the timeline's start timecode and frame rate from the editing project. Then:
 
 ```bash
 python3 $S/notes.py list "<video>" \
@@ -135,7 +133,7 @@ Watch out for these:
   match is then only accurate to about a frame.
 - **Partial renders.** If the render used In/Out marks instead of the whole timeline,
   ask for (or find) the In point and use it as `--timeline-start`.
-- **Drop-frame.** The script prints non-drop-frame timecode, which is what Resolve shows
+- **Drop-frame.** The script prints non-drop-frame timecode, which is what editors usually show
   for 29.97 unless the project uses drop-frame.
 
 ## When a note is unclear
