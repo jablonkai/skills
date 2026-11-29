@@ -1,4 +1,4 @@
-# Gotchas (DeckCraft 0.19.1)
+# Gotchas (DeckCraft 0.20.0)
 
 Each of these was hit while building and verifying the skill.
 
@@ -8,7 +8,8 @@ Each of these was hit while building and verifying the skill.
   `file.new`, MCP `new_presentation`. Commands that add slides insert *after* it, so a
   deck built by hand is one slide too long, with an empty first slide. Delete it before
   adding slides (`slide.delete {"index":0}` works on the only slide; the deck may be
-  empty until the next `slide.new`).
+  empty until the next `slide.new`). The exception is `file.new {"blank": true}` (MCP
+  `new_presentation {blank: true}`), which starts with no slide.
 - **`slide.fromOutline {markdown: true}`** turns every heading (`#` and `##` alike) into a
   *Title and Content* slide and list items into bullets. It makes no title slide, drops
   images and puts `Notes:` lines in the body. Fine for a quick draft, wrong for a
@@ -18,7 +19,10 @@ Each of these was hit while building and verifying the skill.
   lands at index 1, before the outline's slides. Pass `at` (`slide.new {"at": N}`).
 - **`pictureWithCaption` is a trap.** `slide.new {"layout":"pictureWithCaption",
   "body":"…"}` puts the body text into the *picture* placeholder, and `insert.picture`
-  never fills a placeholder (it adds a free picture, even with the placeholder selected).
+  on its own adds a free picture next to the placeholder. In 0.20.0 it fills an empty
+  placeholder (`pic`, or an empty `obj` content box) only when that placeholder is
+  selected first (`edit.select {"ids": [id]}`); the picture then takes the placeholder's
+  box and is cropped to fill it, not fitted.
   For an image slide use `titleOnly` + `insert.picture {path, rect}` sized to the
   image's aspect ratio; for image + bullets, `twoContent` with the picture over the empty
   right-hand box.
@@ -64,7 +68,7 @@ Each of these was hit while building and verifying the skill.
 - Notes pages and handouts default to US Letter portrait; pass `paper`.
 - `convert X.md` writes the outline with tab-indented lines, not Markdown bullets.
 - `.pptx` round trips keep titles, layouts, notes, pictures, tables and charts in
-  0.19.1; check anything exotic (SmartArt, media, animations) with `info` and a render.
+  0.20.0; check anything exotic (SmartArt, media, animations) with `info` and a render.
 
 ## Running it
 
