@@ -1,7 +1,11 @@
-# Running app and MCP (SoundCraft 0.20.1)
+# Running app and MCP (SoundCraft 0.21.0)
 
 Use these only when the user wants to watch the edit in SoundCraft or is already working
 in the open app. Headless `run`/`script` is the default and needs neither.
+
+Re-checked on 0.21.0 without opening the app: the `app` flags and its "cannot reach"
+error, the `mcp` flags, roots and tool list. The live control port (start, calls,
+`app.quit`, the listen address) was last exercised on 0.20.1.
 
 ## Control port
 
@@ -26,7 +30,8 @@ in the open app. Headless `run`/`script` is the default and needs neither.
 
 ## MCP server
 
-`soundcraft-cli mcp` exposes the command registry as MCP tools on stdio:
+`soundcraft-cli mcp` serves the command registry over MCP on stdio through 17 generic
+tools (`list_commands`, `execute`, `batch`, `inspect_session`, …), not one tool per command:
 
 - In-process (no app): `soundcraft-cli mcp --automation-read-root ~/Audio/in
   --automation-write-root ~/Audio/out`. The roots confine every path commands read

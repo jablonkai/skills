@@ -1,14 +1,15 @@
-# SoundCraft gotchas (0.20.1)
+# SoundCraft gotchas (0.21.0)
 
-Each item was reproduced against soundcraft-cli 0.20.1.
+Each item was reproduced against soundcraft-cli 0.21.0.
 
 ## Time and units
 
 - **Command params are samples; `--start/--end` flags are seconds.** `run --start 48000
   --end 144000` asks for 13–40 hours and fails with "bounces are limited to 4 hours".
   `--start 1s` fails with "cannot parse position". Use `--start 1.5` or `0:01.500`.
-- Position params (`at`, `start`, `end`) also accept `"m:ss.fff"` strings, but fade
-  `length` must be a positive sample count.
+- Position params (`at`, `start`, `end`) and `edit.move_clips` `by` also accept
+  `"m:ss.fff"` strings or `{"seconds": x}`, but fade `length` must be a positive sample
+  count ("length must be a positive sample count").
 - `sc_session.py` takes seconds / `m:ss.fff` everywhere and converts with the session rate.
 
 ## Files and overwrites
@@ -32,7 +33,9 @@ Each item was reproduced against soundcraft-cli 0.20.1.
 - Unknown **top-level** param keys are ignored (`mix.volume {"db":-3,"bogus":1}` succeeds).
   Unknown plugin params, unknown tracks and malformed ids are errors. Check results
   with a read-back, not just the exit code.
-- A script aborts at the first failing line (`FILE:LINE: ID: …`) and saves nothing.
+- A script aborts at the first failing line (`error: FILE:LINE: ID: …`) and saves nothing.
+  With `--keep-going` it carries on, saves and bounces anyway and exits 1, so the saved
+  session is then missing the failed steps.
 - `mix.*`/`automation.*`/`clip.*` without `track`/`tracks`/`clips` act on the
   selection. In an empty CLI session nothing is selected, so they fail with
   "nothing is selected" (`describe` shows `enabled: false` for the same reason; that is
@@ -55,10 +58,14 @@ Each item was reproduced against soundcraft-cli 0.20.1.
   the duck is written.
 - `automation.write_range` makes hard 1-sample steps (audible clicks on a music bed);
   `automation.set_point` pairs with a ramp sound smoother. `duck` uses `set_point`.
-- **Stereo pan moves only the left knob.** Stereo tracks have two pans (`[-1.0, 1.0]`);
-  `mix.pan {"pan": 0.3}` without `index` sets index 0 only, giving `[0.3, 1.0]`, a
-  narrowed image rather than a move. Send index 0 and 1. `index: 1` on a mono track is
-  silently ignored. `sc_session.py`'s `pan` handles both cases.
+- **Stereo pan is two knobs, set one at a time.** Stereo tracks have two pans
+  (`[-1.0, 1.0]`). `mix.pan {"pan": 0.3}` without `index` is now an error ("is stereo: give
+  `index` 0 (left channel) or 1 (right channel)"; up to 0.20.1 it silently moved the left
+  knob only), and `index: 1` on a mono track is an error too ("is mono: its only panner
+  is `index` 0"). Setting only index 0 gives `[0.3, 1.0]`, a narrowed image rather than a
+  move, so send index 0 and 1. `sc_session.py`'s `pan` handles both cases.
+- **A send starts silent.** `mix.send` without `level_db` creates the send at −144 dB;
+  pass `level_db` (0 for unity) or follow with `mix.send_level`.
 - `mix.insert` without `slot` takes the next free slot, so on a track that already has
   inserts the new ones go after them. Read `sc_inspect.py session` first if the order
   matters, and use `slot`/`mix.insert_move` to reorder.

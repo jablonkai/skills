@@ -38,6 +38,9 @@ def cli(*args):
                           universal_newlines=True)
     if proc.returncode != 0:
         msg = (proc.stderr.strip() or proc.stdout.strip() or "exit %d" % proc.returncode)
+        for prefix in ("error: ", "soundcraft-cli: "):  # 0.21.0 prints the former
+            if msg.startswith(prefix):
+                msg = msg[len(prefix):]
         raise ScError(msg)
     return proc.stdout
 
