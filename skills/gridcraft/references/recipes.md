@@ -9,7 +9,7 @@ Input: `budget.csv` with a header row (`Category,Jan,Feb,Mar`) and N category ro
 which become rows 2..N+1 of the sheet named after the file stem.
 
 First look at it with `gridcraft-cli cat budget.csv`. Then write `steps.json` (here
-N = 5, so the data is rows 2–6, the Total column is F and the Average row is 7):
+N = 5, so the data is rows 2–6, the Total column is E and the Average row is 7):
 
 ```json
 [

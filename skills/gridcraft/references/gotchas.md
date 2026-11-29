@@ -1,6 +1,6 @@
-# Gotchas (gridcraft-cli 0.19.1)
+# Gotchas (gridcraft-cli 0.20.0)
 
-Everything here was reproduced on 0.19.1 (re-checked: run without --out, silent overwrite, abort on failed step, unknown params, totalRow, range.fill shift, insertSheet active, chart without title, multi-area chart range, setValues en-US parsing, European CSV, #### in PDF and autofit without cols, check NOT VERIFIED). Most of these fail **silently**: exit 0 and a
+Everything here was reproduced on 0.20.0 (re-checked: run without --out, silent overwrite, abort on failed step, unknown params, totalRow, range.fill shift, insertSheet active, chart without title, multi-area chart range, setValues en-US parsing, European CSV, #### in PDF and autofit without cols, check NOT VERIFIED, text file named .xlsx). Most of these fail **silently**: exit 0 and a
 plausible file, but the wrong content.
 
 ## Saving
@@ -10,18 +10,19 @@ plausible file, but the wrong content.
   `--in` file itself. `gc_run.py` and `gc_batch.py convert` refuse unless `--overwrite`.
 - **One failed step aborts the run and writes nothing**, not even the work of the
   earlier steps. The error names the step and line:
-  `step 2 (s.jsonl:3, nope.cmd): unknown command`. Fix it and rerun the whole list.
-- **Unknown or misspelled params are ignored silently** (0.19.1; earlier releases
+  ``step 2 (s.jsonl:3, nope.cmd): unknown command `nope.cmd` ``. Fix it and rerun the whole list.
+- **Unknown or misspelled params are ignored silently** (0.20.0; earlier releases
   failed the run). `cell.set {"cel": "C3", "input": "X"}` writes X to the selection (A1),
   and `home.bold {"rnge": …}` bolds the selection, both with exit 0. A missing required
-  param still fails (`invalid parameters for cell.set: missing input`). `gc_run.py`
+  param still fails (``invalid parameters for `cell.set`: missing `input` (or `value`)``). `gc_run.py`
   refuses a param name that doesn't occur in the command's registry shape (`sheet` is
   always allowed); look the shape up with `commands --search`.
 
 ## Reading back
 
 - **The result lines are not a progress count.** Commands with nothing to return
-  (`edit.autoFill`, number formats, bold, column widths) print no line. Verify by reading
+  (`edit.autoFill`, number formats, column widths, page setup) print no line; others
+  answer with a small object (`home.bold` → `{"on": true}`). Verify by reading
   the file back, not by counting lines.
 - **`cat`, `--print` and `sheet.read formatted:true` return display text**, such as
   `$1,200.00` or `$ (64.35)`, and `cat --csv` quotes values that contain commas. For
@@ -32,12 +33,17 @@ plausible file, but the wrong content.
 
 ## PDF output
 
-- **Numbers wider than their column print as `####` in the PDF.** In the eval fixture,
-  default-width columns holding `$2,940.00` printed eight `########` cells. `cat`,
-  `--print` and `cell.get` → `text` all show the full value, so the workbook looks fine
-  until the PDF text is read. Fix it with `home.autofitColumnWidth {"sheet": "Data",
-  "cols": "A:D"}` before converting. **Without `cols` it changes nothing.** You can
-  also use `home.columnWidth {cols, chars}`. Then verify the PDF text:
+- **Numbers wider than their column print as `####` in the PDF.** In 0.20.0
+  `home.numberFormat` widens a column to fit the values already in it (`$2,940.00` in a
+  default-width column now prints in full), but nothing refits later: a formula entered
+  after the format (`=SUM(A1:C1)*1000`), an input changed in a what-if, a format applied
+  to still-empty cells, or a column narrowed with `home.columnWidth` all printed
+  `#######`. `cat`, `--print` and `cell.get` → `text` show the full value, so the
+  workbook looks fine until the PDF text is read. Fix it with
+  `home.autofitColumnWidth {"sheet": "Data", "cols": "A:D"}` as the last step before
+  converting. **Without `cols` it fits only the selection's columns** (column A in a
+  fresh run), so the number columns stay narrow. You can also use
+  `home.columnWidth {cols, chars}`. Then verify the PDF text:
   `gc_verify.py files DIR --ext pdf --expect-text '$18,093.65'`. It uses `pdftotext`
   from poppler.
 - The PDF takes the sheet's page setup. A wide sheet with a chart beside the data runs
@@ -86,6 +92,9 @@ plausible file, but the wrong content.
   `0 checked … N no oracle` and exits 0. `gc_batch.py check` calls it `NOT VERIFIED`.
 - **Folders are searched recursively for `.xlsx`/`.xlsm` only.** CSV, ODS and XLS files
   in the folder are ignored without a mention. `gc_batch.py check` lists them.
+- **A text file named `.xlsx` is not a failure.** `check` (and `convert`) open a
+  non-zip file by content, so `echo text > x.xlsx` reports `0 formulas … round trip: all
+  equal` and exit 0. Only a damaged zip is `failed to open` (`FAILED` in `gc_batch.py`).
 - **Volatile functions** (`NOW`, `TODAY`, `RAND`, `OFFSET`, `INDIRECT`) are not
   compared and are counted as `volatile`.
 - `--tolerance` defaults to 1e-9. Excel-written files sometimes differ in the last bits
@@ -98,7 +107,7 @@ plausible file, but the wrong content.
 JSON-lines channel on 127.0.0.1. `gridcraft-cli mcp --connect PORT` and
 `gridcraft-cli send PORT METHOD` drive the running app through it.
 
-In 0.14.2 the channel had **no token or other authentication** (0.15.0 to 0.19.1 mention
+In 0.14.2 the channel had **no token or other authentication** (0.15.0 to 0.20.0 mention
 `GRIDCRAFT_CONTROL_TOKEN` in the app binary and a "requires the token you set" error;
 not exercised live, since that needs the GUI app, so whether a token is mandatory is UNVERIFIED): any local process,
 including a web page that can reach localhost, could run any command, among them
