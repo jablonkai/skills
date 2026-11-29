@@ -1,7 +1,7 @@
-# Gotchas (FilmCraft 0.20.1)
+# Gotchas (FilmCraft 0.21.0)
 
-Everything here was hit while building the skill. Most of these fail **silently**: exit 0,
-a plausible result, wrong output.
+Everything here was hit while building the skill and re-tested on 0.21.0. Most of these
+fail **silently**: exit 0, a plausible result, wrong output.
 
 ## Saving
 
@@ -28,6 +28,11 @@ a plausible result, wrong output.
   that need it.
 - **An empty sequence exports a valid 1-frame file** (0.04 s) with exit 0.
   `fc_export.py` refuses when the sequence has no clips.
+- **With no active sequence, `inspect sequence`, bare `inspect`, `sequence.inspect` and
+  the MCP `sequence_inspect` fail** with `no active sequence` (exit 1) in 0.21.0; they do
+  not return null. `inspect project` works and shows `activeSequence: null`. The scripts
+  treat that error as "no sequence" (`fc_run.py` still saves and prints `no active
+  sequence`).
 - `file.newSequence` defaults to **23.976 fps**. With 25 fps footage that gives a
   mismatched timeline. Pass `fps` (and the size), or use `fromItem`.
 
@@ -44,13 +49,17 @@ a plausible result, wrong output.
   (`unknown key`). See `export.presets.get` for its schema.
 - **The output file is overwritten and missing folders are created** without a prompt.
 - **Offline media renders as placeholder frames.** The CLI exits 1 and lists the items
-  in `offlineMedia` with `status: missing`. Relink (`file.import` with `replace`) or fix
-  the paths. Use `--allow-offline` only when the user accepts placeholders.
+  in `offlineMedia` with `status: missing`. `render` does the same. Fix the paths, or
+  relink with `media.relink {item, path}` (`force: true` when the file name differs) and
+  save to a new project. Use `--allow-offline` only when the user accepts placeholders.
+- **`file.import` with `replace: true` replaces the whole project**: every other item and
+  every sequence is gone, the step reports `ok`, and the saved file has no sequence. It is
+  not a relink. Seen on 0.21.0.
 - Container durations from ffprobe run slightly long (12.010 s for 300 frames) because of
   audio priming. Compare **frame counts**, not seconds.
 - Up to 0.16.0, rendering a sequence with titles or transitions created a
   **`FilmCraft Previews/`** folder next to the `.fcproj` (preview render cache). Headless
-  exports and renders in 0.17.0 no longer did; the app may still write it. It is
+  exports and renders have not since 0.17.0 (none in 0.21.0); the app may still write it. It is
   FilmCraft's, not an export. Leave it, or tell the user it is there if they asked for a
   clean output folder.
 - In `filmcraft-cli run`, `file.exportMedia` waits for the file. Through MCP
@@ -68,13 +77,20 @@ a plausible result, wrong output.
   in a different project or before a razor.
 - **`markers.add` without `time` adds the marker at the playhead** (frame 0 headless).
   It succeeds, so a list of markers piles up at 0. Its documented time param is `time`
-  (ticks).
+  (ticks); 0.21.0 also takes `seconds` and `frame`, which `describe` does not list.
 - **Marker colours are label names**: Violet, Iris, Caribbean, Lavender, Cerulean,
   Forest, Rose, Mango, Purple, Blue, Teal, Magenta, Tan, Green, Brown, Yellow. Since 0.16.0
   `Red`, `Orange`, `Cyan` and `Pink` are accepted as aliases (Rose, Mango, Teal, Magenta)
   and `#RRGGBB` is kept (upper-cased); any other name fails (`unknown marker color`).
-- `timeline.razor` with a time outside the clips, or a non-number, returns `{cuts: 0}`
-  and succeeds.
+- `timeline.razor` with a time outside the clips, a non-number or no time at all returns
+  `{cuts: 0}` and succeeds. Without `track` it cuts every track at that time, titles
+  included.
+- **Ripple edits refuse to break sync.** `timeline.trim` with `mode: "ripple"` and
+  `edit.rippleDelete` fail with `this edit would break sync: V2 is sync-locked and has a
+  clip in the way` when a clip on another track spans the edit point: a title over the
+  cut, or the uncut audio after a razor with `track: "V1"`. A ripple trim of a whole
+  linked clip moves its audio with it. Cut all tracks (razor without `track`), pass both
+  clips of a pair to `edit.rippleDelete`, or use `mode: "regular"`.
 - An unknown transition or effect name fails (`unknown transition`). List them with
   `exec effects.list kind=VideoTransition`.
 

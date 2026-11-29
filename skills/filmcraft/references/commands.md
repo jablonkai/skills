@@ -1,4 +1,4 @@
-# Command ids (pinned to FilmCraft 0.20.1)
+# Command ids (pinned to FilmCraft 0.21.0)
 
 The ids below cover the common jobs. For anything else, or when one of these fails with
 `unknown command` or `invalid parameters`, look it up. The param string `describe` prints
@@ -24,7 +24,8 @@ placed clip with sound is two clips (video + audio, linked).
 |---|---|
 | `file.newProject` | `{name}` |
 | `file.open` | `{path}`: or start the session with `--project` |
-| `file.import` | `{paths:[abs path], bin?, imageSequence?, replace?}` → `{items:[itemId], errors:[]}`. Check `errors` |
+| `file.import` | `{paths:[abs path], bin?, imageSequence?, replace?}` → `{items:[itemId], errors:[]}`. Check `errors`. **`replace: true` replaces the whole project** (every other item and sequence is gone); leave it out |
+| `media.relink` | `{item, path, force=false}` → `{relinked:[…], needsReview:[]}`: point an offline item at its file. A different file name needs `force: true` |
 | `file.newSequence` | `{name, width=1920, height=1080, fps=23.976, sampleRate, video=3, audio=3, mix?: Stereo\|Mono\|5.1\|Adaptive, fromItem?, fromItems?}` → `{sequence: itemId}`. **Becomes the active sequence.** Pass `fps` explicitly. `fromItem: id` matches that clip's size and rate and places it on V1 |
 | `sequence.open` | `{item}`: make a sequence active (export and inspect use the active one) |
 | `sequence.settings` | `{width?, height?, fps?, name?, …}` |
@@ -37,9 +38,9 @@ placed clip with sound is two clips (video + audio, linked).
 
 | Id | Params / notes |
 |---|---|
-| `timeline.place` | `{item \| items:[…] (back to back), track?: "V1"\|"V2"\|"new"\|"A1" (sound only), audioTrack?, time \| frame \| seconds, insert?, sourceIn?: ticks, duration?: ticks, video=true, audio=true}` → `{clips:[…], placed:[[video, audio], …]}`. `audio:false` for silent B-roll |
+| `timeline.place` | `{item \| items:[…] (back to back), track?: "V1"\|"V2"\|"new"\|"A1" (sound only), audioTrack?, time \| frame \| seconds, insert?, sourceIn?: ticks \| {seconds\|frame\|timecode}, duration?: the same, video=true, audio=true}` → `{clips:[…], placed:[[video, audio], …]}`. `audio:false` for silent B-roll |
 | `timeline.razor` | `{time: ticks, track?, clip?}`: an out-of-range or non-numeric time cuts nothing and returns `{cuts: 0}` |
-| `timeline.trim` | `{clip, edge:"in"\|"out", mode:"regular"\|"ripple", delta: ticks \| deltaFrames}` |
+| `timeline.trim` | `{clip, edge:"in"\|"out", mode:"regular"\|"ripple", delta: ticks \| deltaFrames, linked?}`. A ripple moves the linked audio too, and fails with `this edit would break sync` when another track has a clip across the edit point |
 | `timeline.move` | `{moves:[{clip, track, time}], insert, linked?, copy?}` |
 | `timeline.select` | `{clips:[…], add, toggle}`: for commands that act on the selection |
 | `edit.clear` / `edit.rippleDelete` | `{clips?:[…]}`: lift / delete-and-close-gap |
@@ -51,9 +52,9 @@ placed clip with sound is two clips (video + audio, linked).
 
 | Id | Params / notes |
 |---|---|
-| `sequence.applyVideoTransition` | `{clip, effect?: "cross_dissolve"\|…, frames?, edge?: "in"\|"out", params?, reverse?}` → `{transition}`. `edge:"in"` on the clip **after** a cut covers that cut, centred on it. |
+| `sequence.applyVideoTransition` | `{clip, effect?: "cross_dissolve"\|…, frames?, edge?: "in"\|"out", align?: "center"\|"start"\|"end", params?, reverse?}` → `{transition}`. `edge:"in"` on the clip **after** a cut covers that cut, centred on it; `align:"start"` starts it at the cut. |
 | `sequence.applyAudioTransition` | the same for the audio clip id (`constant_power`, …) |
-| `sequence.setTransition` / `sequence.removeTransition` | `{transition, duration?, params?}` / `{transitions?:[…]}` |
+| `sequence.setTransition` / `sequence.removeTransition` | `{transition, duration? \| frames?, align?, params?}` / `{transitions?:[…]}` |
 
 Effect ids: `filmcraft-cli exec effects.list kind=VideoTransition` (for example
 `cross_dissolve`, `dip_to_black`, `dip_to_white`, plus wipes and motion transitions). The
@@ -72,7 +73,7 @@ display name (`Cross Dissolve`) works too.
 
 | Id | Params / notes |
 |---|---|
-| `markers.add` | `{target:"program", time: ticks, name?, comment?, color?: label, durationFrames?}` → `{marker}`. **Without `time` it goes to the playhead** |
+| `markers.add` | `{target:"program", time: ticks, name?, comment?, color?: label \| #RRGGBB, author?, durationFrames?}` → `{marker}`. **Without `time` it goes to the playhead** |
 | `markers.edit` | `{target, marker, name?, comment?, color?, durationFrames?}` |
 | `markers.addChapter` | `{time, name?, …}`: chapter marker |
 | `markers.markIn` / `markers.markOut` | `{time \| frame \| seconds \| timecode, target:"program"}`. The out frame is included in an in/out export |

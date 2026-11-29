@@ -28,9 +28,17 @@ def cli(*args, check=False):
     return proc
 
 
+NO_SEQUENCE = "no active sequence"  # 0.21.0: inspect fails with this (exit 1) instead of printing null
+
+
 def inspect(project, what="sequence"):
-    """Return `filmcraft-cli --project P inspect WHAT` as a dict."""
-    proc = cli("--project", project, "inspect", what, "--compact", check=True)
+    """Return `filmcraft-cli --project P inspect WHAT` as a dict; None for a sequence when none is active."""
+    proc = cli("--project", project, "inspect", what, "--compact")
+    if proc.returncode != 0:
+        msg = (proc.stderr or proc.stdout).strip()
+        if what == "sequence" and NO_SEQUENCE in msg:
+            return None
+        sys.exit(f"filmcraft-cli --project {project} inspect failed (exit {proc.returncode}): {msg}")
     return json.loads(proc.stdout)
 
 
@@ -82,6 +90,15 @@ class Session:
 
     def run(self, cmd_id, params=None):
         return self.tool("command_run", {"id": cmd_id, "params": params or {}})
+
+    def sequence(self):
+        """The active sequence as a dict, or None when the project has none active."""
+        try:
+            return self.tool("sequence_inspect")
+        except RuntimeError as e:
+            if NO_SEQUENCE in str(e):
+                return None
+            raise
 
     def close(self):
         try:
