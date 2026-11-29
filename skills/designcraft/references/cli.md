@@ -1,4 +1,4 @@
-# designcraft-cli reference (0.21.1)
+# designcraft-cli reference (0.22.0)
 
 `designcraft-cli` (`~/.local/bin/designcraft-cli`) runs the DesignCraft engine headless.
 Vendor docs: `docs/agents.md`, `docs/mcp.md`, `docs/control-protocol.md` in
@@ -25,10 +25,12 @@ designcraft-cli run [--in FILE | --sample] [--cmd ID[=JSON]]… [--page N] [--sc
 - Each `--cmd` prints its JSON result on its own line; the `wrote …` lines of the exports
   may come first (output order is not run order).
 - `--cmd 'file.save={}'` writes back to `--in` — run it on a copy. `file.saveAs {path}`
-  adds `.designcraft` when the extension is missing.
+  adds `.designcraft` when the extension is missing. A document opened from `.idml` has no
+  path of its own: `file.save={}` fails (``missing `path` (document has never been saved)``),
+  so use `file.saveAs` or `--export`.
 - `--all-pages DIR` writes every page as PNG, named from 1: `page-001.png` is `--page 0`.
-- Unknown params are rejected with the list of valid ones ("did you mean …"); the help
-  text saying they are ignored is out of date.
+- Unknown params are rejected with the list of valid ones ("did you mean …"); the
+  `script --help` text saying most commands ignore them is out of date.
 
 ## script
 
@@ -46,7 +48,8 @@ are comments. Results feed later steps:
 - Text params: `\n` new paragraph, `\u2028` forced line break, `\t` tab, `\ue000` page number.
 
 `--save` writes `.designcraft` after the script succeeds; `--export` writes plain exports
-(`.pdf`, `.idml`, `.epub`, `.pptx`, `.png`, `.jpg`, page 0 for images) — for PDF/X-4 or a
+(`.pdf`, `.idml`, `.epub`, `.pptx`, `.png`, `.jpg`; images are page 0 at 2 px per point,
+trim size without the bleed) — for PDF/X-4 or a
 page other than the first, end the script with `file.exportPdf {…}` instead. A failing
 step stops the script (`step N (id) failed: …`); `--keep-going` records `{"error": …}`
 and continues. A parse error names its file line (`line 5: …`), counting blank and comment
@@ -64,7 +67,9 @@ lines (since 0.17.0). `script.run {text}` runs a script as one command (e.g. fro
 | `.pptx` | one slide per page |
 
 Command equivalents: `file.exportPdf`, `file.exportIdml`, `file.exportEpub`,
-`file.exportHtml`, `file.exportPptx`, `file.exportText`, `file.package` (collect fonts and links).
+`file.exportHtml`, `file.exportPptx`, `file.exportText` (the story of the selected text
+frame: `selection.set {ids}` first), `file.package {dir}` (the document, an IDML copy,
+`Links/` and `Document Fonts/` in a new folder).
 
 ## PDF options
 
@@ -80,7 +85,9 @@ Command equivalents: `file.exportPdf`, `file.exportIdml`, `file.exportEpub`,
 | `spreads`, `tagged`, `compressImages`, `flatten`, `title`, `author`, `created` | as named; `created` (Unix seconds) makes the file reproducible |
 
 Result: `{path, bytes, pages, warnings}`. A PDF/X-4 export reports problems as `warnings`;
-it does not embed or outline fonts that can't be embedded.
+it does not embed or outline fonts that can't be embedded. Overset text is a warning too
+(`page 3: 3323 character(s) of the story in frame 25 do not fit it and are not in the
+export`; `--export x.pdf` prints it on stderr) and the export still succeeds.
 
 ## Registry lookup
 
@@ -90,7 +97,7 @@ designcraft-cli describe ID          # one command; an unknown id lists similar 
 ```
 
 Prefer `scripts/dc_commands.py WORD…`. `enabled: false` with `disabled_reason` reflects
-the empty start document (e.g. "needs a selection"), not the command's availability.
+the listing's own state (nearly always "no document open"), not the command's availability.
 
 ## validate-pdf
 
@@ -107,7 +114,7 @@ designcraft-cli mcp [--sample] --automation-read-root DIR… --automation-write-
 ```
 
 A JSON-RPC MCP server over stdio with an in-process engine (starts with an empty Letter
-document). Tools: `execute {command, params}`, `batch {commands: [{command, params}]}`
+document). Tools: `list_commands`, `execute {command, params}`, `batch {commands: [{command, params}]}`
 (every step's params checked before the first runs; `$N.path` refs, 0-based),
 `inspect_document`, `get_story`, `set_story_text`, `new_document`, `open_document`,
 `save_document {path}`, `place_image`, `render_page`, `export_png {page (0-based), path,
