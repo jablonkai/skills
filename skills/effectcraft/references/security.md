@@ -10,7 +10,8 @@ listens on a network port.
 
 `effectcraft-cli mcp` takes `--automation-read-root DIR` and `--automation-write-root DIR`
 (repeatable). With roots, reads are allowed only inside a read or write root and writes
-only inside a write root; everything else is refused (`outside the automation roots`).
+only inside a write root; everything else is refused (`outside the automation roots`),
+and so is running scripts (`script.run` "is not available while file access is confined").
 `ec_build.py` always starts `mcp` with roots: the spec's folder and the footage folders
 for reading, the output folders for writing. The plain subcommands (`set`, `render`…)
 read and write as the user who started them, so keep their paths to the task's folders.
