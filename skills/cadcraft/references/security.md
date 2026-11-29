@@ -12,10 +12,17 @@ Everything is local and headless:
   server's instructions say "headless backend" and refuses otherwise.
 - **No app process.** `/Applications/CADCraft.app` is never launched.
 
-CADCraft 0.20.1 has no file-root confinement of its own (unlike VectorCraft's automation
-roots), so the scripts confine themselves. (It only limits xref and data-link paths
-*stored in a drawing* to this computer or the drawing's share — see
-[gotchas.md](gotchas.md); paths passed to commands are used as given.)
+The one-shot CLI calls have no file-root confinement in CADCraft 0.21.0, so the scripts
+confine themselves. (The engine only limits xref and data-link paths *stored in a
+drawing* to this computer or the drawing's share — see [gotchas.md](gotchas.md); paths
+passed to commands are used as given.)
+
+Since 0.21.0 the headless session can be confined by the CLI itself:
+`cadcraft-cli mcp --automation-read-root DIR --automation-write-root DIR`. Reproduced:
+`open` outside the read root, and `save`, `saveas` and `render` outside the write root
+(the read root included), fail with `automation path rejected: outside the … root` and
+write nothing. `cclib.Session` does not pass these flags yet — the scripts' own checks
+below still do the confining — so add them when you start a session by hand.
 
 - `cc_session.py` rejects any path outside `--root` (default: the current directory)
   and refuses to save over a drawing it opened.
@@ -33,7 +40,7 @@ The app can be remote-controlled: started with `--control PORT` (or
 `CADCRAFT_CONTROL_PORT`), it listens for commands, and
 `cadcraft-cli mcp --connect 127.0.0.1:PORT [--lazy] [--launch]` bridges to it
 (`--launch` starts the app). The port binds `127.0.0.1` and speaks JSON lines, with no
-file roots: an authenticated client can run any of the ~457 commands, including LISP and
+file roots (the automation roots are headless only): an authenticated client can run any of the ~483 commands, including LISP and
 file writes. It closes a connection at the first line that is not a JSON request — an
 HTTP request line included — and bounds idle time, blocked writes and queued requests.
 

@@ -1,7 +1,7 @@
-# cadcraft-cli 0.20.1 reference
+# cadcraft-cli 0.21.0 reference
 
 Universal binary at `~/.local/bin/cadcraft-cli`. `cadcraft-cli --version` prints
-`cadcraft-cli 0.20.1`. `--help`/`-h`/`help` print the usage to stdout and exit 0; bad
+`cadcraft-cli 0.21.0 (<commit>)`. `--help`/`-h`/`help` print the usage to stdout and exit 0; bad
 usage prints an error and the usage line to stderr and exits 2. Since 0.14.0 every subcommand has
 its own `--help` (`cadcraft-cli run --help` lists the flags and the `{last}` chaining).
 
@@ -9,16 +9,16 @@ its own `--help` (`cadcraft-cli run --help` lists the flags and the `{last}` cha
 
 | Command | Does |
 |---|---|
-| `info [--compact] FILE.dxf|dwg|svg|svgz` | JSON summary: `counts` by type, `entityCount`, `extents` `[[x0,y0],[x1,y1]]`, `layers` (name, color, linetype, on/frozen/locked), `blocks`, `layouts`, `dimStyles`, `textStyles`, `linetypes`, `view`, `skipped` (sections not read). No units field — use ezdxf `$INSUNITS`. |
-| `convert IN OUT [FRAMING]` | IN: DXF/DWG/SVG/SVGZ (an SVG imports as polylines). OUT by extension: dxf, dwg, dwt, svg, png, pdf. Writes over OUT without asking; OUT == IN exits 2 unless `--in-place`. An image output warns on stderr about entities it can't draw — report those. |
+| `info [--compact] FILE.dxf|dwg|svg|svgz|pdf` | JSON summary: `counts` by type, `entityCount`, `extents` `[[x0,y0],[x1,y1]]`, `layers` (name, color, linetype, on/frozen/locked), `blocks`, `layouts`, `dimStyles`, `textStyles`, `linetypes`, `view`, `skipped` (`{count, sections}` not read), `readNotes`. No units field — use ezdxf `$INSUNITS`. |
+| `convert IN OUT [FRAMING]` | IN: DXF/DWG/SVG/SVGZ (an SVG imports as polylines), or a PDF (page 1 as editable vectors, [formats.md](formats.md)). OUT by extension: dxf, dwg, dwt, svg, png, pdf. Writes over OUT without asking; OUT == IN exits 2 unless `--in-place`. An image output warns on stderr about entities it can't draw — report those. |
 | `run [FILE… | --sample | --metric] [--script TEXT] [--script-file F.scr] [--cmd 'id {json}']… [--in-place] [--save OUT] [--export OUT.(png|svg|pdf)] [FRAMING]` | Opens each FILE in order, the last one current (or a new drawing: MEASUREINIT units, imperial out of the box; `--metric` for mm, `--sample` for a demo), runs scripts and commands **in command-line order**, then saves/exports. A `--cmd` param value of exactly `"{last}"` (at any depth, e.g. `"handles":["{last}"]`) becomes the last handle an earlier `--cmd` returned; with none the run fails. |
 | `commands [FILTER]` | JSON list: `id`, `aliases`, `label`, `menu`, `params` (signature text), `interactive`, `enabled`, `shortcut`. Use `scripts/cc_commands.py`. |
 | `sample (bracket|floorplan) OUT.(dxf|dwg|svg|png)` | Demo drawings. `bracket`: 46 entities, hatches, dims, notes MText, no blocks. `floorplan`: 16 entities on A-WALL/A-DOOR/A-GLAZ/A-ANNO…, 2 texts (LIVING ROOM, BEDROOM), no blocks. |
-| `mcp [--connect HOST:PORT [--lazy] [--launch]]` | MCP server on stdio. Without `--connect`: headless backend in-process (what the scripts use). With it: bridge to the app's token-authenticated control port — not used by this skill ([security.md](security.md)). |
+| `mcp [--connect HOST:PORT [--lazy] [--launch]] [--automation-read-root DIR] [--automation-write-root DIR]` | MCP server on stdio. Without `--connect`: headless backend in-process (what the scripts use). The two root flags (0.21.0, headless only) confine every path the session reads or writes ([security.md](security.md)). With it: bridge to the app's token-authenticated control port — not used by this skill ([security.md](security.md)). |
 | `perf [N | FILE]` | Performance diagnostics only. |
 | `roundtrip [FILE|FOLDER] [--out DIR]` | Corpus check: opens each DXF/DWG, saves DXF and DWG, reopens, compares; writes `report.md`/`report.json` (default `report` beside the files). Not used by this skill. |
 
-Settings flags on `info`/`convert`/`run`/`mcp`: `--config-dir DIR` (env
+Settings flags on `convert`/`run`/`sample`/`mcp` (not `info`, which rejects them): `--config-dir DIR` (env
 `CADCRAFT_CONFIG_DIR`; plotter configs live in `plotters/`), `--fontalt FONT`,
 `--fontfallback A,B` (envs `CADCRAFT_FONTALT`, `CADCRAFT_FONTFALLBACK`).
 
@@ -33,7 +33,7 @@ Settings flags on `info`/`convert`/`run`/`mcp`: `--config-dir DIR` (env
   commands changed it**, else extents. Always pass one explicitly.
 - `--window`/`--view` without an image output is an error (exit 2).
 - **Write a negative `x0` as `--window=-10,0,10,5`** (the `=` form): `--window -10,…` fails with
-  `unexpected argument '-1' found` (checked on 0.20.1; the scripts already pass the `=` form;
+  `unexpected argument '-1' found` (checked on 0.21.0; the scripts already pass the `=` form;
   `--help` documents it since 0.17.0). The same holds for a dash command: write
   `--cmd='-attedit {…}'`, since `--cmd '-attedit …'` fails with `unexpected argument '-a'`.
 - PNG is 2400×1600 RGBA on a dark background with layer colours, like the app's model
@@ -55,15 +55,15 @@ Settings flags on `info`/`convert`/`run`/`mcp`: `--config-dir DIR` (env
 | Tool | Args | Returns |
 |---|---|---|
 | `new_drawing` | `metric?` | `{index, title}` |
-| `open` | `path` | `{entities, index, warnings}` |
+| `open` | `path` (a PDF opens its first page) | `{entities, index, saved_view, warnings}` |
 | `execute` | `command`, `params` | the command's JSON (`{handle}` for most draw commands) |
 | `command_line` | `text` | command-line state (`output`, `prompt`, `running`) |
 | `script` | `text` | `{output, state}` |
 | `list_commands` | `filter?` | as `commands` |
 | `inspect_drawing` | `entities?`, `limit?` | as `info`, plus `entities` with handles |
 | `query_entities` | `type?` (`Insert` and `Block Reference` both match block references), `layer?`, `selected?` (the current selection), `window?`, `crossing?`, `limit?`, `offset?` | `{count, returned, entities}` — `returned < count` means pass a larger `limit` |
-| `find_text` | `contains?`, `layer?`, `window?`, `limit?`, `offset?` | texts, MText, attributes (with `tag`), leaders |
-| `render` | `path?`, `window?`, `width?`, `height?`, `fit?` | PNG (default 1600×1000) |
+| `find_text` | `query?` (the filter since 0.21.0; `contains?` is still accepted), `layer?`, `window?`, `limit?`, `offset?` | texts, MText, attributes (with `tag`), leaders |
+| `render` | `path?`, `window?`, `width?`, `height?`, `fit?`, `background?` (`dark` default, `white`, `paper`, `#rrggbb`), `plot_style?` (e.g. `monochrome.ctb`) | PNG (default 1600×1000) |
 | `save` | `path?` | DXF/DWG by extension (`version` 2018); .pdf/.svg/.png export instead |
 | `cancel` | — | Escape |
 

@@ -2,7 +2,7 @@
 
 `Session` drives `cadcraft-cli mcp` (headless backend, stdio) as a minimal JSON-RPC
 client, so a stateful session needs no MCP client configuration. It never passes
-`--connect`/`--launch`: the app's control port is unauthenticated (see
+`--connect`/`--launch`: the skill ships no bridge to the app's control port (see
 references/security.md).
 """
 import json
@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import sys
 
-PINNED_VERSION = "0.20.1"
+PINNED_VERSION = "0.21.0"
 IMAGE_EXTS = (".png", ".svg", ".pdf")
 DRAWING_EXTS = (".dxf", ".dwg")
 
