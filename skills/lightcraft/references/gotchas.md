@@ -1,4 +1,4 @@
-# LightCraft gotchas (verified on lightcraft-cli 0.21.1)
+# LightCraft gotchas (verified on lightcraft-cli 0.22.0)
 
 Everything here was reproduced against the real CLI. Most of these fail **silently**:
 the command replies `"ok": true` and exits 0, and the result is still wrong. That is
@@ -27,10 +27,12 @@ and most `crop.*`, `mask.*` and `spot.*` commands.
 
 - An `ids` param passed to an active-photo command is **ignored without an error**.
   `develop.wb mode=daylight ids=[2]` changed photo 1, the active one.
-- A multi-selection does not help either for `develop.wb`, `develop.adjust` and the
-  like: they change only the active photo. The exception is `develop.auto`, which since
+- A multi-selection does not help either for `develop.wb`, `develop.adjust`,
+  `develop.treatment` and the like: they change only the active photo (re-checked on
+  0.22.0 with three photos selected). The exception is `develop.auto`, which since
   0.21.1 tones **every selected photo** from its own content (it toned only the active
-  photo up to 0.20.0). Do not rely on that: `forEach` works on every version.
+  photo up to 0.20.0; 0.22.0 still tones all). Do not rely on that: `forEach` works on
+  every version.
 - Fix: one `library.select {ids:[n], active:n}` per photo, followed by the command.
   `lc_run.py`'s `forEach` writes that loop for you.
 - Check the signature in the registry (`lc_query.py commands <id>`). If `ids?` isn't
@@ -41,9 +43,9 @@ and most `crop.*`, `mask.*` and `spot.*` commands.
 - `develop.auto` computes the values from **the photo's own content**. On 5 different
   images it gave exposures of −1.04, −1.09, −0.84, −1.16 and +0.53.
 - Up to 0.20.0, `develop.autoSync on=true` followed by `develop.auto` copied the active
-  photo's auto result to every selected photo (all five got −0.54). Re-checked on 0.21.1:
-  it no longer does; each selected photo gets its own auto values, with the mode on or
-  off. Keep it off and use `forEach` so the result does not depend on the version.
+  photo's auto result to every selected photo (all five got −0.54). Since 0.21.1
+  (re-checked on 0.22.0) it no longer does; each selected photo gets its own auto
+  values, with the mode on or off. Keep it off and use `forEach` so the result does not depend on the version.
 - `develop.autoSync` is a mode switch (`{on}`, toggles when omitted), not an action.
   Leave it off.
 - The auto result is in the reply (`exposure`, `contrast`, `highlights`, `shadows`,
@@ -72,23 +74,29 @@ and most `crop.*`, `mask.*` and `spot.*` commands.
 
 ## Export paths, formats and re-runs
 
-- **`app.export path=<folder>` treats the folder as a file stem.** With `path=/x/out`,
-  LightCraft wrote `p0.png`, `p1.png`… into the **current directory**, as PNG, with
-  `ok: true`. For a folder use `dir=<folder>`, and always pass `format`.
-  Re-checked on 0.21.1 with `format=jpeg`: one id writes a file named exactly the stem
-  (no extension); several ids write `IMG_0001.jpg`, … (the originals' names) into the
-  cwd. Earlier releases wrote PNGs named `p1.png`, `p2.png`.
-- Create the `dir` first. Use absolute paths.
+- **`app.export path=<folder>` treats the folder as a file stem.** With `path=/x/out`
+  and several ids, LightCraft wrote `IMG_0001.png`, `IMG_0002.png`… (the originals'
+  names) into the **current directory**, as PNG, with `ok: true`, and left `/x/out`
+  empty. For a folder use `dir=<folder>`, and always pass `format`.
+  Re-checked on 0.22.0 with `format=jpeg`: one id writes a file named exactly the stem
+  (no extension); several ids write `IMG_0001.jpg`, … into the cwd. Releases before
+  0.21 named the stray files `p1.png`, `p2.png`.
+- Use absolute paths. 0.22.0 creates a missing `dir` (parents included); creating it
+  yourself first still keeps a typo from becoming a new folder tree.
 - `conflict` defaults to `unique`. Exporting again into the same folder adds
   `IMG_0001-2.jpg`, `-3`… silently. That doubles the file count on a retry. Export into
   a fresh folder, or pass `conflict=overwrite` when re-running into a folder you own.
 - `longEdge` defaults to **3000**, not full size (`longEdge=0` is full size). Exports
-  are not upscaled: `longEdge=5000` on a 3000 px source gave 3000 px, with or without
-  `dontEnlarge`. The reply's `width`/`height` show the real size, so report them, not
+  are not upscaled by default: `longEdge=5000` on a 3000 px source gave 3000 px. Only an
+  explicit `dontEnlarge=false` enlarges (5000×3333 in 0.22.0). The reply's `width`/`height` show the real size, so report them, not
   the requested one.
 - `quality` is 1..100 (default 92).
 - `metadata` defaults to `all`. Pass `metadata=allExceptCamera` or `removeLocation=true`
   for public sharing.
+- `format=dng` works for raw photos only; a JPEG among the ids fails the command with
+  "DNG export needs a raw photo".
+- `addToPhotos=true` / `photosAlbum=NAME` add the exported files to the user's **Apple
+  Photos** library (per the 0.22.0 help; not run here). Use them only on request.
 
 ## Import
 
@@ -125,8 +133,14 @@ and most `crop.*`, `mask.*` and `spot.*` commands.
 - `library.toggleAutoWriteXmp` and `photo.saveMetadataToFile` **do** write next to the
   originals (XMP, or into DNG/JPEG metadata). Use them only on request.
 - `photo.delete` moves photos to the library's *Recently Deleted*.
-  `photo.deletePermanently` and `library.emptyRecentlyDeleted` remove files from disk.
-  Never call them without an explicit request.
+  `photo.deletePermanently` and `library.emptyRecentlyDeleted` remove the photos from
+  the library for good, with their edits, ratings and keywords. In 0.22.0 the image
+  files stay on disk, both referenced ones and copies under `<library>/Originals/`,
+  but do not count on that in other versions. Never call them without an explicit
+  request.
+- `photo.rename`, `photo.moveToFolder`, `folder.rename`, `folder.move` and
+  `library.import mode=move` rename or move the **files on disk**. Use them only on
+  request.
 
 ## Exit status
 
@@ -141,7 +155,7 @@ and most `crop.*`, `mask.*` and `spot.*` commands.
 ## Live app port
 
 - `LightCraft --control PORT` (and `lightcraft-cli run --connect`) is a JSON-lines
-  channel on 127.0.0.1 **with no authentication** in 0.16.0 (not re-checked in 0.21.1: that needs the GUI app). Any local process can
+  channel on 127.0.0.1 **with no authentication** in 0.16.0 (not re-checked in 0.22.0: that needs the GUI app). Any local process can
   drive the app and read the library through it.
 - This skill does not start it or connect to it. If the user insists on watching the
   edits live, say this plainly, let them start the app with `--control` themselves, and
