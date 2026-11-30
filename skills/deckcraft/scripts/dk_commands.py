@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Filtered lookup in DeckCraft's command registry (331 commands in 0.19.1).
+"""Filtered lookup in DeckCraft's command registry (331 commands in 0.20.0).
 
   dk_commands.py WORD…              commands whose id or label contains every word
   dk_commands.py --prefix slide.    every command under a prefix
   dk_commands.py --id file.export   one command spelled out (deckcraft-cli describe)
 
 Prints `id — label: params` lines, cut to --width. Use it instead of reading the whole
-`deckcraft-cli commands` list (about 35 KB).
+`deckcraft-cli commands` list (about 37 KB).
 """
 import argparse
 import sys

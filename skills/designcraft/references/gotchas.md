@@ -1,11 +1,12 @@
-# Gotchas (DesignCraft 0.21.1)
+# Gotchas (DesignCraft 0.22.0)
 
 Each was hit while building or testing the skill.
 
 ## Pages and numbers
 
 - **Three numbering schemes.** 0-based: `run --page`, MCP `export_png`/`render_page`
-  `page`, `layout.pages.applyParent` `pages`, `document.inspect` page `index`.
+  `page`, `layout.pages.applyParent` `pages`, `document.inspect` page `index`, `preflight.run`
+  issue `page`.
   1-based: `file.exportPdf {pages}`, `layout.pageSize {pages}`, `links.list` `uses.page`,
   page `name` in `document.inspect`, `--all-pages` file names (`page-001.png`), and
   everything the user says. Convert at the boundary; `dc_build.py` and `dc_verify.py` take
@@ -15,8 +16,9 @@ Each was hit while building or testing the skill.
   hint: 0 glyphs on a text page means the wrong page.
 - **PNG renders include the bleed.** At `--scale 2` an A4 page with 3 mm bleed is
   1225 × 1718 px, not 1191 × 1684. Pages without bleed render at exactly page × scale. The MCP `export_png` (what `dc_build.py`
-  `png` uses) renders the trim size only (595 × 842 at scale 1; checked in 0.21.1), so size-check
-  those PNGs against the page, not the bleed.
+  `png` uses) and `script --export x.png` render the trim size only (595 × 842 at scale 1,
+  1191 × 1684 at the default scale 2; checked in 0.22.0), so size-check those PNGs against
+  the page, not the bleed.
 
 ## Units and geometry
 
@@ -35,9 +37,11 @@ Each was hit while building or testing the skill.
   `find.find` matches and story `length` count UTF-8 bytes (é = 2, — = 3).
 - **Styles act on the selection.** `style.paragraph.apply` and `type.char`/`type.para`
   have no story param; `text.select` first. A `focus` past the end selects to the end.
-- **Overset is silent.** Text that doesn't fit stops at the last frame; exports succeed
-  without it. `document.inspect` → `stories[].overset`, `story.get` → `overset` (the byte
-  offset where hidden text starts, or null).
+- **Overset never fails an export.** Text that doesn't fit stops at the last frame and
+  exports succeed without it. A PDF export only warns (`file.exportPdf` → `warnings`,
+  `--export x.pdf` → a `warning: page 3: … do not fit it and are not in the export` line on
+  stderr, exit 0); PNG exports say nothing. `document.inspect` → `stories[].overset`
+  (bool), `story.get` → `overset` (the byte offset where hidden text starts, or null).
 - **Auto page number** = `\ue000` in the text (Type › Insert Special Character › Current
   Page Number in the app; no registry command). `variables.insert` only has Last Page
   Number, Chapter Number, dates, File Name and Running Header.
@@ -54,6 +58,8 @@ Each was hit while building or testing the skill.
 - `data.placeholder.add {at}` inserts `<<field>>` at `at`; `end` does not turn existing
   text into a field. Insert from the last offset to the first so earlier offsets hold.
 - Unresolved fields come out as literal `<<field>>` text: check the PDF text.
+- A line break inside a quoted CSV value survives the merge as a new paragraph (0.22.0),
+  so a multi-line value needs a frame tall enough for it.
 
 ## PDF
 
@@ -66,14 +72,15 @@ Each was hit while building or testing the skill.
 
 - `run` with `--cmd` but no `--in`/`--sample` works on an empty Letter document (a bare `--export` fails: ``command `file.exportPdf` is not available right now: no document open``) — easy to miss when a
   path variable is empty.
-- `--cmd 'file.save={}'` writes back to the `--in` file: copy first.
+- `--cmd 'file.save={}'` writes back to the `--in` file: copy first. With an `.idml` `--in`
+  it fails instead (``missing `path` (document has never been saved)``): `file.saveAs`.
 - The `wrote …` lines and command results may print out of order.
 - Unknown params are errors (with the valid list), despite `script --help` saying
   otherwise; unknown *values* of enum params are usually errors too
   (`unknown perPage value`).
 - `/Applications/DesignCraft.app/Contents/MacOS/DesignCraft --help` opens the GUI —
   don't probe the app binary.
-- **Link checks run in the background (0.21.1):** right after opening, `links.list` reports a
+- **Link checks run in the background (since 0.21.1, same in 0.22.0):** right after opening, `links.list` reports a
   linked file as `checking` until it has been hashed; `links.progress` applies the results
   (`{checking, remaining}`). Repeating `--cmd links.progress` in one `run` does not wait, so
   poll it in a session — `dclib.links()` does, with the links' folders as read roots

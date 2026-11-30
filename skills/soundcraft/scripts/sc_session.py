@@ -28,7 +28,8 @@ are imported onto it; a track without them must already exist in the opened sess
 fade_in applies to the track's first clip, fade_out to its last; a clip entry may carry
 its own fade_in/fade_out/gain_db; a track-level gain_db sets every clip on the track.
 "pan" (-1..1) pans a mono track; on a stereo track it shifts the L/R pair keeping its
-width, and a list [l, r] sets both knobs. "duck" writes volume automation that dips this track
+width, and a list [l, r] sets both knobs (stereo tracks only: mix.pan rejects index 1
+on a mono track). "duck" writes volume automation that dips this track
 by `db` under every clip of track `under` (spans closer than `gap` s are merged, with
 `ramp` s slopes) relative to the track's volume_db.
 
@@ -186,6 +187,8 @@ def main():
                                          "format": "mono" if chans == 1 else "stereo"}))
             existing.add(name)
             knobs[name] = 1 if chans == 1 else 2
+        if isinstance(t.get("pan"), list) and len(t["pan"]) > knobs.get(name, 2):
+            die("track %s is mono: `pan` must be one number, not a list" % name)
         for c in clips:
             p1.append(line("file.import_audio", {
                 "path": abspath(c["file"]), "track": name, "new_tracks": False,

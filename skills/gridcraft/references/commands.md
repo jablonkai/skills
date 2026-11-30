@@ -1,7 +1,7 @@
-# Command ids (pinned to GridCraft 0.19.1)
+# Command ids (pinned to GridCraft 0.20.0)
 
 The ids below cover the common jobs. For anything else, or if one of these fails with
-`unknown command`, look it up. Never guess a param name: in 0.19.1 an unknown param is ignored silently
+`unknown command`, look it up. Never guess a param name: in 0.20.0 an unknown param is ignored silently
 (`gc_run.py` refuses it), and a missing required one fails the run.
 
 ```sh
@@ -20,7 +20,7 @@ selection, so always pass them explicitly in scripts.
 | `file.new` | `{sample?: budget\|sales\|grades}` |
 | `file.open` | `{path, password?, csvAsText?: bool}`: replaces the open workbook |
 | `file.saveAs` | `{path}`: .xlsx/.csv/.tsv/.json/.html/.pdf (PDF = active sheet). Prefer `--out` |
-| `file.exportCsv` | `{path, sheet?}` |
+| `file.exportCsv` | `{path, sheet?, values?: bool}`: display text by default; `values: true` writes raw values |
 | `file.properties` | `{title?, subject?, author?, company?, keywords?, description?}` |
 | `home.insertSheet` | `{name?, before?: index}`: **the new sheet becomes active** |
 | `sheet.rename` | `{sheet?, name}` |
@@ -57,7 +57,7 @@ selection, so always pass them explicitly in scripts.
 | `home.fontColor` / `home.fillColor` | `{range, color: "#C00000"}` |
 | `home.borders` | `{range, preset: bottom\|all\|outside\|thickBottom\|topDoubleBottom\|…, style?}` |
 | `home.columnWidth` | `{cols: "A:E", width: px \| chars: 12}` |
-| `home.autofitColumnWidth` | `{sheet?, cols: "A:E"}`: **pass `cols`**, because without it nothing changes. Run it before any PDF export |
+| `home.autofitColumnWidth` | `{sheet?, cols: "A:E"}`: **pass `cols`**, because without it only the selection's columns are fitted (column A in a fresh run). Run it last, before any PDF export |
 | `home.cellStyle` | `{range, name: "Total"\|"Heading 1"\|"Good"\|…}` |
 | `home.conditionalFormat` | look it up: `commands --search conditional` |
 | `view.freezeTopRow` | `{sheet?}` |

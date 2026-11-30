@@ -1,4 +1,4 @@
-# SoundCraft recipes (0.20.1)
+# SoundCraft recipes (0.21.0)
 
 `S=<skill>/scripts`. Use absolute paths in hand-written command JSON; `sc_session.py`
 resolves spec paths against the current directory.
@@ -40,7 +40,7 @@ ends it. Without `--save`, the mute experiment doesn't touch the saved session. 
 the voice before the bed, place the bed so it outlasts the voice, or trim it with
 `edit.trim_clip`.
 
-If the user asked for **sidechain** ducking: there is no key input in 0.20.1. Use
+If the user asked for **sidechain** ducking: there is no key input in 0.21.0. Use
 `duck` and say it's done with volume automation.
 
 ## Plugins on one track of an existing session, then a range bounce
@@ -110,7 +110,9 @@ Writes `<session> - <track>.wav` per track and returns the file list.
 ```
 
 Read the result back with `sc_inspect.py session` (clip count after strip silence, clip
-names after AudioSuite).
+names after AudioSuite: `vo` becomes `vo-norm`). To see what strip silence would keep
+before running it, call `edit.strip_silence_preview` with the same settings plus
+`tracks`/`start`/`end`; it returns the ranges per track and changes nothing.
 
 ## Single file in, single file out (no session)
 

@@ -1,6 +1,6 @@
 # LightCraft recipes
 
-Worked jobs for lightcraft-cli 0.21.1. `S` is this skill's `scripts/` folder. Every path
+Worked jobs for lightcraft-cli 0.22.0. `S` is this skill's `scripts/` folder. Every path
 in JSON params is absolute. `LIB`, `IN` and `OUT` stand for absolute paths.
 
 ## Contents
@@ -128,6 +128,9 @@ Report the `total` along with the list, and say which filter was used.
 - Other sizes: `width`+`height` (fit inside), `shortEdge`, `megapixels`, `percent`. Use
   `longEdge: 0` for full size.
 - `format: "original"` copies the original plus an XMP sidecar of the edits.
+  `format: "dng"` needs raw photos.
+- `naming` takes the `photo.renameTokens` tags: `"web-{name}-{seq:3}"` wrote
+  `web-IMG_0002-001.jpg`.
 - Save a reusable preset with `export.savePreset {name, params}`, then use
   `app.export {preset: name, ids, dir}`.
 - `export.contactSheet` writes a PDF proof sheet.

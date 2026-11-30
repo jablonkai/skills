@@ -106,7 +106,7 @@ def main():
         os.makedirs(os.path.dirname(out), exist_ok=True)
         res = session.run("file.saveAs", {"path": out})
         print(f"saved {res.get('path', out) if isinstance(res, dict) else out}")
-        summary(session.tool("sequence_inspect"))
+        summary(session.sequence())
     finally:
         session.close()
     sys.exit(1 if failed else 0)

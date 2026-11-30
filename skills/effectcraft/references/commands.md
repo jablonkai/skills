@@ -1,4 +1,4 @@
-# Command ids pinned to 0.25.1
+# Command ids pinned to 0.26.0
 
 Look any of these up with `ec_commands.py --id ID` before relying on a parameter; the
 registry rejects unknown keys and lists the accepted ones. Layer refs are id, `#n` or name;
@@ -56,7 +56,7 @@ Common paths: `transform/position`, `transform/scale`, `transform/rotation`,
 |---|---|
 | `effect.apply` | `{effect: name\|id, layers?}` → `{effects: [uid], paths: ["effects/#n"]}` |
 | `effect.remove` / `effect.toggle` / `effect.reorder` | `{layer, effect, …}` |
-| `effect.list` | `{filter}` → `[{id, name, category, gpu, params: [{id, name, type, default}]}]` (MCP `list_effects`) |
+| `effect.list` | `{filter}` → `[{id, name, category, gpu, float, params: [{id, name, type, default}]}]` (MCP `list_effects`) |
 
 Verified names: `Gaussian Blur` (`blurriness`), `Glow` (`threshold`, `radius`,
 `intensity`), `Drop Shadow` (`color`, `opacity`, `direction`, `distance`, `softness`).
@@ -68,7 +68,7 @@ Verified names: `Gaussian Blur` (`blurriness`), `Glow` (`threshold`, `radius`,
 | `essential.addProperty` | `{comp, layer, path, name}` — expose a property as a control |
 | `essential.addMedia` | `{layer, name}` — replaceable footage |
 | `essential.list` | `{comp}` |
-| `essential.exportTemplate` | `{comp, path: .ectemplate, name?}` — fails with no controls |
+| `essential.exportTemplate` | `{comp?, path: .ectemplate, name?}` — fails with no controls |
 | `essential.templateInfo` | `{path}` → name, size, duration, frameRate, `controls[]` (name, type, value), media |
 | `essential.set` | `{layer, control, value}` — on a placed template instance |
 

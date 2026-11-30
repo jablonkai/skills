@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import sys
 
-PINNED_VERSION = "0.25.1"
+PINNED_VERSION = "0.26.0"
 
 
 def cli():

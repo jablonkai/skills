@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Filtered lookup in DesignCraft's command registry (568 commands in 0.21.1).
+"""Filtered lookup in DesignCraft's command registry (570 commands in 0.22.0).
 
   dc_commands.py WORD…              commands whose id, label or menu path contains every word
   dc_commands.py --prefix style.    every command under a prefix
   dc_commands.py --id data.merge    one command with its full params signature
 
 Prints `id  label  params` lines. Use it instead of dumping `designcraft-cli commands`
-(about 180 KB of JSON).
+(about 207 KB of JSON).
 """
 import argparse
 import json

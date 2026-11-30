@@ -1,6 +1,6 @@
-# Command ids by task (pinned to DesignCraft 0.21.1)
+# Command ids by task (pinned to DesignCraft 0.22.0)
 
-The registry has 555 commands. These are the ones layout work needs; check the full
+The registry has 570 commands. These are the ones layout work needs; check the full
 signature with `scripts/dc_commands.py --id ID` before a first use, since pre-1.0
 releases can rename params. Coordinates are points in spread space; page numbers in
 `file.exportPdf` and `layout.pageSize` are 1-based, `layout.pages.applyParent` indices 0-based; text offsets are UTF-8 bytes.
@@ -12,7 +12,7 @@ releases can rename params. Coordinates are points in spread space; page numbers
 | `file.new` | `preset` (`A4`, `Letter`, …), `width`, `height` (points), `pages`, `facingPages`, `margins` (n or `{top,bottom,inside,outside}`), `bleed`, `columns`, `gutter`, `startPage`, `title`, `primaryTextFrame` |
 | `file.open` / `file.openIdml` | `path` |
 | `file.save` · `file.saveAs` · `file.saveACopy` | — · `path` · `path` |
-| `document.inspect` | → pageCount, settings, spreads (pages with bounds, margins, side; items with id, kind, bounds, story), parents, stories (frames, overset, preview), styles, swatches, layers |
+| `document.inspect` | → pageCount, settings, spreads (pages with bounds, margins, side; items with id, kind, bounds, story), parents, stories (frames, overset as a bool, preview), paragraphStyles and characterStyles (names only), swatches, layers |
 | `layout.pages.insert` / `.delete` / `.move` | pages; `layout.pages.applyParent {pages: [index], parent: "B" \| "A-Parent" \| null}` — **0-based** page indices here |
 | `layout.parents.new` / `.options` | extra parents (B-Parent …) |
 | `layout.parentPageSize` | `parent` (spread id from `document.inspect` → `parents[].id`), `page` (**0-based** page of the parent), `width`, `height`, `anchor` — resizes one parent page only (new in 0.17.0) |
@@ -68,9 +68,9 @@ releases can rename params. Coordinates are points in spread space; page numbers
 | Id | Key params → result |
 |---|---|
 | `file.place` | `path`, `frame` (place into) or `spread` + `x`, `y`, `width`; `pdfPage`, `pdfCrop` for PDFs |
-| `links.list` | → `[{asset, name, path, status: ok\|modified\|missing\|embedded, pixels, uses: [{id, page (1-based string), ppi}]}]` |
+| `links.list` | → `[{asset, name, path, status: ok\|modified\|missing\|embedded\|checking, storage: linked\|embedded, pixels, uses: [{id, page (1-based string), ppi}]}]` |
 | `links.relink` | `asset`, `path` — every placement of that asset |
-| `links.relinkFolder`, `links.update`, `links.embed` | bulk relink, refresh, embed |
+| `links.relinkFolder`, `links.update`, `links.embed` | bulk relink, refresh, embed (`links.embed {asset}`) |
 | `object.altText` | alt text for tagged PDF / EPUB |
 
 ## Data merge
@@ -88,8 +88,8 @@ releases can rename params. Coordinates are points in spread space; page numbers
 | Id | Key params |
 |---|---|
 | `file.exportPdf` | see [cli.md › PDF options](cli.md#pdf-options) |
-| `file.exportIdml`, `file.exportEpub`, `file.exportFixedEpub`, `file.exportHtml`, `file.exportPptx`, `file.exportText` | `path` |
-| `file.package` | collect the document, links and fonts into a folder |
-| `preflight.run` | `minPpi` → issues `[{severity, kind, message, item, page}]` |
+| `file.exportIdml`, `file.exportEpub`, `file.exportFixedEpub`, `file.exportHtml`, `file.exportPptx`, `file.exportText` | `path`; `file.exportText` needs a text frame selected (`selection.set {ids}`) |
+| `file.package` | `dir` (not `path`), `idml`, `pdf` → `{dir, files, report, warnings}`: the document, an IDML copy, `Links/`, `Document Fonts/`, `Instructions.txt` |
+| `preflight.run` | `minPpi` → `{errors, warnings, issues: [{severity, kind, message, item, page}]}`; `page` is **0-based** here |
 | `book.*` | multi-document books, `book.exportPdf` |
 | `toc.generate`, `index.generate`, `footnote.insert`, `xref.insert` | long-document features |

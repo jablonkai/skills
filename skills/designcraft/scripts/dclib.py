@@ -12,7 +12,7 @@ import sys
 import time
 import zipfile
 
-PINNED_VERSION = "0.21.1"
+PINNED_VERSION = "0.22.0"
 PAGE_MARKER = "\ue000"  # Current Page Number marker inside story text
 
 
@@ -47,8 +47,8 @@ def inspect(doc):
 
 
 def links(doc, timeout=30.0):
-    """`links.list` once the background link checks are done. Since 0.21.1 a linked
-    file reports status `checking` until it has been hashed; `links.progress` applies
+    """`links.list` once the background link checks are done. Since 0.21.1 (still so in
+    0.22.0) a linked file reports status `checking` until it has been hashed; `links.progress` applies
     the results, so poll it in one session before listing."""
     doc = os.path.realpath(doc)
     here = os.path.dirname(doc)

@@ -1,8 +1,9 @@
-# gridcraft-cli 0.19.1 reference
+# gridcraft-cli 0.20.0 reference
 
 `gridcraft-cli` is the headless front end of GridCraft's engine: same command registry,
 same calculation engine, same file readers and writers as the app, with no window.
-Binary: `~/.local/bin/gridcraft-cli`. `gridcraft-cli version` prints `0.19.1`.
+Binary: `~/.local/bin/gridcraft-cli`. `gridcraft-cli version` prints `gridcraft-cli 0.20.0`.
+There is no per-subcommand `--help` (`unknown option --help`, then the usage text).
 
 ## run: commands, then save
 
@@ -27,7 +28,8 @@ gridcraft-cli run [--in FILE | --sample budget|sales|grades] \
 - **`--quiet`**: hides the per-command lines. `wrote …` is still printed.
 - **Failure**: the first failing step prints
   `gridcraft-cli: step N (file:line, id): <reason>` to stderr, exits 1 and writes no
-  output at all.
+  output at all. The id and param names in the reason are in backticks
+  (``unknown command `nope.cmd` ``).
 
 ## Read-back
 
@@ -57,8 +59,9 @@ gridcraft-cli functions [--json] [--search X] [--category C]
 ```
 
 - `eval` evaluates the formula against the workbook without changing it. `--cell` sets
-  the formula's home cell for relative references. It prints the raw value.
-- `functions` lists the 515 supported functions with their signature and a one-line
+  the formula's home cell for relative references. It prints the raw value. A formula
+  error prints the error value (`#DIV/0!`) with exit 0.
+- `functions` lists the 516 supported functions (0.20.0) with their signature and a one-line
   description.
 
 ## check: calculation oracle and round trip
@@ -107,13 +110,18 @@ gridcraft-cli convert IN OUT [--sheet NAME]
 gridcraft-cli commands [--json] [--search X]
 gridcraft-cli mcp [--connect PORT] [--in FILE | --sample NAME]
 gridcraft-cli send PORT METHOD [json]
+gridcraft-cli sandbox-check [--read PATH]... [--exec PATH]... [-- PROGRAM ARGS...]
 ```
 
 - `commands --search` matches ids, menu labels and params. Each hit shows the id, the
   label and menu path, its shortcut, and the param shape on the next line. The count
   line (`N commands`) goes to stderr.
 - `mcp` without `--connect` serves the same registry over MCP on stdio, against a
-  workbook held in the server. This skill doesn't need it.
+  workbook held in the server (22 tools in 0.20.0; it exits when stdin closes). This
+  skill doesn't need it.
+- `sandbox-check` reports whether the system can confine programs (on macOS:
+  `sandbox: available (sandbox-exec …)`, a list of denied actions from a confined
+  self-test, exit 0). It touches no workbook, and this skill doesn't need it.
 - `mcp --connect PORT` and `send PORT …` talk to a running app started with
   `GridCraft --control PORT` (or `GRIDCRAFT_CONTROL_PORT`). 0.14.2 had no
-  authentication; 0.15.0 to 0.19.1 mention a `GRIDCRAFT_CONTROL_TOKEN` (strings only, UNVERIFIED live), so this skill still doesn't use it (see gotchas).
+  authentication; 0.15.0 to 0.20.0 mention a `GRIDCRAFT_CONTROL_TOKEN` (strings only, UNVERIFIED live), so this skill still doesn't use it (see gotchas).

@@ -1,4 +1,4 @@
-# Pinned command ids (CADCraft 0.20.1)
+# Pinned command ids (CADCraft 0.21.0)
 
 Run with `--cmd 'id {json}'`, a `{"cmd": id, "params": …}` session step, or a
 `cc_build.py` draw item. Points are `[x, y]` in drawing units, y up; angles in degrees.
@@ -94,5 +94,6 @@ Colours: names (`Red`, `Yellow`, `Green`, `Cyan`, `Blue`, `Magenta`, `White`) or
 | `saveas` | `{path, version?: 2000…2018, binary?}` |
 | `export` | `{path, format?}` |
 | `exportpdf` / `plot` | `{path, layout?, paper?, landscape?, fit?, scale?: "1:50", plotArea?: extents|window|…, window?}` |
+| `pdfimport` | `{path, page? (default 1), at?, scale?, text?, fills?, lineweights?}` → `{imported, handles, layers, pages, warnings?}` — a PDF page into the current drawing (0.21.0) |
 | `publish` | `{path: "NAME.pdf", layouts?}` — one PDF per sheet |
 | `zoom.extents`, `view.set {center, height}` | affect `--view current` / `run --export` default |

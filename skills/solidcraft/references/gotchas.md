@@ -1,11 +1,11 @@
-# Gotchas (SolidCraft 0.51.2)
+# Gotchas (SolidCraft 0.52.0)
 
 ## Silent failures
 
 - **`parameters.change {name, expression}` with a misspelled name exits 0.** It creates a
   new parameter (`thikness = 6 mm`) and leaves the model as it was. Use the `changes`
   form, `parameters.change {"changes": {"thickness": "6 mm"}}`, which refuses an unknown
-  name (`unknown parameter 'thikness'`) and applies all the changes or none.
+  name (``unknown parameter `thikness` ``) and applies all the changes or none.
   `sc_params.py` does this, then checks that no parameter was added. The `--param
   NAME=EXPR` flag of `run` and `eval` (0.47.0) also refuses an unknown name.
 - **Plain `run` ignores unknown parameter keys.** `solid.extrude {"bodyname": "X"}` gives
@@ -21,7 +21,7 @@
 ## Picks and geometry
 
 - **Edges are picked by a point on the edge, and that point should be the midpoint.** A
-  point where two edges meet is refused (`[0,0,5] is where 2 edges meet`). After a
+  point where edges meet is refused (`[0, 0, 0] is where 3 edges meet`). After a
   fillet, the old corner point no longer lies on any edge. A pick farther than 5 % of the
   body's size from every edge is refused, but on a large body that limit is wide, so a
   sloppy pick can snap to the wrong edge. Picks must be plain numbers, not expressions.
@@ -34,8 +34,10 @@
 - **Fillet before shell**, except an edge of the face the shell removes: round that one
   after the shell.
 - **A primitive cut against curved faces** (`solid.box`/`solid.cylinder` with
-  `operation: cut`) can fail with `planar faces only`. Use a sketch profile and an
-  extrude cut instead.
+  `operation: cut`) can fail with `planar faces only`, according to the vendor's
+  modeling reference. In 0.52.0 a box through a cylinder, a cylinder through a sphere
+  and a slot through a fillet all cut correctly, so try the primitive first; if that
+  error appears, use a sketch profile and an extrude cut instead.
 - **A plain number in a sketch doesn't follow parameters.** Drive positions with
   `sketch.dimension {value: "expr"}` or expression fields (`base: ["w/2-6", 0, 0]`).
 
@@ -61,8 +63,10 @@
   mass only together with its material.
 - **The ground grid lies on Z 0.** A part below Z 0 is cut by it in snapshots; use
   `--no-grid`.
-- **`exec` ignores `--connect`.** It always runs on an empty headless design.
+- **`exec` never reaches the running app.** It runs on an empty headless design, or on
+  `--in`, and refuses `--connect` (`exec doesn't take --connect`; earlier releases
+  ignored the flag silently).
 - **The CLI on PATH may be older than the app** (0.22.1 against 0.25.0 once; both were
-  0.51.2 at the last check). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
+  0.52.0 at the last check). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
   designs saved by the newer app (`format 41; reads up to 36`). Use the app's copy,
   which `sclib.cli()` picks.

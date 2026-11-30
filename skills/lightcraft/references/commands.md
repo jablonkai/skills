@@ -1,6 +1,6 @@
-# Pinned command ids (lightcraft-cli 0.21.1)
+# Pinned command ids (lightcraft-cli 0.22.0)
 
-The registry has 392 commands in 0.21.1. This page pins the ones the common jobs need.
+The registry has 407 commands in 0.22.0. This page pins the ones the common jobs need.
 For anything else, or when a pinned id fails after an upgrade, look it up instead of
 guessing. Unknown params are often ignored silently.
 
@@ -44,7 +44,7 @@ documentation of a command. **A** in the table below marks a command that acts o
 | `photo.delete` | `{ids?}` → Recently Deleted. Ask before using; never use `deletePermanently` unasked |
 
 **Filter keys:** `text`, `rating`, `ratingOp` (`atLeast`\|`exactly`\|`atMost`), `flag`
-(`pick`\|`reject`\|`none`), `label`, `kind` (`image`\|`raw`\|…), `merged`, `edited`, `date`
+(`pick`\|`reject`\|`none`), `flags` (a list, any of them: `["pick", "reject"]`), `label`, `kind` (`image`\|`raw`\|…), `merged`, `edited`, `date`
 (`YYYY[-MM[-DD]]`), `dateFrom`, `dateTo`, `keyword`, `person`, `camera`, `lens`, `album`,
 `folder`, `libraryFolder`, `subfolders`, `imported`, `importedFrom`, `deleted`.
 
@@ -95,7 +95,7 @@ when named).
 
 | Id | Params |
 |---|---|
-| `presets.list` | `{}` → 41 built-ins in 0.21.1 (`lc.warm-glow`, `lc.teal-orange`, `lc.bw-high-contrast`, `lc.crisp-landscape`, …) plus user presets |
+| `presets.list` | `{}` → 41 built-ins in 0.22.0 (`lc.warm-glow`, `lc.teal-orange`, `lc.bw-high-contrast`, `lc.crisp-landscape`, …) plus user presets |
 | `preset.apply` | `{id, amount?: 0..200, ids?}` |
 | `preset.create` | `{name, group?, groups?}`: from the active photo |
 | `preset.import` | `{paths, group?, dryRun?}`: .lcpreset, XMP, .lrtemplate, DNG presets, .zip |
@@ -113,11 +113,12 @@ when named).
 
 Use `dir=` for a folder and `path=` only for a single file with an extension (see
 [gotchas.md](gotchas.md#export-paths-formats-and-re-runs)). The default `longEdge` is
-3000, and `longEdge=0` means full size.
+3000, and `longEdge=0` means full size. `format=dng` needs raw photos: with a JPEG
+among the ids the command fails ("DNG export needs a raw photo").
 
 ## Develop control ids
 
-`lightcraft-cli controls` lists 122 of them. The common ones (range, default):
+`lightcraft-cli controls` lists 126 of them in 0.22.0. The common ones (range, default):
 
 | Control | Range |
 |---|---|
@@ -129,6 +130,7 @@ Use `dir=` for a folder and `path=` only for a single file with an extension (se
 
 Other prefixes: `effects.*` (clarity, dehaze, texture), `detail.*` (sharpening, noise
 reduction), `vignette.*`, `grain.*`, `curve.*`, `mixer.*`, `grading.*`, `bw.*`, `optics.*`,
-`geometry.*`, `calibration.*`, `hdr.*`, `crop.angle`. Values outside a range are
+`geometry.*`, `calibration.*`, `hdr.*`, `lensBlur.*`, `enhance.*`, `profile.amount`,
+`crop.angle`. Values outside a range are
 **clamped silently**: `light.exposure value=9` stored 5.0 with `ok: true`. Read them back
 with `develop.get`.

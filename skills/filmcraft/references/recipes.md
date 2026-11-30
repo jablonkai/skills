@@ -28,7 +28,7 @@ python3 $S/fc_export.py ~/Movies/rough.fcproj --range entire ~/Movies/rough.mp4=
 ```
 
 A transition shortens nothing: the clips stay butted, and the dissolve is centred on the
-cut (`frames` 25 → 12 frames each side). Use `at` = the cut frame in the verify spec. To
+cut (`frames` 25 at a cut on frame 100 → frames 87–112). Use `at` = the cut frame in the verify spec. To
 trim a clip before placing it, give `timeline.place` `sourceIn` and `duration` in ticks
 (seconds × 254016000000), one `place` per clip, with `seconds` set to where the previous
 one ends.
@@ -95,13 +95,16 @@ python3 $S/fc_export.py proj.fcproj --sequence "Teaser" teaser.mp4="Vimeo 1080p 
 Inspect, then act on clip ids from the read-back:
 
 ```jsonl
-{"id":"timeline.razor","params":{"time":762048000000,"track":"V1"}}
+{"id":"timeline.razor","params":{"time":762048000000}}
 {"id":"timeline.trim","params":{"clip":15,"edge":"out","mode":"ripple","deltaFrames":-12}}
 {"id":"edit.rippleDelete","params":{"clips":[18,19]}}
 {"id":"clip.speedDuration","params":{"clips":[21],"speed":50,"ripple":true}}
 ```
 
 A razor creates new clip ids. Run `fc_verify.py show` again before addressing the pieces.
+Ripple edits fail with `this edit would break sync` when another track still has a clip
+across the edit point, so the razor above cuts every track; with `"track":"V1"` the uncut
+audio would block a ripple trim of the pieces ([gotchas](gotchas.md#ids-and-parameters)).
 
 ## 7. Sequence matching a clip
 

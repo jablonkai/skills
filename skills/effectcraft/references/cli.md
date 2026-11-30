@@ -1,4 +1,4 @@
-# effectcraft-cli 0.25.1
+# effectcraft-cli 0.26.0
 
 Each invocation runs a headless engine, does its work and exits. `--help` lists everything;
 running the app binary would open a window, so don't.
@@ -25,13 +25,13 @@ a name; `<value>` is JSON (`50`, `[960,540]`, `"#ff0000"`) or a bare string.
 | Command | Does |
 |---|---|
 | `info` | project summary: version, active comp with its layers, project items, renderer |
-| `commands [--filter T] [--enabled]` | the registry as text (≈770 lines — filter it, or use `ec_commands.py`) |
+| `commands [--filter T] [--enabled]` | the registry as text (766 lines — filter it, or use `ec_commands.py`) |
 | `exec ID [--params JSON]` / `exec --list [--schemas] --json` | one command / the registry as JSON |
 | `run ID JSON [ID JSON …]` / `run --args-file F` / `run --commands FILE\|-` | several commands in order, one process; no `$N` references. `--commands`: JSON array or JSON Lines of `{"command":ID,"params":{}}`, `"id"` works for `"command"`, `-` = stdin, repeatable, at most 64 MiB and 100000 steps |
 | `props COMP LAYER [--flat] [--time S]` | a layer's property tree with paths (`--json` nests groups and names effects) |
 | `get COMP LAYER PATH [--time S]` | value at comp time S, `keys[]` (time = layerTime, compTime, value, in/out interpolation), `expression` |
 | `set COMP LAYER PATH VALUE [--time S] [--expression E]` | static value, a keyframe at layer time S (replaces a key already there), or an expression |
-| `render-frame [--comp C] [--time S \| --frame N] [--max-side PX \| --scale K] --out F.png [--transparent]` | one PNG |
+| `render-frame [--comp C] [--time S \| --frame N] [--max-side PX \| --scale K] --out F.png [--transparent]` | one PNG; without `--out` it lands as `frame.png` in the working directory, so always pass it |
 | `render [--comp C] --out FILE [--format F] …` | a deliverable (below) |
 | `render`/`render-frame --template T.ectemplate [--values V.json]` | a template instance; can't combine with `--project`, `--comp`, `--queue` |
 | `script FILE.jsx [F.ecproj] \| --eval CODE` | After Effects-style JavaScript (below) |
@@ -54,13 +54,16 @@ render --project F --comp C --out FILE --format h264|hevc|av1|prores|webm|png|jp
 
 - Alpha: `--format prores --prores 4444 --channels rgba` → ffprobe `prores / 4444 / yuva444p12le`.
   WebM VP9 also carries alpha (`--format webm --channels rgba`). H.264 never does.
-- Image sequences: `--out 'dir/f_[#####].png'` writes `f_00000.png…`; the folder must exist.
+- Image sequences: `--out 'dir/f_[#####].png'` writes `f_00000.png…`. `render` creates a missing output folder (nested ones too);
+  `render-frame` does not and fails with `cannot write`.
 - `--end` is exclusive: `--start 0 --end 0.2` at 25 fps is 5 frames.
-- `--profile`, `--level`, `--rate-control`, `--video-quality`, `--keyint` apply to HEVC / AV1; `--audio-bitrate` and `--opus-app` to WebM Opus audio. Listed in 0.21.0+ help; only `--webm-codec vp9` alpha was smoke-tested.
+- `--profile`, `--level`, `--rate-control`, `--video-quality`, `--keyint` apply to HEVC / AV1; `--audio-bitrate` and `--opus-app` to WebM Opus audio. Of these only `--profile main10` (HEVC) and `--webm-codec vp9` alpha were smoke-tested.
 - A relative `--out` is relative to the working directory, not the project.
-- `--progress` prints `progress <done> <total> <elapsed> <left>` on stderr.
-- Verified: H.264 MP4 5.000 s, ProRes 4444 alpha, PNG sequence; in 0.21.0+ also a TGA RGBA
-  sequence (`--out 'dir/f_[###].tga' --format tga`, bgra), HEVC `main10`, WebM VP9 alpha.
+- `--progress` prints `progress <done> <total> <elapsed> <left>` on stderr when it is not a
+  terminal, throttled: one line for a 75-frame render, none for a 5-frame one.
+- Verified in 0.26.0: H.264 MP4 5.000 s, ProRes 4444 alpha, PNG sequence, a TGA RGBA
+  sequence (`--out 'dir/f_[###].tga' --format tga --channels rgba`, bgra), EXR numbering,
+  HEVC `main10`, WebM VP9 alpha (`alpha_mode=1`), GIF, `--resolution half`.
 
 ## script
 

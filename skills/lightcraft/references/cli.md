@@ -1,4 +1,4 @@
-# lightcraft-cli reference (0.21.1)
+# lightcraft-cli reference (0.22.0)
 
 `lightcraft-cli --help` is the authoritative usage, and it is cheap to read. This page
 records what the help leaves out, verified by running it.
@@ -50,6 +50,7 @@ lightcraft-cli render IN -o OUT.jpg [--set CONTROL=VALUE]… [--settings FILE] \
 ```
 
 - The format comes from `OUT`'s extension: `.jpg .png .tif .webp .avif .jxl .psd .dng`.
+  `.dng` works for raw inputs only ("DNG export needs a raw photo" otherwise).
 - `--set` is **absolute**, like `develop.set`. There is no auto tone flag, so use `run`
   when "auto" is asked for.
 - `--size N` is the long edge, and the default is the full (cropped) size. That differs
@@ -70,15 +71,17 @@ lightcraft-cli render IN -o OUT.jpg [--set CONTROL=VALUE]… [--settings FILE] \
 | `synth-merge hdr\|panorama -o DIR` | synthetic bracketed DNGs or panorama PNGs, useful as raw test files |
 | `snapshot [--library DIR] [--script FILE] -o OUT.png` | the full UI rendered headless to PNG, to show the user a library or develop view |
 | `mcp [--compact] [--library DIR]` | the same registry as an MCP server over stdio. It isn't needed when the CLI is available |
-| `calibrate`, `denoise-serve` | camera profile fitting and a remote AI-denoise server; out of scope unless asked |
+| `calibrate`, `denoise-serve`, `bench-cull` | camera profile fitting, a remote AI-denoise server and a culling-speed benchmark; out of scope unless asked |
 
 ## Libraries
 
 - A library is a folder: `catalog.snap`, `catalog.log`, `catalog.lock`, `view.json`, plus
-  previews. `--library DIR` creates it when missing.
+  `prefs.json`/`presets.json` once something is saved to them, and `Originals/` after a
+  `copy`/`move` import. `--library DIR` creates it when missing. `catalog.lock` stays
+  in the folder after a run; that alone does not mean the library is open.
 - `catalog.lock` allows **one process per library**. A second `run`, or the desktop
   app, on the same library fails at once with exit 1: "This library is already open in
-  … (process N). Close it there first." Run the commands for one library one after
+  another LightCraft program. Close it there first." Run the commands for one library one after
   another, never in parallel (background jobs, `xargs -P`). If the app has it open, ask
   the user to close the library, or work on a copy.
 - Back up an existing library before bulk edits by copying the folder while nothing

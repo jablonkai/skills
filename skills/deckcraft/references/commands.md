@@ -1,4 +1,4 @@
-# Command ids by task (pinned to 0.19.1)
+# Command ids by task (pinned to 0.20.0)
 
 The registry has 331 commands. These are the ones the common tasks need; for anything
 else, `scripts/dk_commands.py WORD…` or `deckcraft-cli describe ID`. Indices are
@@ -9,12 +9,12 @@ else, `scripts/dk_commands.py WORD…` or `deckcraft-cli describe ID`. Indices a
 
 | Id | Params | Notes |
 |---|---|---|
-| `file.new` | `{theme?, template?, size?: [w,h] pt, blank?}` | Always one starter slide (title layout). |
+| `file.new` | `{theme?, template?, size?: [w,h] pt, blank?}` | One starter slide (title layout); `blank: true` gives a deck with no slide. |
 | `file.templates` | → `[{name, summary, theme, slides}]` | Starter templates for `file.new {template}`. |
 | `file.open` | `{path}` | `.deckcraft` or `.pptx`. |
 | `file.saveAs` | `{path, format?: deckcraft\|pptx}` | Format from the extension. |
 | `file.export` | see [cli.md](cli.md#fileexport-options-also---export-params-mcp-export) | |
-| `file.info` | → `{title, path, format, slides, hiddenSlides, sections, properties}` | |
+| `file.info` | → `{title, path, format, dirty, slides, hiddenSlides, sections, bytes?, properties}` | |
 | `file.properties` | `{title?, subject?, author?, keywords?, comments?, category?, company?}` | |
 | `design.themes` | → `{themes: [{name, colors, major, minor}], colorSchemes, fontSchemes, effectSchemes}` | Themes: DeckCraft, Harbor, Ember, Meadow, Nocturne, Paper, Coral Reef, Slate. |
 | `design.theme` | `{name}` | Unknown name: error since 0.14.1 (`file.new {theme}` still falls back silently). |
@@ -31,7 +31,7 @@ else, `scripts/dk_commands.py WORD…` or `deckcraft-cli describe ID`. Indices a
 | `slide.new` | `{layout?, title?, body?, at?}` | Layout kinds: `title`, `titleAndContent`, `sectionHeader`, `twoContent`, `comparison`, `titleOnly`, `blank`, `contentWithCaption`, `pictureWithCaption` (or a layout name). Without `at`, inserts after the current slide. `body`: `\n` new paragraph, leading `\t` = level. |
 | `slide.fromOutline` | `{text, markdown?}` | Every heading → Title and Content; inserted after the current slide. |
 | `slide.delete` | `{index?}` or `{ids: [slide id]}` | Ids (from `info`) delete several at once without index shifting. |
-| `slide.move` | `{from?, to}` | `to` is the final index. |
+| `slide.move` | `{from?, to}` or `{ids: [slide id], to}` | `to` is the final index (of the first moved slide, counted without the moved ones). |
 | `slide.duplicate` | `{index?}` | |
 | `slide.go` | `{index}` or `{id}` | Makes a slide current: shape commands act there. |
 | `slide.layout` | `{layout, index?}` | |
@@ -48,7 +48,7 @@ else, `scripts/dk_commands.py WORD…` or `deckcraft-cli describe ID`. Indices a
 |---|---|---|
 | `text.set` | `{id?, text, cell?: [r,c]}` | Whole text of a shape (current slide) or table cell; keeps the first run's formatting. |
 | `text.get` | `{id?}` → `{text, paragraphs}` | |
-| `text.find` | `{text, matchCase?, wholeWords?}` → `[{slide, shape, para, start, end}]` | Whole deck, notes too (`shape: null`). |
+| `text.find` | `{text, matchCase?, wholeWords?}` → `[{slide, shape, cell, para, start, end}]` | Whole deck, notes too (`shape: null`). |
 | `text.replace` | `{text, with, matchCase?, wholeWords?, at?}` → `{replaced}` | All matches in the deck unless `at`. |
 | `format.size` / `format.bold` / `format.font` / `format.color` | `{size}` / `{on?}` / `{family}` / `{color: #RRGGBB\|accent1…}` | Act on the selection: `edit.select {ids}` first. |
 | `format.fontDialog` | `{family?, size?, bold?, italic?, underline?, color?, caps?…}` | Several at once. |
@@ -57,7 +57,7 @@ else, `scripts/dk_commands.py WORD…` or `deckcraft-cli describe ID`. Indices a
 
 | Id | Params | Notes |
 |---|---|---|
-| `insert.picture` | `{path \| data, name?, rect?}` | Always a free picture (never fills a placeholder). Without `rect`, centred at natural size. |
+| `insert.picture` | `{path \| data, name?, rect?}` | A free picture, centred at natural size without `rect`. With an empty placeholder selected (`edit.select`) it fills that placeholder instead, cropped to its box (or to `rect`). |
 | `picture.change` | `{path \| data, ids?}` | Swap the image, keep box and formatting. |
 | `picture.crop` / `picture.adjust` | `{left?, top?, right?, bottom?: 0..1, ids?}` / `{brightness?, contrast?, …}` | |
 | `shape.insert` | `{preset, rect, text?}` | Presets: `shape.presets`. |
