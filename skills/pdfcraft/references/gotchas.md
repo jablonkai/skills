@@ -12,8 +12,9 @@ already apply it.
   `PDFCRAFT_MODELS=/Applications/PdfCraft.app/Contents/Resources/models`. `pf.sh`
   and the Python scripts do this. Shell exports don't carry across separate tool
   calls, so use `pf.sh` rather than a one-off `export`.
-- Don't run `/Applications/PdfCraft.app/Contents/MacOS/PdfCraft --help` to read
-  help. It opens the GUI. Use `pdfcraft-cli help <sub>`.
+- `/Applications/PdfCraft.app/Contents/MacOS/PdfCraft --help` lists only the app's
+  launch options (0.23.0 prints them and exits; up to 0.22.0 it opened the GUI).
+  For the CLI use `pdfcraft-cli help <sub>`.
 
 ## Tool scripts (`run --script`)
 

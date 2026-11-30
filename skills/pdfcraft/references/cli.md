@@ -102,5 +102,5 @@ pf.sh run --script steps.json [--root DIR] [--report]
 
 - `pf.sh mcp [--root DIR] [--compact] [--automation-read-root DIR] [--automation-write-root DIR]`
   is a stdio MCP server exposing the same tools. See [live-app.md](live-app.md).
-- `pf.sh ui --control FILE METHOD [key=value…] [--out shot.png]` drives a running
+- `pf.sh ui --control FILE METHOD [key=value…]` (FILE = `{pid, port, token}` JSON) drives a running
   app. See [live-app.md](live-app.md).
