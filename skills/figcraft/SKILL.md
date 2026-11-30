@@ -3,12 +3,12 @@ name: figcraft
 description: 'Automate FigCraft, the Figma-style UI/interface design app, headless with figcraft-cli: build app and web screens from a spec (frames with auto layout, components and instances, text and colour styles), open and inspect .fig, Figma REST-API JSON and .figcraft files and report what an import dropped, edit text and layer properties, export frames or named nodes as PNG @1x/@2x, SVG, and print PDF with bleed, crop marks and CMYK, and render pages to check, all verified by a read-back. Use when the user mentions FigCraft, figcraft-cli or a .figcraft file, or wants a UI screen, mockup or design-system file made, a .fig/REST JSON design opened, edited or exported, without the Figma app: "design a 390x844 login screen in FigCraft", "export every frame of this .fig as PNG", "print PDF of the card frame with 3 mm bleed". Not for vector illustration or logos (vectorcraft, inkscape), Affinity (affinity), diagrams (drawio), raster/PSD editing (photocraft), or the Figma web app, its REST API or Figma plugins.'
 summary: "automate FigCraft headless with figcraft-cli — UI screens from a spec with auto layout, components and text styles, .fig and REST JSON import with dropped-feature report, text and property edits, PNG @2x, SVG and print PDF with bleed and crop marks, info and inspect read-back verified"
 category: design-automation
-compatibility: "Built for figcraft-cli 0.18.1 and FigCraft.app 0.18.1 on macOS, Python 3.9+; pre-1.0, so command ids may change."
+compatibility: "Built for figcraft-cli 0.18.1 (FigCraft.app 0.19.0 installed alongside; the skill runs the CLI only) on macOS, Python 3.9+; pre-1.0, so command ids may change."
 risk: medium
 tags: [figcraft, figma, ui-design, fig, auto-layout, components, export, headless]
 license: GPL-3.0-only
 metadata:
-  version: "1.2.6"
+  version: "1.2.7"
   author: "Tamás Jablonkai"
 ---
 
@@ -19,8 +19,8 @@ and instances, styles and variables. Every menu item, panel action and shortcut 
 command in one engine registry (645 of them in 0.18.1). The same commands run from
 `figcraft-cli run`, from a headless session (`figcraft-cli mcp`) and in the app. This skill
 drives them **headless**, so no window opens, and checks every result by reading the
-document back. It is verified against **figcraft-cli 0.18.1** and **FigCraft.app 0.18.1** on
-macOS. The software is pre-1.0, so if a pinned id fails, look it up rather than guessing.
+document back. It is verified against **figcraft-cli 0.18.1**, with **FigCraft.app 0.19.0** installed
+alongside (the app is never started), on macOS. The software is pre-1.0, so if a pinned id fails, look it up rather than guessing.
 
 ```sh
 command -v figcraft-cli || ls ~/.local/bin/figcraft-cli
