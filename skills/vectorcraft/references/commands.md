@@ -1,14 +1,14 @@
-# Pinned command ids (VectorCraft 0.24.1)
+# Pinned command ids (VectorCraft 0.25.1)
 
 Look up anything not listed here with `python3 scripts/vc_commands.py WORD…`
-(`--id ID` prints the full signature). Lengths are document units, coordinates are
-document points (y down), and ids are integers from `find`/`inspect`/a command result.
+(`--id ID` prints the full signature). Lengths and coordinates are points (y down) whatever the document's `units`, which
+only set the rulers; a length may also be a string with a unit (`"210 mm"`), and ids are integers from `find`/`inspect`/a command result.
 
 ## Document and artboards
 
 | Id | Key params |
 |---|---|
-| `file.new` | `{width, height, units: "Pixels"…, artboards: n, artboardLayout, name, preset}` |
+| `file.new` | `{width, height, units: "Pixels"…, artboards: n, artboardLayout, name, preset, rasterEffectsPpi}` (`width: 210` is 210 pt even with `units: "Millimeters"`; write `"210 mm"`) |
 | `file.documentColorMode` | `{mode: "cmyk"\|"rgb", convert?}` |
 | `artboard.new` | `{x?, y?, width?, height?, name?}` (default: right of the last) |
 | `artboard.setProps` | `{index, name?, x?, y?, width?, height?}` |

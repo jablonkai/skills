@@ -1,6 +1,6 @@
-# Gotchas (FigCraft 0.18.1)
+# Gotchas (FigCraft 0.19.0)
 
-Each was reproduced with figcraft-cli 0.18.1.
+Each was reproduced with figcraft-cli 0.19.0.
 
 ## Building
 
@@ -39,8 +39,13 @@ Each was reproduced with figcraft-cli 0.18.1.
 - **Fixed widths don't follow the frame.** A child with `width: 342` stays 342 when the
   screen is resized to 430; `sizingH: "fill"` makes it 382. Resizing a screen to another
   device size is the usual test of a layout.
-- **Overwrites are silent** for `export`, `convert` and `render`. `convert IN IN` rewrites
-  the source. Write to a new folder.
+- **Overwrites are silent** for `export`, `convert` and `render`. Only writing onto the
+  input is refused: `convert IN IN` and `run --in F --out F` exit 2 (`OUT … is the input,
+  which it would replace`) unless `--in-place` is passed. Write to a new folder.
+- **Lossy formats only warn.** A vector drawable export prints `note: layer blurs were
+  left out (S)` and still exits 0; `--strict` (also for `.fig` and `.penpot`) turns that
+  into exit 1 with nothing written. It judges the output only — a REST JSON import that skipped a WIDGET
+  still converts to `.figcraft` under `--strict`.
 - **Scale is exact:** `--scale 2` on a 390×844 frame gives 780×1688.
 - **Output folders must exist** for `save_file` / `export` in a session
   (`No such file or directory`); `fc_session.py` and `fc_build.py` create them.

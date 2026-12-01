@@ -5,7 +5,7 @@
     fc_commands.py --prefix style.    every id under a namespace
     fc_commands.py --id node.set      one command in full
 
-The registry holds ~600 commands; never print all of it into context. `*` marks a
+The registry holds ~670 commands; never print all of it into context. `*` marks a
 command that changes the document (one undo step).
 """
 import argparse

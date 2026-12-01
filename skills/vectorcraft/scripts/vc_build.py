@@ -3,9 +3,9 @@
 
     vc_build.py SPEC.json [--overwrite] [--dry-run]
 
-Spec (all lengths in document units; object x/y are relative to their artboard's top-left):
+Spec (all lengths in points, 1 pt = 1 px, whatever "units" says; object x/y are relative to their artboard's top-left):
 {
-  "units": "Pixels",                       # Pixels (default) | Points | Millimeters | …
+  "units": "Pixels",                       # ruler units only: Pixels (default) | Points | Millimeters | …
   "colorMode": "rgb",                      # rgb (default) | cmyk
   "spacing": 40,                           # gap between artboards laid out in a row
   "artboards": [{"name": "Icon 1024", "width": 1024, "height": 1024}, …],
@@ -177,7 +177,7 @@ def main():
         for e in exports:
             report["outputs"].append(s.tool("export", e))
         for i, p in enumerate(previews):
-            report["outputs"].append(s.cmd("document.export", {"path": p, "format": "png", "artboard": i}))
+            report["outputs"].append(s.cmd("document.export", {"path": p, "format": "png", "artboard": i, "ppi": 72}))
     except ToolError as e:
         print(json.dumps({"error": str(e), "partial": report}, indent=1))
         return 1

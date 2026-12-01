@@ -1,7 +1,8 @@
-# pdfcraft-cli 0.22.0 reference
+# pdfcraft-cli 0.23.1 reference
 
 Run every subcommand through `scripts/pf.sh` (same arguments) so OCR finds its
-models. `pdfcraft-cli help <sub>` prints the same usage text as `--help`.
+models. `pdfcraft-cli help <sub>` prints the same full usage text as `--help`
+(every subcommand, not just `<sub>`).
 
 ## Contents
 
@@ -15,11 +16,11 @@ models. `pdfcraft-cli help <sub>` prints the same usage text as `--help`.
 
 | Command | Output | Notes |
 |---|---|---|
-| `info FILE [--password PW]` | JSON: `pages`, `title`, `author`, `producer`, `pdf_version`, `pdfa`, `pdfua`, `tagged`, `encrypted`, `fields`, `annotations`, `bookmarks`, `attachments`, `links`, `layers`, `javascript`, `first_page_pt`, `page_labels`, `file_size`, `warnings` | No per-page rotation or size list (`first_page_pt` is page 1 only), and `page_labels` lists at most the first 8 pages. Use `doc_info` (via `run`, or `pf_verify.py`) for those |
+| `info FILE [--password PW]` | JSON: `pages`, `title`, `author`, `producer`, `pdf_version`, `pdfa`, `pdfua`, `tagged`, `encrypted`, `fields`, `annotations`, `bookmarks`, `attachments`, `links`, `layers`, `javascript`, `first_page_pt`, `page_labels`, `file_size`, `warnings`, `repairs`, … | No per-page rotation or size list (`first_page_pt` is page 1 only), and `page_labels` lists at most the first 8 pages. Use `doc_info` (via `run`, or `pf_verify.py`) for those |
 | `text FILE [--page N]` | Plain text, pages separated by form feeds (`\f`) | No text from a scan until it is OCRed |
 | `render FILE --page N [--dpi 96] --out X.png` | `.png`, `.jpg`, `.tif` or `.pam` | Inspect redactions, stamps and watermarks visually |
-| `check FILES/DIRS… [--timeout 20] [--dpi 36] [--json out.json]` | `checked N files: {"ok": N}` | Opens and renders every page. Exit status 0 only if all files pass |
-| `audit FILE [--password PW]` | JSON `{count, findings:[{kind, page, rect, covered_text}]}` | `kind` is `covered-text` (a box painted over live text) or `unapplied-mark`. Exit 1 when findings exist **or** the file is missing, so read `count` as well |
+| `check FILES/DIRS… [--timeout 20] [--dpi 36] [--json out.json]` | `checked N files: {"ok": N}` | Opens and renders every page. The summary goes to stderr and the **exit status is 0 even when a file fails** (`{"open-error": 1}`), so read the summary or the `--json` rows (`[{file, status, detail, pages, failed_pages, warnings, ms}]`, `status` `ok` on a pass); `pf_verify.py --valid` does |
+| `audit FILE [--password PW]` | JSON `{count, findings:[{kind, page, rect, covered_text}]}` | `kind` is `covered-text` (a box painted over live text) or `unapplied-mark`. Exit 1 when findings exist **or** the file is missing (then there is no JSON, only an error line), so read `count` as well |
 
 ## Page operations
 
@@ -47,7 +48,9 @@ pf.sh split IN.pdf (--every N | --before 3,7) [--out-dir DIR]
   they exit 1 with `No such file or directory`. `mkdir -p` it first. (`split`
   and `batch` create their `--out-dir`, and `doc_save` creates parents.)
 - `combine` adds one top-level bookmark per input, titled after the input's file
-  name. Images and `.txt` files can be combined too.
+  name (without the extension). The subcommand takes PDFs only: an image or
+  `.txt` input fails with `not a PDF file`. `doc_combine` via `run` converts
+  those first: `pf.sh run doc_combine 'paths=["/abs/a.pdf","/abs/note.txt","/abs/p.jpg"]' out=/abs/out.pdf`.
 - `extract` ranges must ascend (`3-1` is an error). Order comes from the list:
   `--pages 3,2,1` reverses.
 - `split` names files `<stem>-p1-3.pdf`, `<stem>-p4-6.pdf`, … in `--out-dir`
@@ -63,8 +66,10 @@ pf.sh batch FILES/DIRS… --steps convert,ocr,optimize --out-dir DIR \
 
 - Steps: any of `convert` (non-PDF inputs such as images to PDF; must come first),
   `ocr`, `optimize` (Reduce File Size; `--ppi`, `--quality`), each at most once.
-- Prints a JSON report `{completed, failed, skipped, files:[{path, status, error?}], stopped}`.
-  Exit 1 if any file failed. Read `files[].error` for the cause.
+- Prints a JSON report `{completed, failed, skipped, dry_run, files:[{path, status, output, bytes, steps:[{step, …}], error?}], stopped}`.
+  Exit 1 if any file failed. Read `files[].error` for the cause. An input path
+  that doesn't exist is different: a bare `No such file or directory`, exit 1,
+  no report and nothing processed.
 - Sources are never modified. **Existing outputs are never replaced**: a re-run
   into the same `--out-dir` writes `name (2).pdf`. Use an empty or new folder.
 - `--recursive` mirrors subfolders under `--out-dir`. Without it, only files
@@ -77,7 +82,9 @@ pf.sh batch FILES/DIRS… --steps convert,ocr,optimize --out-dir DIR \
 - `--ocr-all-pages` re-OCRs pages that already have text. By default they are
   skipped, so text PDFs pass through unchanged.
 - OCR needs the models: `pf.sh` sets `PDFCRAFT_MODELS`. Bare `pdfcraft-cli batch
-  --steps ocr` fails every file with "the text recognition models are not installed".
+  --steps ocr` fails every file with "the text recognition models are not installed",
+  even when `ocr_status` says `available: true` because tesseract is installed.
+  `batch` has no engine option. `ocr_recognize` has one (see [tools.md](tools.md)).
 
 ## Tools
 
@@ -102,5 +109,5 @@ pf.sh run --script steps.json [--root DIR] [--report]
 
 - `pf.sh mcp [--root DIR] [--compact] [--automation-read-root DIR] [--automation-write-root DIR]`
   is a stdio MCP server exposing the same tools. See [live-app.md](live-app.md).
-- `pf.sh ui --control FILE METHOD [key=value…]` (FILE = `{pid, port, token}` JSON) drives a running
-  app. See [live-app.md](live-app.md).
+- `pf.sh ui --control PORT (--control-token-file FILE | --control-token TOKEN) METHOD [key=value…] [--out shot.png]`
+  drives an app started with `--control PORT`. See [live-app.md](live-app.md).

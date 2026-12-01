@@ -1,7 +1,7 @@
 # Recipes
 
 `S=<skill>/scripts`. Every recipe writes to new paths and ends with a read-back.
-Each one was run against pdfcraft-cli 0.22.0.
+Each one was run against pdfcraft-cli 0.23.1.
 
 ## Contents
 
@@ -66,7 +66,8 @@ python3 $S/pf_verify.py ocr-out/ --count 3 --searchable --valid --contains "<a w
 - Image files (JPEG/PNG/TIFF) instead of PDFs: add `convert` as the first step.
 - Pages that already have text are skipped. `--ocr-all-pages` redoes them.
 - One file in a script: `ocr_recognize`, then `doc_save` (or `doc_reduce` to a
-  new path for a smaller copy).
+  new path for a smaller copy). `"engine": "tesseract"` reads with an installed
+  tesseract instead of the built-in models.
 
 ## Redact and prove it
 
@@ -83,12 +84,16 @@ else, and then report that the output's audit will still flag the box. Then it
 marks, applies and saves to a new path, and proves
 the result: every phrase absent from page text, title, subject, keywords and
 bookmarks (any case), and `audit` clean. `ok: false` or a `warning` about zero
-matches needs attention. A `hint` means page text is clean, but the title or a
-bookmark still holds the phrase. A scan without a text layer has nothing to
-match, so OCR it first.
+matches needs attention. Applying clears a title or subject that repeats the
+removed text by itself. A `hint` (with `still_holding`) means page text is
+clean, but a bookmark still holds the phrase. A scan without a text layer has
+nothing to match, so OCR it first.
 
 - Default matching is case-insensitive and substring-based. Add `--whole-words`
-  so "Doe" doesn't hit "Doerr". `--case-sensitive` keeps other casings on purpose.
+  so "Doe" doesn't hit "Doerr". The proof stays substring-based, so it then
+  reports `ok: false` for the "Doerr" left on purpose: check its `detail`.
+  `--case-sensitive` keeps other casings on purpose.
+- `--pattern` takes `phone`, `email`, `credit-card`, `ssn`, `date`, `iban`.
 - `--sanitize` also removes hidden data: metadata, attachments, comments,
   bookmarks, scripts, hidden layers, form fields (flattened). That is right for
   documents leaving the organisation, but tell the user what it drops.

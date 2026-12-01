@@ -1,15 +1,15 @@
-# Pinned command ids (FigCraft 0.18.1)
+# Pinned command ids (FigCraft 0.19.0)
 
 The registry is the authority: `python3 scripts/fc_commands.py --id <id>` prints the full
 params. `*` there marks commands that change the document. Ids below were checked against
-0.18.1; if one is rejected, search by word (`fc_commands.py instance`).
+0.19.0; if one is rejected, search by word (`fc_commands.py instance`).
 
 ## Layers
 
 | Id | Key params |
 |---|---|
 | `frame.create` | `x, y, width, height, parent?, name?, props?, preset?` (`frame.presets` lists them) |
-| `node.create` | `type: rectangle\|ellipse\|polygon\|star\|line\|arrow\|vector\|text\|frame\|section\|component\|slice`, `x, y, width, height, parent?, index?, name?, text?, path?, props?` |
+| `node.create` | `type: rectangle\|ellipse\|polygon\|star\|line\|arrow\|vector\|text\|frame\|section\|component\|slice`, `x, y, width, height, parent?, index?, name?, text?, path?, props?, children?` (nested `node.create` params, made in the same undo step; the result mirrors the tree) |
 | `node.set` | `ids?` + any property: `name, visible, x, y, width, height, fill, fills, stroke, strokeWeight, cornerRadius, opacity, effects, characters, fontFamily, fontStyle, fontSize, lineHeight, textAlign, textAutoResize, …` |
 | `node.get` | `{id}` |
 | `image.place` | `path\|data, x, y, width, height, parent?, mode? fill\|fit\|crop\|tile` |
@@ -64,4 +64,4 @@ text layer (find it with `get_node`, or `@name:Login/Label`-style refs).
 | `export.add` | `{ids?, setting {size, suffix?, format?}}` — stored export settings |
 | `file.exportLayers` | `{ids?, dir?, assets?}` — every layer once per stored export setting |
 | `inspect.properties` | `{id?}` — what the Inspect panel shows |
-| `inspect.code` | `{id?, language: css\|html\|react\|swiftui\|compose}` |
+| `inspect.code` | `{id?, language: css\|html\|react\|vue\|tailwind\|swiftui\|compose\|flutter\|…}` |

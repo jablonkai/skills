@@ -1,4 +1,4 @@
-# Gotchas (pdfcraft-cli 0.22.0)
+# Gotchas (pdfcraft-cli 0.23.1)
 
 Each was found by running the CLI. Where the fix is mechanical, the scripts
 already apply it.
@@ -6,14 +6,19 @@ already apply it.
 ## Environment
 
 - **OCR is unavailable through the symlinked CLI.** `~/.local/bin/pdfcraft-cli`
-  looks for its models next to the link, so `ocr_status` says
-  `available: false`, and `batch --steps ocr` fails every file with "the text
-  recognition models are not installed". Set
+  looks for its models next to the link, so `ocr_status` lists the built-in
+  `ocrs` engine as unavailable, and `batch --steps ocr` fails every file with
+  "the text recognition models are not installed". Set
   `PDFCRAFT_MODELS=/Applications/PdfCraft.app/Contents/Resources/models`. `pf.sh`
   and the Python scripts do this. Shell exports don't carry across separate tool
   calls, so use `pf.sh` rather than a one-off `export`.
+- **`ocr_status`'s top-level `available: true` doesn't prove the models are
+  found.** It is also true when only a `tesseract` program is on PATH, while
+  batch OCR and the default engine still fail. Read `engines[]` (`pf.sh
+  --doctor` checks `ocrs`). Without the models, `ocr_recognize` with
+  `engine: "tesseract"` still works.
 - `/Applications/PdfCraft.app/Contents/MacOS/PdfCraft --help` lists only the app's
-  launch options (0.23.0 prints them and exits; up to 0.22.0 it opened the GUI).
+  launch options (since 0.23.0 it prints them and exits; up to 0.22.0 it opened the GUI).
   For the CLI use `pdfcraft-cli help <sub>`.
 
 ## Tool scripts (`run --script`)
@@ -30,6 +35,9 @@ already apply it.
   loudly rather than being ignored.
 - The script stops at the first error and marks the rest `skipped`. Nothing is
   saved unless a `doc_save` step ran before the error.
+- `doc_combine` and `page_extract` **without `out`** (or `out_dir`) open their
+  result as a new unsaved document, which takes the next id. With `out` they
+  only write the file. `pf_run.py` counts both cases.
 
 ## Page edits
 
@@ -82,9 +90,12 @@ already apply it.
   `pf_redact.py --fix-faux`) to remove exactly what the box hides.
 - `audit` also exits 1 when the file doesn't exist. Read `count` in its JSON,
   not only the exit status.
-- Page text is not the only place a phrase lives. Title/subject/keywords,
-  bookmarks (including the ones `combine` adds), comments, attachments and form
-  values can hold it too. `pf_verify.py --absent` checks text, info and
-  bookmarks. `doc_remove_hidden` (`pf_redact.py --sanitize`) clears the rest.
+- Page text is not the only place a phrase lives. `redact_apply` also removes
+  Info entries (title, subject…) that repeat the removed text, and leaves the
+  ones that don't. Bookmarks (including the ones `combine` adds), comments and
+  attachments keep it: the step's `still_holding` counts them, and XMP (`{attachments, bookmarks, comments, xmp, total, unsearched}`; `pf_redact.py`
+  passes it on). `pf_verify.py --absent` checks text, info and bookmarks.
+  `doc_remove_hidden` (`pf_redact.py --sanitize`) clears the rest.
+- An `overlay` text is page content: `text` extracts it once per box.
 - Scans have no text layer, so there is nothing to match. OCR first, then redact
   (the OCR text and the image under the box are both removed).

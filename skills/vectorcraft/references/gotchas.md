@@ -1,4 +1,4 @@
-# Gotchas (VectorCraft 0.24.1)
+# Gotchas (VectorCraft 0.25.1)
 
 ## Paint and geometry
 
@@ -18,14 +18,18 @@
   so always set it. `justify: "center"` centres point type on `x`. For area type, pass
   `area: {width, height, fit: "autoHeight"}`.
 - **Fonts:** a missing family is drawn in the fallback (Source Sans 3) without failing.
-  `text.create` only adds a `warning` to its result (0.24.1), which `run` and
+  `text.create` only adds a `warning` to its result (0.25.1), which `run` and
   `vc_build.py` don't stop on. `info.fonts[].status` is `exact` only when the font
   resolved (`missing` otherwise). Check it with `vc_verify.py doc --fonts-ok`, and name
   installed families. `Helvetica` (macOS) and `Source Sans 3` (bundled, the default)
   resolve.
-- **Units:** `file.new` takes `units`. Rasters render 1 pt = 1 px at scale 1 (Pixels
-  documents are 1 px = 1 pt). For other units, check the exported pixel size rather
-  than assuming it.
+- **Units:** `units` only sets the rulers. A bare number is points everywhere
+  (`file.new {"width":210,"units":"Millimeters"}` is 210 pt wide); for another unit
+  pass a string, `"210 mm"`. `info` and `inspect` report points too.
+- **Raster size:** 1 pt = 1 px only at `scale: 1` / `ppi: 72`. With neither, a raster
+  takes the document's raster effects resolution, which is 72 for a plain `file.new`
+  but 300 for print presets and files saved with it (a Letter page exports
+  2550x3300). Pass `scale` or `ppi`, and check the exported pixel size.
 
 ## Ids and names
 
@@ -52,8 +56,12 @@
 - `save_file` with a non-native extension changes the document's own path and format.
   `export` writes a copy and leaves the document as it was. Prefer `export` for
   deliverables, and `save` once for the `.vectorcraft`.
-- `convert IN IN` and a plain `save` overwrite the source **without asking**. Only when
-  IN was read lossily does `convert` refuse (until `--replace-lossy`).
+- `convert IN IN` and a plain `save` overwrite the source **without asking**. `convert`
+  refuses (until `--replace-lossy`) only for an input it read in part, such as an EPS
+  read from its preview. Having `importWarnings` is not enough: an SVG with scripts or
+  missing linked images left out is overwritten, exit 0.
+- EPS with `useArtboards: true` writes the combined file plus one per artboard
+  (`a.eps`, `a_Artboard-1.eps`, …; see `files` in the result).
 - Read the `warnings` of every export result. They name a font style drawn in another
   style, an image that couldn't be decoded, and EMF/WMF type or pattern fills written
   as outlines or tiles.
@@ -65,10 +73,11 @@
 
 - File access fails closed:
   - A path outside the read or write root is rejected (`automation path rejected`).
-  - A root left out grants nothing.
-  - Path params of engine commands must be absolute. The session's file tools resolve
-    relative paths against the server's working directory, and the scripts absolutize
-    `path`/`folder` keys anyway.
+  - A root left out grants nothing, but only when the other one is given: a session
+    started with neither root is unconfined.
+  - Relative paths resolve against the server's working directory, for the file tools
+    and for engine commands' path params. The scripts absolutize `path`/`folder` keys
+    so the result doesn't depend on it.
 - `command_run` errors come back as `isError` with a message (unknown command, missing
   param). Most commands reject an unknown param (`invalid parameters … unknown parameter`), but some
   (`paint.setFill`) still ignore it silently, so check the signature with

@@ -7,6 +7,10 @@
 # ~/.local/bin/pdfcraft-cli is a symlink and looks for its OCR models next to the
 # link, so OCR (ocr_*, batch --steps ocr) fails unless PDFCRAFT_MODELS points at
 # the app bundle. An exported PDFCRAFT_MODELS is left alone.
+#
+# --doctor reads the built-in engine (ocrs) from ocr_status: the top-level
+# "available" is also true when only a tesseract program is installed, and batch
+# OCR and the default engine still fail without the models.
 set -euo pipefail
 
 APP_MODELS=/Applications/PdfCraft.app/Contents/Resources/models
@@ -29,7 +33,12 @@ if [[ ${1:-} == --doctor ]]; then
   echo "version: $("$CLI" --version | head -n 1)"
   echo "models:  ${PDFCRAFT_MODELS:-<unset>}"
   status=$("$CLI" run ocr_status)
-  if [[ $status == *'"available": true'* ]]; then
+  flat=${status//[[:space:]]/}
+  if [[ $flat == *'{"available":true,"id":"tesseract"'* ]]; then
+    echo "tesseract: installed (ocr_recognize engine=tesseract needs no models)"
+  fi
+  if [[ $flat == *'{"available":true,"id":"ocrs"'* ]] ||
+     [[ $flat != *'"engines"'* && $flat == *'"available":true'* ]]; then
     echo "ocr:     available"
   else
     echo "ocr:     NOT available (install PdfCraft.app or set PDFCRAFT_MODELS)"
