@@ -11,8 +11,9 @@ import tempfile
 APP_MODELS = "/Applications/PdfCraft.app/Contents/Resources/models"
 
 # Tools that put a new document in the session; each takes the next doc id.
-OPENERS = {"doc_open", "doc_create"}
-OPEN_FLAG = {"doc_combine", "page_extract", "doc_open_revision"}
+OPENERS = {"doc_open", "doc_create", "doc_open_revision"}
+# These open their result when `open` is true, or when no output path is given.
+OPEN_FLAG = {"doc_combine", "page_extract"}
 
 
 def die(msg, code=2):
@@ -56,7 +57,14 @@ def run_json(args):
 
 def opens_doc(step):
     tool = step.get("tool")
-    return tool in OPENERS or (tool in OPEN_FLAG and step.get("args", {}).get("open"))
+    if tool in OPENERS:
+        return True
+    if tool not in OPEN_FLAG:
+        return False
+    args = step.get("args", {})
+    if "open" in args:
+        return bool(args["open"])
+    return "out" not in args and "out_dir" not in args
 
 
 def run_steps(steps, root=None):

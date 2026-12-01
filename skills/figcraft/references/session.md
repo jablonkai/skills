@@ -1,23 +1,25 @@
 # The headless session (figcraft-cli mcp)
 
-`figcraft-cli mcp` is an MCP server over stdio holding one or more open documents.
+`figcraft-cli mcp --headless` is an MCP server over stdio holding one or more open documents
+(without `--headless` it may use the open app; see [cli.md](cli.md#subcommands)).
 `scripts/fclib.py`'s `Session` speaks its JSON-RPC directly, so no MCP client has to be
 configured; `scripts/fc_session.py` turns a JSON step list into tool calls.
 
-## Tools (0.18.1)
+## Tools (0.19.0)
 
 | Tool | Use |
 |---|---|
 | `open_file {path, variables?}` | `.figcraft`, `.json` (FigCraft or REST), `.fig`, `.svg`, image → active document; result `opened.warnings` = what an import skipped |
 | `save_file {path?}` | `.figcraft`; a `.fig` path writes an experimental copy and keeps the document's own path |
 | `run_command {command, params}` | any registry command |
-| `batch {commands, label?}` | one undo step, `{"$step": n}` refs, all-or-nothing |
+| `batch {commands, label?, onError?}` | one undo step, `{"$step": n}` refs, all-or-nothing; `onError: "continue"` keeps the steps that worked and returns `{ok, result\|error}` per step |
 | `create_node`, `set_properties` | `node.create` / `node.set` with inspected results |
 | `inspect_document {depth?, allPages?, maxBytes?}` | the layer tree, styles, selection, undo history |
 | `get_node {id, depth?, offset?}` | one subtree |
 | `export {ids?, path?, format?, scale?\|size?, bleed?, cropMarks?, bleedMarks?, cmyk?, svgOutlineText?, svgIdAttribute?, contentsOnly?}` | several ids are composited into one image |
 | `screenshot {ids?, maxSize?, scale?}` | PNG image content of layers or the page |
-| `select`, `undo`, `redo`, `pointer`, `key`, `type_text`, `inspect_ui`, `list_commands` | interactive-style control; rarely needed headless |
+| `design_context {ids?}`, `export_assets {ids?, dir, dryRun?}`, `compare_design`, `component_mappings`, `sync_mappings` | design-to-code hand-off; not used by the scripts (reach them with a `tool` step) |
+| `select`, `undo`, `redo`, `pointer`, `key`, `type_text`, `inspect_ui`, `list_commands`, `wait_for_changes` | interactive-style control; rarely needed headless |
 
 ## fc_session.py refs
 

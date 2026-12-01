@@ -25,6 +25,7 @@ import glob
 import json
 import os
 import sys
+import tempfile
 
 import pflib
 
@@ -123,8 +124,20 @@ def verify(path, a):
                 f": {[f.get('kind') + ' p' + str(f.get('page')) for f in data.get('findings', [])]}"
                 if data.get("count") else ""))
     if a.valid:
-        p = pflib.run_cli(["check", path])
-        add("valid", p.returncode == 0, (p.stdout or p.stderr).strip()[-200:])
+        # `check` exits 0 even when a file fails, so read the per-file status.
+        with tempfile.TemporaryDirectory() as tmp:
+            report = os.path.join(tmp, "check.json")
+            p = pflib.run_cli(["check", path, "--json", report])
+            try:
+                with open(report) as fh:
+                    rows = json.load(fh)
+            except (OSError, ValueError):
+                rows = []
+        bad = [r.get("status") for r in rows if r.get("status") != "ok"]
+        add("valid", p.returncode == 0 and bool(rows) and not bad,
+            "ok" if rows and not bad else (
+                "; ".join(f"{r.get('status')}: {r.get('detail')}" for r in rows if r.get("status") != "ok")
+                or (p.stderr or p.stdout).strip()[-200:]))
     return checks
 
 

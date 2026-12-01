@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import sys
 
-PINNED_VERSION = "0.18.1"
+PINNED_VERSION = "0.19.0"
 
 
 def cli():
@@ -46,7 +46,7 @@ class Session:
         self.write_root = os.path.realpath(write_root or read_root)
         self._id = 0
         self.proc = subprocess.Popen(
-            [cli(), "mcp",
+            [cli(), "mcp", "--headless",  # never the open app, whatever the launcher switch says
              "--automation-read-root", self.read_root,
              "--automation-write-root", self.write_root],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,

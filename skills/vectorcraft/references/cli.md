@@ -1,4 +1,4 @@
-# vectorcraft-cli 0.24.1 reference
+# vectorcraft-cli 0.25.1 reference
 
 `vectorcraft-cli` is a universal binary in `~/.local/bin`. It renders headless, with no
 window and no GPU. The app (`/Applications/VectorCraft.app`, bundle id
@@ -9,7 +9,7 @@ window and no GPU. The app (`/Applications/VectorCraft.app`, bundle id
 ### `run`: one-shot command chain
 
 ```sh
-vectorcraft-cli run [--in FILE] [--cmd ID [--params JSON] | --commands FILE|-]... [--export FILE]... [--scale N]
+vectorcraft-cli run [--in FILE] [--cmd ID [--params JSON] | --commands FILE|-]... [--export FILE]... [--scale N] [--ppi N]
 ```
 
 - It opens FILE (any readable format) or starts with no document; give
@@ -19,7 +19,8 @@ vectorcraft-cli run [--in FILE] [--cmd ID [--params JSON] | --commands FILE|-]..
   of `{"command": ID, "params": {…}}` (`"id"` works for `"command"`), or one such object
   per line (JSONL). Limits: 64 MiB, 100000 steps. It can sit between `--cmd` steps.
 - `"$N.id"` in params refers to step N's result (0-based, counting every `--cmd` and
-  `--commands` step), with `--cmd` and `--commands` alike. Errors name the step as `$N`.
+  `--commands` step), with `--cmd` and `--commands` alike. Errors name the
+  step by the same number: `step 1 (nope.cmd): unknown command …`, exit 1.
   ```sh
   printf '%s\n' \
     '{"command":"file.new","params":{"width":200,"height":200,"units":"Pixels"}}' \
@@ -29,7 +30,8 @@ vectorcraft-cli run [--in FILE] [--cmd ID [--params JSON] | --commands FILE|-]..
   ```
   Refs only reach earlier results. Finding an object by name or text still needs a
   session (`vc_session.py`).
-- It prints one JSON line per step: `{"step":"open"|"cmd"|"export", "command", "result"}`.
+- It prints one JSON line per step: `{"step":"cmd", "command", "result"}` for a command,
+  `{"step":"open"|"export", "path", "result"}` for `--in` and each `--export`.
 - `--export` writes the first artboard for rasters and SVG, and every artboard for PDF.
   A `.ait` export is a template of every artboard. For another artboard use
   `--cmd document.export --params '{"path": "/abs/out.png", "artboard": 1, "scale": 2}'`.
@@ -38,7 +40,7 @@ vectorcraft-cli run [--in FILE] [--cmd ID [--params JSON] | --commands FILE|-]..
 ### `convert`: one file to another format
 
 ```sh
-vectorcraft-cli convert IN OUT [--scale N] [--artboard I | --range R] [--outline-text]
+vectorcraft-cli convert IN OUT [--scale N] [--ppi N] [--artboard I | --range R] [--outline-text]
     [--decimals N] [--replace-lossy] [--editing-data] [--legacy-name-encoding ENC] [--preserve-editing] [--ai-version 7|pdf]
     [--hidden-objects layer|omit|visible] [--transparent-images flatten|omit]
 ```
@@ -55,7 +57,7 @@ vectorcraft-cli convert IN OUT [--scale N] [--artboard I | --range R] [--outline
 | `--editing-data` | open a `.ai` from its editing copy even when it draws differently from its PDF part |
 | `--legacy-name-encoding ENC` | names in a `.ai`/EPS editing data that aren't UTF-8: `windows-1252` (default), `macintosh`, `windows-949`, `shift_jis`, `gbk`, `big5` |
 | `--preserve-editing` | PDF: embed the native VectorCraft document as an attachment (default: omitted; the app's Save As PDF keeps it). The warnings say when it was written; it is left out for `--artboard`/`--range` without every artboard |
-| `--ai-version 7` | legacy AI v7 output (one file per artboard: `OUT-<n>.ai`) |
+| `--ai-version 7` | legacy AI v7 output (one file per artboard, named after it: `OUT-<artboard name>.ai`; the result lists them in `files`) |
 | `--hidden-objects layer\|omit\|visible` | AI v7 only: hidden objects go on a hidden layer above their layer (default), are dropped, or are written visible |
 | `--transparent-images flatten\|omit` | AI v7 only: flatten transparent images with the art under them (default) or drop them |
 
@@ -74,7 +76,7 @@ lossy, `convert IN IN` **silently overwrites** IN.
 
 `vectorcraft-cli info FILE` prints JSON:
 
-- `artboards`: `[{name, rect: [x, y, w, h]}]` in document units.
+- `artboards`: `[{name, rect: [x, y, w, h]}]` in points, whatever the document's units.
 - `info`: title, `colorMode` (`rgb`/`cmyk`), `units`, `objects`, created and modified,
   and metadata.
 - `kinds`: counts per kind, such as `Layer`, `Group`, `Path`, `Ellipse`, `Type` and
@@ -89,7 +91,8 @@ It has no layer tree, object names or text. Get those from a session (`find`,
 
 ### `commands`
 
-The whole catalogue as JSON: `[{id, label, menu, params, shortcut?, enabled, disabled_reason?}]`.
+The whole catalogue as JSON: `[{id, label, menu, params, shortcut?, enabled, disabled_reason?}]`
+(some entries also carry `ui`, `inputSchema`/`schema` or `host`).
 `params` is a one-line signature with `→ {result}`. Query it with `vc_commands.py`.
 
 ### `mcp`: the session server
@@ -100,12 +103,17 @@ vectorcraft-cli mcp --headless --automation-read-root DIR --automation-write-roo
 
 - It is an MCP server on stdio. `vclib.Session` speaks its JSON-RPC directly, so no MCP
   client configuration is needed.
-- A root left out grants **no** access of that kind. Each flag may be repeated; a path
-  inside any of its folders is allowed. Either flag implies `--headless`.
-- Paths must be inside a root; anything else is refused. The file tools (`open_file`,
-  `save_file`, `export`) resolve relative paths against the server's working directory,
-  but path params of `command_run` don't, so keep passing absolute paths (the scripts
-  do).
+- Once either flag is given, a root left out grants **no** access of that kind
+  (`automation filesystem access is not granted: read authority is absent`). With
+  **neither** flag the session is unconfined and reads and writes anywhere, so always
+  pass both (the scripts do). Each flag may be repeated; a path inside any of its
+  folders is allowed. Either flag implies `--headless`.
+- Paths must be inside a root; anything else is refused (`automation path rejected:
+  outside the write root`). Relative paths, in the file tools and in `command_run`
+  params alike, resolve against the server's working directory; the scripts pass
+  absolute paths so the result doesn't depend on it.
+- A headless session starts with an untitled Letter document at index 0, so the first
+  `file.new`/`open_file` returns `index: 1` (`run` starts empty, at 0).
 - Without `--headless` it first tries a running app at `127.0.0.1:7979`. Don't do that:
   see [security.md](security.md).
 
@@ -114,12 +122,33 @@ Its tools, as used by the scripts:
 | Tool | Use |
 |---|---|
 | `command_run {id, params}` / `command_batch {steps, atomic}` | any engine command; batch steps may be `draw_shape`/`draw_path` and use `"$N.id"` refs |
-| `open_file {path}` | opens as a new active document (several can be open; edits go to the active one) |
-| `save_file {path, compress?, version?, preview?}` | `.vectorcraft`, `.vctemplate`, `.pdf`, `.svg`, `.svgz`, `.ai` |
-| `export {path, artboard?, range?, scale?, outlineText?, options?, selection?}` | every writable format |
+| `open_file {path, importer?, params?}` | opens as a new active document (several can be open; edits go to the active one) |
+| `save_file {path, compress?, version?, preview?, precision?, options?}` | `.vectorcraft`, `.vctemplate`, `.pdf`, `.svg`, `.svgz`, `.ai` |
+| `export {path, format?, artboard?, range?, scale?, outlineText?, options?, selection?}` | every writable format |
 | `draw_shape` / `draw_path` / `add_text` / `set_paint` / `transform` / `pathfinder` / `apply_effect` | convenience tools with paint params |
 | `doc_inspect {depth}` | artboards, layer tree (ids, names, kinds, bounds, fill/stroke), current layer, history |
 | `render_preview {artboard, max_side}` | inline PNG (the scripts export a PNG file instead) |
+
+Also there, unused by the scripts: `command_list`, `undo`, `redo`, `screenshot`,
+`create_graph`, `text_wrap`.
+
+### `thumbnail`
+
+```sh
+vectorcraft-cli thumbnail [--size N] IN OUT.png
+```
+
+A transparent PNG of the first artboard, N pixels on its longer side (1–1024, default
+256). It is the quickest look at a file of any readable format; it fails on an input
+over 256 MiB or a render over 20 seconds.
+
+### `--safe-mode`
+
+`vectorcraft-cli --safe-mode SUBCOMMAND …` runs any subcommand with no plug-in loaded
+(0.25 added plug-ins: `plugin.*` commands, `open_file {importer}`,
+`document.export {format: "plugin.<id>"}`). `mcp`/`run --allow-plugin-grants` lets a
+session grant a plug-in its permissions with nobody approving; it can't be combined
+with the automation roots, and this skill never passes it.
 
 ### `bench` / `perf`
 
@@ -130,9 +159,10 @@ a job.
 
 - **Readable:** .vectorcraft .drawcraft .svg .svgz .pdf .ai .ait .png .pns .jpg .jpeg
   .gif .webp .tif .tiff .bmp .dib .rle .tga .vda .icb .vst .pcx .pxr .jpf .jpx .jp2 .j2k
-  .j2c .jpc .heic .heif .psd .pdd .psb .jxl .vctemplate .dxf .emf .wmf .eps .epsf .ps .af .afdesign .afpub
+  .j2c .jpc .heic .heif .psd .pdd .psb .jxl .vctemplate .dxf .emf .wmf .pct .pic .pict .plt .hpgl .hgl .hpg .eps .epsf .ps .af
+  .afdesign .afpub .cdr .cdt .cmx .pcraft
 - **Writable:** .vectorcraft .svg .svgz .pdf .ai .png .jpg .gif .webp .tif .bmp
-  .vctemplate .txt .dxf .eps .emf .wmf .tga .psd, plus `.ait` (an Illustrator template)
+  .vctemplate .txt .dxf .eps .emf .wmf .plt .tga .psd .cmx, plus `.ait` (an Illustrator template)
   from `run --export` and `convert`
 
 Notes on specific formats:
@@ -144,5 +174,8 @@ Notes on specific formats:
 - PDF and `.ai` output is reproducible when `SOURCE_DATE_EPOCH` is set, which helps
   when the outputs are hash-compared.
 - `document.formats` (a command) lists each format's options.
-- Raster pixel size = artboard size in px × `scale`. A document in Points renders 1 pt
-  = 1 px at scale 1.
+- Raster pixel size = artboard size in points × `scale` (or × `ppi`/72). With neither,
+  rasters use the document's **raster effects resolution**: 72 ppi (1 pt = 1 px) for a
+  document made by `file.new` with a width and height, but 300 ppi for a print preset
+  or a file saved that way (`file.new {"preset":"Letter"}` exports 2550x3300). Pass
+  `--scale`/`--ppi` whenever the pixel size matters.

@@ -4,7 +4,7 @@
     vc_verify.py doc FILE [--artboards N] [--size WxH ...] [--min-kind Type=1 ...]
                  [--text NAME=CONTENT ...] [--has-text STR ...] [--color #hex ...]
                  [--no-color #hex ...] [--no-import-warnings] [--fonts-ok]
-        --size lists the artboard sizes in order (document units).
+        --size lists the artboard sizes in order (points).
         --text/--has-text/--color need a headless session (slower, one per call).
     vc_verify.py files DIR --ext svg [--count N] [--px WxH ...] [--no-svg-text]
                  [--max-decimals N] [--pdf-pages N]

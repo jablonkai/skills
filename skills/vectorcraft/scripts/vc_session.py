@@ -11,7 +11,7 @@ STEPS is a JSON list; each step is one of
     {"inspect": {"depth": 3}}               print the layer tree (doc_inspect)
     {"export": {"path": …, "artboard": 0, "scale": 2, "outlineText": true}}
     {"save": "out.vectorcraft"}             save (the extension picks the format)
-    {"preview": "out.png", "artboard": 0}   render a PNG preview (max side 1024)
+    {"preview": "out.png", "artboard": 0}   render a PNG preview at 1 pt = 1 px
     {"tool": "draw_shape", "args": {…}}     any other MCP tool
 
 Strings "@name:Headline", "@text:Spring" or "@kind:Type" anywhere in params become the id
@@ -41,7 +41,7 @@ def run_step(s, step):
     if "preview" in step:
         args = {"path": absolutize({"path": step["preview"]})["path"],
                 "artboard": step.get("artboard", 0)}
-        return s.cmd("document.export", dict(args, format="png"))
+        return s.cmd("document.export", dict(args, format="png", ppi=72))
     if "cmd" in step:
         return s.cmd(step["cmd"], absolutize(resolve_refs(s, step.get("params", {}))))
     if "batch" in step:

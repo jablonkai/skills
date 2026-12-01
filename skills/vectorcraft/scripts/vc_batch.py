@@ -22,7 +22,9 @@ from vclib import cli, info  # noqa: E402
 
 READABLE = {"vectorcraft", "drawcraft", "svg", "svgz", "pdf", "ai", "ait", "eps", "epsf", "ps", "dxf",
             "emf", "wmf", "psd", "psb", "af", "afdesign", "afpub", "vctemplate", "png", "jpg", "jpeg",
-            "gif", "webp", "tif", "tiff", "bmp"}
+            "gif", "webp", "tif", "tiff", "bmp", "pns", "dib", "rle", "tga", "vda", "icb", "vst",
+            "pcx", "pxr", "jpf", "jpx", "jp2", "j2k", "j2c", "jpc", "heic", "heif", "pdd", "jxl",
+            "pct", "pic", "pict", "plt", "hpgl", "hgl", "hpg", "cdr", "cdt", "cmx", "pcraft"}
 
 
 def main():

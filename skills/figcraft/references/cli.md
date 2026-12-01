@@ -1,6 +1,6 @@
-# figcraft-cli 0.18.1 reference
+# figcraft-cli 0.19.0 reference
 
-Verified on macOS with `figcraft-cli 0.18.1` (`~/.local/bin/figcraft-cli`);
+Verified on macOS with `figcraft-cli 0.19.0` (`~/.local/bin/figcraft-cli`);
 `FigCraft.app 0.19.0` (`ai.storyteller.figcraft`) is installed alongside and not used. `figcraft-cli --help` is the vendor
 reference; the `docs/cli.md` / `docs/mcp.md` it mentions are not shipped in the bundle.
 
@@ -16,16 +16,21 @@ reference; the `docs/cli.md` / `docs/mcp.md` it mentions are not shipped in the 
 | Command | What it does |
 |---|---|
 | `info FILE [--json]` | pages, top-level frames (id, name, type, size), node/style/variable/image counts, `notes` (import losses), `missingFonts` |
-| `export FILE -o OUT [--format F] [--scale N] [--page NAME] [--node ID\|NAME] [--bleed L] [--crop-marks] [--bleed-marks] [--cmyk] [--vd-compat bestEffort\|exact\|ignore]` | images, SVG, PDF, Android vector drawable XML, or the whole file as a `.fig` or Penpot 2.x `.penpot` copy |
-| `convert IN OUT` | any readable format to `.figcraft`, FigCraft `.json`, `.fig`, `.svg`, images (format from OUT's extension) |
-| `render FILE -o OUT.png [--scale N] [--page NAME]` | the whole page with its background, for a look |
-| `run SCRIPT.json\|.jsonl [--in FILE] [--out FILE]` | engine commands in a headless session; one JSON line per step |
+| `export FILE -o OUT [--format F] [--scale N] [--page NAME] [--node ID\|NAME] [--bleed L] [--crop-marks] [--bleed-marks] [--cmyk] [--vd-compat bestEffort\|exact\|ignore] [--strict]` | images, SVG, PDF, Android vector drawable XML, or the whole file as a `.fig` or Penpot 2.x `.penpot` copy |
+| `convert IN OUT [--strict] [--in-place]` | any readable format to `.figcraft`, FigCraft `.json`, `.fig`, `.penpot`, `.svg`, `.pdf`, images (format from OUT's extension) |
+| `render FILE -o OUT.png\|jpg\|webp [--scale N] [--page NAME]` | the whole page with its background, for a look |
+| `run SCRIPT.json\|.jsonl [--in FILE] [--out FILE] [--strict] [--in-place]` | engine commands in a headless session; one JSON line per step |
 | `commands [--json] [--filter TEXT]` | the command registry (use `scripts/fc_commands.py`) |
-| `mcp [--attach PORT [--timeout S]] [--automation-read-root DIR]… [--automation-write-root DIR]…` | MCP server over stdio (use `scripts/fc_session.py`) |
+| `mcp [--headless] [--attach PORT [--timeout S]] [--automation-read-root DIR]… [--automation-write-root DIR]…` | MCP server over stdio (use `scripts/fc_session.py`) |
 | `plugin publish`, `connect publish`, `perf` | plugin upload, code-connect publishing, benchmarks — out of scope |
 
 There is **no `describe` subcommand**: `commands --filter` / `fc_commands.py --id` show a
-command's params.
+command's params. Exit status: 0 success, 1 a command failed, 2 usage error.
+
+`mcp` needs both root flags (exit 2 without them). Per its `--help`, calls go to the open
+FigCraft window — started when closed — while the ArtCraft Launcher's AI agents switch
+is on; `--headless` forces a session without a window, so `fclib.py` always passes it.
+With the switch off (the state tested) both forms report `headless` and start no app.
 
 ## File formats
 
@@ -50,7 +55,7 @@ command's params.
   layer** (main components included — `scripts/fc_export.py --one-pdf` leaves them out).
 - `--node ID|NAME`: one layer. With a duplicate name one match is picked silently; prefer
   ids (`info` or `fc_verify.py doc`).
-- `--scale N` (raster): 2 → exactly 2× the layer size (390×844 → 780×1688).
+- `--scale N` (raster, `2` or `2x`): 2 → exactly 2× the layer size (390×844 → 780×1688).
 - `--page NAME`: another page; an unknown name fails and lists the pages.
 - PDF print: `--bleed 3mm` (or `0.125in`, `9pt`, plain points) sets a BleedBox 8.5 pt
   outside the TrimBox (= the layer size in pt, 1 px = 1 pt); `--crop-marks` /
@@ -60,6 +65,9 @@ command's params.
 - `--format xml` (or `-o x.xml`) writes an Android vector drawable (`<vector>`, `android:pathData`). Use
   `--node ID` for one layer; without it the whole page is composited. `--vd-compat bestEffort`
   (default) | `exact` | `ignore` sets how features a vector drawable can't express are handled.
+- `--strict` (`fig`, `penpot`, `xml`): writes nothing and exits 1 when the format can't hold
+  something, e.g. `x.xml wasn't written (--strict): … layer blurs were left out (S)`.
+  Without it the same loss is a `note:` line and the file is written.
 - Existing outputs are **overwritten without warning**.
 
 ## run in detail
@@ -70,6 +78,8 @@ command's params.
 - `command.batch {"commands": [...]}` groups steps into one undo step, with the same refs.
 - The first failing step rolls the whole script back and exits 1; nothing is written.
 - Without `--in` it starts from a new file; `--out` saves (format from extension).
+  `--out` equal to `--in` is refused (exit 2) unless `--in-place` is given; the same
+  holds for `convert IN IN`.
 - Ids in a fresh document start at 2 (the page is 1), but don't hard-code them.
 
 ## Common flags

@@ -14,7 +14,10 @@ title/subject/keywords/bookmarks, and `audit` finds nothing. Prints JSON; exit 1
 on a failed proof.
 
 --pattern takes PdfCraft's Search & Redact patterns: phone, email, credit-card,
-ssn, date. --page redacts whole pages.
+ssn, date, iban. --page redacts whole pages. Applying also clears Info entries
+(title, subject…) that repeat the removed text; `still_holding` in the result
+counts the bookmarks, attachments and comments that still hold it (--sanitize
+removes those).
 """
 
 import argparse
@@ -34,7 +37,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--find", nargs="+", default=[], metavar="PHRASE")
     ap.add_argument("--pattern", nargs="+", default=[],
-                    choices=["phone", "email", "credit-card", "ssn", "date"])
+                    choices=["phone", "email", "credit-card", "ssn", "date", "iban"])
     ap.add_argument("--page", nargs="+", type=int, default=[], help="redact these whole pages")
     ap.add_argument("--case-sensitive", action="store_true")
     ap.add_argument("--whole-words", action="store_true")
@@ -116,8 +119,10 @@ def main():
                 result["marks"][f"find {w['word']!r}"] = w.get("marked")
         else:
             result["marks"][m] = r.get("marked")
-    result["applied"] = next(pflib.first(s["result"]).get("applied")
-                             for s in report["steps"] if s["tool"] == "redact_apply")
+    applied = next(pflib.first(s["result"]) for s in report["steps"] if s["tool"] == "redact_apply")
+    result["applied"] = applied.get("applied")
+    if (applied.get("still_holding") or {}).get("total"):
+        result["still_holding"] = applied["still_holding"]
     zero = [m for m, n in result["marks"].items() if not n]
 
     verify = [sys.executable, os.path.join(HERE, "pf_verify.py"), out, "--audit-clean"]

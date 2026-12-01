@@ -1,24 +1,24 @@
 ---
 name: pdfcraft
-description: 'Automate PdfCraft, the Acrobat-style PDF editor, headless with pdfcraft-cli: merge, split, extract, rotate, reorder and delete pages, set title/author metadata, OCR folders of scanned PDFs into searchable text and optimize their size, redact phrases or patterns for good and prove it with an audit for faux redactions, fill and flatten forms, add comments, stamps, watermarks and headers/footers, and run any of its 216 tools from a JSON script, all verified by an info, text and render read-back. Use when the user mentions PdfCraft or pdfcraft-cli, or wants PDFs edited with it: "merge these PDFs, drop page 2 and rotate the last page", "OCR this folder of scans", "redact every mention of the client and prove it is gone", "check this PDF for fake redactions", "fill this PDF form". Not for converting PDFs to Markdown (markitdown), Office documents to PDF or PDF/A from documents (libreoffice), Python PDF scripting with pypdf/reportlab and no PdfCraft (pdf), or Word documents (wordcraft).'
+description: 'Automate PdfCraft, the Acrobat-style PDF editor, headless with pdfcraft-cli: merge, split, extract, rotate, reorder and delete pages, set title/author metadata, OCR folders of scanned PDFs into searchable text and optimize their size, redact phrases or patterns for good and prove it with an audit for faux redactions, fill and flatten forms, add comments, stamps, watermarks and headers/footers, and run any of its 217 tools from a JSON script, all verified by an info, text and render read-back. Use when the user mentions PdfCraft or pdfcraft-cli, or wants PDFs edited with it: "merge these PDFs, drop page 2 and rotate the last page", "OCR this folder of scans", "redact every mention of the client and prove it is gone", "check this PDF for fake redactions", "fill this PDF form". Not for converting PDFs to Markdown (markitdown), Office documents to PDF or PDF/A from documents (libreoffice), Python PDF scripting with pypdf/reportlab and no PdfCraft (pdf), or Word documents (wordcraft).'
 summary: "automate PdfCraft headless with pdfcraft-cli — merge, split, extract, rotate and reorder pages, metadata, batch OCR and optimize, redaction proven by audit, form fill, comments and watermarks, JSON tool scripts, info, text and render read-back verified"
 category: office
-compatibility: "Built for pdfcraft-cli 0.22.0 with PdfCraft.app 0.23.0 (OCR models and the live window) on macOS 27; Python 3.9+ for the helper scripts. Pre-1.0, so tool names and arguments may change."
+compatibility: "Built for pdfcraft-cli 0.23.1 with PdfCraft.app 0.23.1 (OCR models and the live window) on macOS 27; Python 3.9+ for the helper scripts. Pre-1.0, so tool names and arguments may change."
 risk: medium
 tags: [pdfcraft, pdf, ocr, redaction, forms, merge, split, headless]
 license: GPL-3.0-only
 metadata:
-  version: "1.1.1"
+  version: "1.2.1"
   author: "Tamás Jablonkai"
 ---
 
 # PdfCraft via pdfcraft-cli
 
-PdfCraft is an Acrobat-style PDF editor. Its features are exposed as 216 automation
+PdfCraft is an Acrobat-style PDF editor. Its features are exposed as 217 automation
 tools (open, edit pages, OCR, redact, forms, comments, standards…). `pdfcraft-cli`
 runs them headless, with no window, through quick subcommands for common page jobs
 and through JSON tool scripts for everything else. Verified against **pdfcraft-cli
-0.22.0** with **PdfCraft.app 0.23.0** (its OCR models and the live window) on macOS. It is pre-1.0, so when a tool name
+0.23.1** with **PdfCraft.app 0.23.1** (its OCR models and the live window) on macOS. It is pre-1.0, so when a tool name
 or argument pinned in `references/` fails, look it up with `pf_tool.py` rather
 than guessing.
 
@@ -30,8 +30,8 @@ bash $S/pf.sh --doctor          # CLI path, version, and "ocr: available"
 ```
 
 **Run the CLI through `bash $S/pf.sh …`, not bare `pdfcraft-cli`.** The installed
-CLI is a symlink that can't find its own OCR models, so every OCR job fails until
-`PDFCRAFT_MODELS` points at the app bundle. `pf.sh` sets it and otherwise passes
+CLI is a symlink that can't find its own OCR models, so every OCR job with the
+built-in engine fails until `PDFCRAFT_MODELS` points at the app bundle. `pf.sh` sets it and otherwise passes
 arguments through unchanged. Shell exports don't survive between separate
 commands, so set it per call this way. The Python scripts set it themselves.
 
@@ -59,9 +59,11 @@ Python 3.9+, standard library only.
 - **`pf_tool.py NAME…`** gives a tool's arguments (`*` = required);
   `--search WORD…` finds tools; `--commands WORD` maps menu commands to tools.
   Use it instead of `pdfcraft-cli tools`, which dumps every schema at once.
-- **`pf_redact.py IN --out OUT --find PHRASE… [--pattern email phone…] [--page N…]`**
+- **`pf_redact.py IN --out OUT --find PHRASE… [--pattern email phone iban…] [--page N…]`**
   audits the input, marks, applies, saves to a new path, then proves each phrase is
   gone (page text, title, subject, keywords, bookmarks) and `audit` is clean.
+  `still_holding` in the result counts bookmarks, attachments, comments and XMP
+  metadata that still hold the removed text.
   `--whole-words`, `--case-sensitive`, `--overlay TEXT`, `--sanitize` (also strips
   hidden data), `--fix-faux` (also truly redacts what existing fake boxes hide).
 - **`pf_verify.py PATH… [checks]`** takes files or folders and prints JSON, exit 1

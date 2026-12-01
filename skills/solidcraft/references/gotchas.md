@@ -1,4 +1,4 @@
-# Gotchas (SolidCraft 0.52.0)
+# Gotchas (SolidCraft 0.53.0)
 
 ## Silent failures
 
@@ -35,7 +35,7 @@
   after the shell.
 - **A primitive cut against curved faces** (`solid.box`/`solid.cylinder` with
   `operation: cut`) can fail with `planar faces only`, according to the vendor's
-  modeling reference. In 0.52.0 a box through a cylinder, a cylinder through a sphere
+  modeling reference. In 0.53.0 a box through a cylinder, a cylinder through a sphere
   and a slot through a fillet all cut correctly, so try the primitive first; if that
   error appears, use a sketch profile and an extrude cut instead.
 - **A plain number in a sketch doesn't follow parameters.** Drive positions with
@@ -48,10 +48,16 @@
   checked before its first step, so a key error means nothing ran.
 - **`--save` must not be the input file.** Write `NAME-v2.solidcraft`. `file.save {}` in a
   session also overwrites the opened file.
+- **Saving over an existing design leaves `NAME.sc.bak` beside it** (the previous file),
+  from `run --save` and from `sc_run.py --overwrite` alike. Mention or remove it
+  when the output folder should hold only the outputs.
 - **`run --results` floods the terminal** with every step's reply. Use `--quiet` and then
   `eval --json-out`.
 - **STEP has no history.** An imported STEP opens as one `BaseFeature`, with no
   parameters or features to edit. Changes go on top: cut, fillet, or `solid.offset_face`.
+- **A mesh can't become a STEP.** An STL, 3MF or OBJ opens as a mesh body: `run --in
+  part.stl --out part.step` (or `.igs`) exits 1 with `STEP export needs a solid body`,
+  and a fillet on it fails with `mesh bodies have no edges`. Mesh to mesh converts.
 - **Mesh volumes differ by about 0.01–0.1 %** from the B-rep (tessellation). Compare an
   STL/3MF export with a tolerance of about 1 %, and a STEP export with 0.1 %.
 - **OBJ exports from 0.30.0 read back open** in `eval`: that OBJ wrote one vertex per face
@@ -67,6 +73,6 @@
   `--in`, and refuses `--connect` (`exec doesn't take --connect`; earlier releases
   ignored the flag silently).
 - **The CLI on PATH may be older than the app** (0.22.1 against 0.25.0 once; both were
-  0.52.0 at the last check). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
+  0.53.0 at the last check). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
   designs saved by the newer app (`format 41; reads up to 36`). Use the app's copy,
   which `sclib.cli()` picks.
