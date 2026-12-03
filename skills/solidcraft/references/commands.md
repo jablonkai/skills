@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.53.0)
+# Command ids by task (pinned to 0.54.1)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.53.0, which
-has 1012 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.54.1, which
+has 1028 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed schema, where there is one;
@@ -19,17 +19,30 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Primitives | `solid.box`, `solid.cylinder`, `solid.sphere`, `solid.torus`, `solid.cone` | `box {length, width, height, corner?\|center?, operation?, body_name?}` |
 | Sketch features | `solid.extrude`, `solid.revolve`, `solid.sweep`, `solid.loft`, `solid.rib`, `solid.web`, `solid.emboss`, `solid.coil`, `solid.pipe` | `extrude {distance\|through_all, operation?: new\|join\|cut\|intersect, direction?: positive\|negative\|symmetric, profiles?, body_name?, name?}` |
 | Holes | `solid.hole`, `solid.thread` | `hole {position:[x,y,z] on a face \| sketch (+points), diameter \| clearance:"M3", type?: simple\|counterbore\|countersink, depth?}` (through all by default) |
-| Edges and faces | `solid.fillet`, `solid.chamfer`, `solid.shell`, `solid.draft`, `solid.offset_face`, `solid.press_pull`, `solid.replace_face` | `fillet {edges:[[x,y,z] on the edge], radius}`; `shell {faces:[[x,y,z]], thickness}` |
+| Edges and faces | `solid.fillet`, `solid.chamfer`, `solid.vertex_chamfer` (new in 0.54.0), `solid.shell`, `solid.draft`, `solid.offset_face`, `solid.press_pull`, `solid.replace_face` | `fillet {edges:[[x,y,z] on the edge], radius}`; `shell {faces:[[x,y,z]], thickness}` |
 | Repeats | `solid.pattern.rectangular`, `solid.pattern.circular`, `solid.pattern.path`, `solid.mirror` | `rectangular {features\|bodies, dir1, count1, spacing1, dir2?, count2?, spacing2?}`. `circular {features, axis, count, angle?}` |
 | Booleans and bodies | `solid.combine`, `solid.split_body`, `solid.move`, `solid.scale`, `solid.remove`, `body.rename` | `combine {target, tools:[…], operation?: join\|cut\|intersect, keep_tools?}` |
 | Timeline | `timeline.inspect`, `timeline.edit`, `timeline.roll_to`, `timeline.suppress`, `timeline.delete`, `timeline.dependents`, `timeline.compute_all`, `timeline.export_script` | `edit {feature, set:{…}}`, using the field shapes `timeline.inspect` shows |
 | Undo and safety | `edit.undo`, `edit.redo`, `edit.checkpoint`, `edit.restore_checkpoint` | |
 | Measure and check | `inspect.measure`, `inspect.section`, `inspect.interference`, `inspect.clearance`, `inspect.center_of_mass`, `inspect.compare`, `inspect.parameter_sweep`, `inspect.minimum_radius`, `document.inspect` | `measure {bodies?}` or `{items:[1-2 selections]}`; `section {plane, at?\|offset?, flip?}` |
 | Materials | `material.assign`, `material.inspect`, `appearance.assign` | Mass uses the assigned material. The default density is 1.29 g/cm³ |
-| Files | `file.new`, `file.save`, `file.save_as`, `file.export` (or `file.export_step`/`_stl`/`_3mf`/`_obj`, new in 0.30.0, which fix the format whatever the extension; `file.export_sdf` writes a Gazebo model folder), `file.save_mesh`, `file.insert_step`, `file.insert_mesh`, `sketch.export_dxf`, `file.send_to_slicer` | `export {path, format?, bodies?, quality?}` |
+| Files | `file.new`, `file.save`, `file.save_as`, `file.export` (or `file.export_step`/`_stl`/`_3mf`/`_obj`, new in 0.30.0, which fix the format whatever the extension; `file.export_sdf` writes a Gazebo model folder), `file.package` (new in 0.54.0: the design and every design it links as one `.sc`), `file.save_mesh`, `file.insert_step`, `file.insert_mesh`, `sketch.export_dxf`, `file.send_to_slicer` | `export {path, format?, bodies?, quality?}` |
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Added in 0.54.1** (16 ids since 0.53.0, all from 0.54.0, none removed; 0.54.1 itself only
+fixes opening 0.53 designs with a Custom thread. `solid.vertex_chamfer` and `file.package`
+were exercised (a 2 mm corner chamfer on a 10 mm cube gives 998.667 mm³); the rest are
+only listed in the registry, so look each up with `sc_commands.py --id ID` first):
+- modeling: `solid.vertex_chamfer`, `solid.cam` (lift cam from dwell/rise stages),
+  `sketch.blend_curve3d`, `document.certify_geometry` (`{on}`: prove blend accuracy;
+  off by default, which builds fillets, chamfers and shells several times faster);
+- checks: `inspect.holes`, `inspect.machinability`, `inspect.tolerance_stack`,
+  `inspect.sweep_clearance`, `inspect.free_occurrences`;
+- assemblies and motion: `assembly.stability`, `motion.load_case`;
+- files and UI: `file.package`, `view.timeline`, and the live-screen plugin commands
+  `plugin.screen`, `plugin.screen_run`, `plugin.screens`.
 
 **Added in 0.53.0** (18 ids, none removed; listed in the registry, not exercised here, so
 look each up with `sc_commands.py --id ID` first): `solid.tab_slot`,

@@ -1,4 +1,4 @@
-# pdfcraft-cli 0.23.1 reference
+# pdfcraft-cli 0.23.2 reference
 
 Run every subcommand through `scripts/pf.sh` (same arguments) so OCR finds its
 models. `pdfcraft-cli help <sub>` prints the same full usage text as `--help`
@@ -20,7 +20,7 @@ models. `pdfcraft-cli help <sub>` prints the same full usage text as `--help`
 | `text FILE [--page N]` | Plain text, pages separated by form feeds (`\f`) | No text from a scan until it is OCRed |
 | `render FILE --page N [--dpi 96] --out X.png` | `.png`, `.jpg`, `.tif` or `.pam` | Inspect redactions, stamps and watermarks visually |
 | `check FILES/DIRS… [--timeout 20] [--dpi 36] [--json out.json]` | `checked N files: {"ok": N}` | Opens and renders every page. The summary goes to stderr and the **exit status is 0 even when a file fails** (`{"open-error": 1}`), so read the summary or the `--json` rows (`[{file, status, detail, pages, failed_pages, warnings, ms}]`, `status` `ok` on a pass); `pf_verify.py --valid` does |
-| `audit FILE [--password PW]` | JSON `{count, findings:[{kind, page, rect, covered_text}]}` | `kind` is `covered-text` (a box painted over live text) or `unapplied-mark`. Exit 1 when findings exist **or** the file is missing (then there is no JSON, only an error line), so read `count` as well |
+| `audit FILE [--password PW]` | JSON `{file, count, findings:[{kind, page, rect, covered_text}]}` | `kind` is `covered-text` (a box painted over live text) or `unapplied-mark`. Exit 1 when findings exist **or** the file is missing (then there is no JSON, only an error line), so read `count` as well |
 
 ## Page operations
 
@@ -67,6 +67,8 @@ pf.sh batch FILES/DIRS… --steps convert,ocr,optimize --out-dir DIR \
 - Steps: any of `convert` (non-PDF inputs such as images to PDF; must come first),
   `ocr`, `optimize` (Reduce File Size; `--ppi`, `--quality`), each at most once.
 - Prints a JSON report `{completed, failed, skipped, dry_run, files:[{path, status, output, bytes, steps:[{step, …}], error?}], stopped}`.
+  A skipped input (e.g. an image without the `convert` step) has `status: "skipped"`
+  and a `reason`, but no `output`.
   Exit 1 if any file failed. Read `files[].error` for the cause. An input path
   that doesn't exist is different: a bare `No such file or directory`, exit 1,
   no report and nothing processed.

@@ -1,7 +1,7 @@
 # Recipes
 
 `S=<skill>/scripts`. Every recipe writes to new paths and ends with a read-back.
-Each one was run against pdfcraft-cli 0.23.1.
+Each one was run against pdfcraft-cli 0.23.2.
 
 ## Contents
 
@@ -139,7 +139,8 @@ user wants a non-editable copy.
 ```
 
 Read back with `info` (`annotations` count) and a render. `text` shows watermark
-and header/footer text, because they are page content.
+and header/footer text, because they are page content, and a stamp's label
+(`DRAFT`) too.
 
 ## Edits that need ids from earlier steps
 

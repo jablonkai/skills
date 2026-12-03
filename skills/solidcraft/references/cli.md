@@ -1,21 +1,24 @@
-# solidcraft-cli 0.53.0
+# solidcraft-cli 0.54.1
 
 Use the CLI inside the app (`/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli`).
 A separately installed standalone copy (`~/.local/bin/solidcraft-cli`, a link into
 `~/.local/share/artcraft-cli/solidcraft/current/`, itself a link to a version folder
-such as `0.53.0/`; there is no `artcraft-cli` command on PATH) can be
-older: it was once 0.22.1, with 461 commands instead of 493. At 0.53.0 both copies match
+such as `0.54.1/`; there is no `artcraft-cli` command on PATH) can be
+older: it was once 0.22.1, with 461 commands instead of 493. At 0.54.1 both copies match
 (same version, help text and registry), and without the app the standalone copy works on its own.
+The files differ: the app's `solidcraft-cli` is a small launcher that runs the app binary
+as `SolidCraft --cli …` (the name `ps` shows), while the standalone copy is the whole CLI
+and shows as `solidcraft-cli …`.
 `/opt/homebrew/bin/solidcraft-cli`, when present, is a link to the app's copy. `sclib.cli()` picks
 `SOLIDCRAFT_CLI`, then the app's copy, then PATH, and warns when PATH is older.
 
 ```sh
 SC=/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli
-$SC --version          # solidcraft-cli 0.53.0
+$SC --version          # solidcraft-cli 0.54.1
 $SC --help             # the full usage text below
 ```
 
-Designs are `.sc` files in 0.53.0 (the help and the registry call them that). A
+Designs are `.sc` files in 0.54.1 (the help and the registry call them that). A
 `.solidcraft` design from an earlier release opens as before, and `--save` or `file.save`
 to a `.solidcraft` path still writes the same container, so either name works; the
 scripts accept both.
@@ -50,7 +53,7 @@ format. `eval` and `run` replay it.
 | `render SCRIPT\|DESIGN --out img.png [--samples N] [--transparent] …` | Path-traced render. It is slow; use it for presentation images, not for checks. |
 | `exec [--in DESIGN] [--save F] COMMAND [json]` | Runs one command on an empty headless design, or on `--in`; `--save` writes the resulting design. It refuses `--connect` (`exec doesn't take --connect`). |
 | `commands [FILTER] [--schemas] \| --id ID` | The registry as JSON: id, label, `params` signature, `enabled`, `disabled_reason`. Unfiltered it is about 720 KB, so filter it (`FILTER` matches ids, in any case) or use `sc_commands.py`. `--schemas` adds each command's input and output JSON Schemas. `--id` prints one command's docs and schemas. |
-| `mcp [--headless] [--in F] [--connect 127.0.0.1:PORT [--token T]] [--allow-path DIR]… [--allow-any-path] [--require-allow-path] [--param-check off\|warn\|strict] [--render-gpu] [--compact] [--structured] [--all-tools] [--http 127.0.0.1:PORT …]` | MCP server over stdio. See below. It runs until its stdin closes, so whoever starts it must stop it (the scripts do). `--render-gpu` is listed in 0.53.0 with no help text; the scripts do not pass it. The skill never passes `--allow-any-path`, nor `--http`, which serves the session on a loopback port behind a bearer token instead of stdio. `--structured` adds `structuredContent` to every tool result, for programs that call the tools. `--compact` (or `SOLIDCRAFT_MCP_COMPACT=1`) shortens tool output: `inspect_design` summarises sketches and takes `sketches`/`bodies` filters. |
+| `mcp [--headless] [--in F] [--connect 127.0.0.1:PORT [--token T]] [--allow-path DIR]… [--allow-any-path] [--require-allow-path] [--param-check off\|warn\|strict] [--render-gpu] [--compact] [--structured] [--all-tools] [--http 127.0.0.1:PORT …]` | MCP server over stdio. See below. It runs until its stdin closes, so whoever starts it must stop it (the scripts do). `--render-gpu` is listed in 0.54.1 with no help text; the scripts do not pass it. The skill never passes `--allow-any-path`, nor `--http`, which serves the session on a loopback port behind a bearer token instead of stdio. `--structured` adds `structuredContent` to every tool result, for programs that call the tools. `--compact` (or `SOLIDCRAFT_MCP_COMPACT=1`) shortens tool output: `inspect_design` summarises sketches and takes `sketches`/`bodies` filters. |
 | `mcp setup [--dry-run] [--client …] [--live]` | Writes a `solidcraft` entry into AI-client configs. It changes the user's config files, so run it only when asked. |
 | `crashes [list\|show ID\|replay ID]`, `gpu`, `licences`, `bench-*`, `oracle`, `kernel-cases`, `fuzz`, `recipe`, `icon`, `plugin check\|test\|precompile` (`precompile` new in 0.53.0) | Diagnostics, benchmarks and plugin packaging checks; not needed for normal work. |
 
@@ -95,7 +98,7 @@ show a cutter inside the stock.
 | Direction | Formats |
 |---|---|
 | Export (`--out`, `file.export`, MCP `export`) | `.step/.stp`, `.stl` (binary), `stla` (ASCII STL), `.obj`, `.3mf`, `3mf-tagged`, `.glb`, `.usd`, `.3dm`, `.urdf`, `.mjcf`, `.sdf` (a Gazebo model folder), `.json`. `.igs/.iges` by extension through `--out` and MCP `export` (IGES 5.3; `file.export`'s `format` help omits it, but `format: "iges"` works). `file.export` also takes `chord` (mm) in place of `quality`. STL/OBJ/3MF take `quality: standard\|fine\|finest`. `eval` reads STEP, IGES, glTF and USD back; it can't read its own `.3dm`. |
-| Open (`--in`, MCP `open`) | `.sc`/`.solidcraft`, `.step/.stp`, `.igs`, `.3mf`, `.stl`, `.obj`, `.glb/.gltf`, `.usd`. A mesh opens as a mesh body (one `MeshFeature`), so `eval` measures it but B-rep features can't use it, and it exports to mesh formats only: STEP and IGES are refused (`STEP export needs a solid body`). |
+| Open (`--in`, MCP `open`) | `.sc`/`.solidcraft`, `.step/.stp`, `.igs`, `.3mf`, `.stl`, `.obj`, `.glb/.gltf`, `.usd`. A mesh opens as a mesh body (one `MeshFeature`), so `eval` measures it but B-rep features can't use it, and it exports to mesh formats only: STEP and IGES are refused (``STEP export writes solids and surfaces, and `NAME` is a mesh: convert it to a solid with Convert Mesh first, or export it as STL, OBJ or 3MF``). |
 | Insert into the open design (`file.insert_step`, `file.insert_mesh`) | STEP, IGES, FreeCAD `.FCStd`, Rhino `.3dm`, meshes. |
 | 2D | `sketch.export_dxf`, `sheet.export_dxf` (flat patterns), `file.export_view_dxf`. |
 
@@ -108,7 +111,7 @@ which:
   `--param-check strict` too;
 - file access is limited to the `--allow-path` folders, the open design's folder and a
   temp folder. `--allow-any-path` lifts the limit; don't use it;
-- `tools/list` names only the core tools in 0.53.0 (`find_commands`, `call_command`,
+- `tools/list` names only the core tools in 0.54.1 (`find_commands`, `call_command`,
   `batch`, `measure`, `inspect_design`, `body_topology`, `skill_reference`, `pending`);
   every other tool still answers by name, which is how the scripts call them, and
   `--all-tools` (or `SOLIDCRAFT_MCP_ALL_TOOLS=1`) lists all 35;
