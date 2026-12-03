@@ -1,4 +1,4 @@
-# Gotchas (pdfcraft-cli 0.23.1)
+# Gotchas (pdfcraft-cli 0.23.2)
 
 Each was found by running the CLI. Where the fix is mechanical, the scripts
 already apply it.
@@ -92,8 +92,9 @@ already apply it.
   not only the exit status.
 - Page text is not the only place a phrase lives. `redact_apply` also removes
   Info entries (title, subject…) that repeat the removed text, and leaves the
-  ones that don't. Bookmarks (including the ones `combine` adds), comments and
-  attachments keep it: the step's `still_holding` counts them, and XMP (`{attachments, bookmarks, comments, xmp, total, unsearched}`; `pf_redact.py`
+  ones that don't. Bookmarks (including the ones `combine` adds), comments,
+  attachments and XMP keep it: the step's `still_holding` counts them
+  (`{attachments, bookmarks, comments, xmp, total, unsearched}`; `pf_redact.py`
   passes it on). `pf_verify.py --absent` checks text, info and bookmarks.
   `doc_remove_hidden` (`pf_redact.py --sanitize`) clears the rest.
 - An `overlay` text is page content: `text` extracts it once per box.

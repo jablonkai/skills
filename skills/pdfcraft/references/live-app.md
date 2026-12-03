@@ -9,7 +9,7 @@ PdfCraft's own control channel. This skill ships no bridge of its own.
 
 The app takes `--control PORT` plus `--control-token-file FILE` (exactly 64 hex
 characters, mode 600; the app writes one itself if the file doesn't exist), and
-`pdfcraft-cli 0.23.1 ui` takes the same pair, so no control file is needed. (Up
+`pdfcraft-cli 0.23.2 ui` takes the same pair, so no control file is needed. (Up
 to 0.22.0 both sides used `--control FILE`, a `{pid, port, token}` JSON; since
 0.23.0 a file path is rejected with `expected a port`.)
 
@@ -31,6 +31,9 @@ rm -f "$T"
 - Pick a fixed free port. `--control 0` takes any free port but reports it nowhere
   (not on stdout, not in the log), so it has to be dug out with
   `lsof -nP -a -p <pid> -iTCP -sTCP:LISTEN`.
+- `ui` refuses a token file that group or others can read (`control token file
+  is readable by group or others (mode 644)`, exit 1; checked on 0.23.2), hence
+  the `umask 077`.
 - The token can also come from `--control-token TOKEN`, or the
   `PDFCRAFT_CONTROL_TOKEN_FILE` / `PDFCRAFT_CONTROL_TOKEN` environment variables.
   Without one, `ui` stops with `bridge mode needs --control-token…`.
@@ -46,7 +49,7 @@ rm -f "$T"
   for an answer in the window, so a scripted run never ends until someone
   answers it or the process is killed. It can be answered by script: `state` then
   shows `close_prompt: true`, and `inspect` lists the prompt, whose three
-  `Button` widgets are, in 0.23.1, **Don't Save, Cancel, Save** in that order
+  `Button` widgets are, in 0.23.1 (last checked live), **Don't Save, Cancel, Save** in that order
   (0.22.0 listed Save, Cancel, Don't Save). `click id=<id>` on Don't Save
   answers `null` and the app is gone within about a second; check with
   `pgrep -x PdfCraft`. Button labels follow the app's UI language (Hungarian:
@@ -61,7 +64,7 @@ rm -f "$T"
   right now") until it is answered. Find its two buttons (Discard, Restore) with
   `inspect` and `click id=…` Discard.
 
-- Methods (0.23.1): `state`, `inspect`, `click`, `focus`, `move`, `release`,
+- Methods (last checked live on 0.23.1): `state`, `inspect`, `click`, `focus`, `move`, `release`,
   `wheel`, `key`, `type`, `ime`, `drop`, `capsLock`, `dialog.*`, `pick`, `window`,
   `dock.apply`, `dock.reset`, `panel`, `resize`, `quit`, `command`, `commands`,
   `set`, `open`, `screenshot`. There is no `drag` any more. An unknown method

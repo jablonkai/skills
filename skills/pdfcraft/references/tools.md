@@ -1,6 +1,6 @@
-# PdfCraft 0.23.1 tools used by the recipes
+# PdfCraft 0.23.2 tools used by the recipes
 
-Pinned for 0.23.1 (217 tools in all). For anything not listed, or when a call
+Pinned for 0.23.2 (217 tools in all). For anything not listed, or when a call
 here fails after an upgrade, look it up instead of guessing:
 
 ```sh
@@ -67,7 +67,7 @@ Conventions shared by every tool:
 | `redact_apply` | `doc`*, `pages` | Removes text, images, vectors, comments and fields under the marks, and Info entries (title, subject…) that repeat the removed text. `still_holding` counts bookmarks, attachments, comments and XMP that still hold it. Fails if anything readable remains |
 | `redact_clear` | `doc`* | Drop pending marks |
 | `doc_audit_redactions` | `doc`* | Same as the `audit` subcommand |
-| `doc_hidden_info` / `doc_remove_hidden` | `doc`*, `categories` | Metadata, attachments, scripts, hidden layers, comments… Remove all when no categories are given |
+| `doc_hidden_info` / `doc_remove_hidden` | `doc`*; `categories` (`doc_remove_hidden` only) | Metadata, attachments, scripts, hidden layers, comments… Remove all when no categories are given |
 
 ## Forms
 

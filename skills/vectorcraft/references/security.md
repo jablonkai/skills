@@ -28,9 +28,9 @@ VectorCraft can expose a running app for remote control:
 - `vectorcraft-cli mcp --connect ADDR` bridges to it.
 - Plain `vectorcraft-cli mcp` without `--headless` tries `127.0.0.1:7979` first.
 
-In 0.25.1 the CLI help still documents **no authentication** for that server, so treat
+In 0.25.2 the CLI help still documents **no authentication** for that server, so treat
 it as open: any local process that can reach the port can run any of the 1641
-commands. The 0.25.1 binaries do carry control-token options (`--control-token`,
+commands. The 0.25.2 binaries do carry control-token options (`--control-token`,
 `--control-token-file`, `VECTORCRAFT_CONTROL_TOKEN`), but they are undocumented and
 were not verified here. The app does offer `--automation-read-root` and
 `--automation-write-root` to confine its file access, but that is not authentication.
