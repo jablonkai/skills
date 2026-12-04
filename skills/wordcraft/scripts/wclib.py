@@ -10,9 +10,10 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 
-PINNED_VERSION = "0.19.1"
+PINNED_VERSION = "0.20.0"
 PLACEHOLDER = re.compile(r"\{\{\s*([^{}]+?)\s*\}\}")
 
 
@@ -152,8 +153,9 @@ class Session:
             if author:
                 args += ["--author", author]
         self._id = 0
+        self._stderr = tempfile.TemporaryFile(mode="w+")
         self.proc = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                     stderr=subprocess.DEVNULL, text=True, bufsize=1)
+                                     stderr=self._stderr, text=True, bufsize=1)
         self._rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
                                  "clientInfo": {"name": "wordcraft-skill", "version": "1"}})
         self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})
@@ -161,8 +163,18 @@ class Session:
             self.cmd("file.setAuthor", {"name": author})
 
     def _send(self, msg):
-        self.proc.stdin.write(json.dumps(msg) + "\n")
-        self.proc.stdin.flush()
+        try:
+            self.proc.stdin.write(json.dumps(msg) + "\n")
+            self.proc.stdin.flush()
+        except BrokenPipeError:
+            raise ToolError(self._exit_reason()) from None
+
+    def _exit_reason(self):
+        """The server's own stderr (e.g. why 0.20.0 refuses --connect), or a generic line."""
+        self.proc.wait(timeout=5)
+        self._stderr.seek(0)
+        err = self._stderr.read().strip()
+        return err or "wordcraft-cli mcp exited unexpectedly"
 
     def _rpc(self, method, params):
         self._id += 1
@@ -170,7 +182,7 @@ class Session:
         while True:
             line = self.proc.stdout.readline()
             if not line:
-                raise ToolError("wordcraft-cli mcp exited unexpectedly")
+                raise ToolError(self._exit_reason())
             msg = json.loads(line)
             if msg.get("id") == self._id:
                 if "error" in msg:

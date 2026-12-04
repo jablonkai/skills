@@ -1,21 +1,22 @@
-# wordcraft-cli reference (0.19.1)
+# wordcraft-cli reference (0.20.0)
 
-All behaviour below was verified against wordcraft-cli 0.19.1 on macOS. `-h` on any
+All behaviour below was verified against wordcraft-cli 0.20.0 on macOS. `-h` on any
 subcommand prints this same global help; there is no per-command help and no `describe`.
 
 ## Subcommands
 
 | Command | What it does |
 |---|---|
-| `convert IN OUT [--markup] [--update-fields] [--strict] [--format wordml2003\|flatopc]` | Format conversion by extension. `--update-fields` refreshes unlocked fields first. `--markup` adds comments beside each page and revision marks in pdf/png, or a comment list in html/md/txt. `--strict` (pdf/png output only, 0.19.x) writes nothing and exits 3 if a character can't be drawn or a picture is missing or undecodable; the report is one JSON line on stderr |
+| `convert IN OUT [--markup] [--update-fields] [--strict] [--format wordml2003\|flatopc]` | Format conversion by extension. `--update-fields` refreshes unlocked fields first. `--markup` adds comments beside each page and revision marks in pdf/png, or a comment list in html/md/txt. `--strict` (pdf/png output only, 0.19.0+) writes nothing and exits 3 if a character can't be drawn or a picture is missing or undecodable; the report is one JSON line on stderr |
 | `info FILE` | JSON: pages, words, paragraphs, sections, comments, trackChanges, properties |
 | `text FILE` | Plain body text. Tracked deletions are left out; headers and footers are not included |
 | `inspect FILE` | Structure JSON (below) |
 | `render FILE OUT.png [--page N] [--scale S] [--strict]` | One page to PNG. Pages are 1-based; scale is px per pt (default 2). `--strict` as for `convert` |
-| `run [--file F \| --template T] [--script FILE\|-] --cmd 'id={json}' … [--save OUT] [--page N] [--scale S] [--print] [--author NAME]` | Runs commands headless, then saves. `--print` prints each command's result. A PNG save uses `--page` (default 1) and `--scale` (default 2) |
-| `commands [--json]` | The registry (674 ids). Filter it with `scripts/wc_commands.py` |
+| `run [--file F \| --template T] [--script FILE\|-] --cmd 'id={json}' … [--save OUT …] [--page N] [--scale S] [--print] [--author NAME]` | Runs commands headless, then saves. `--save` repeats (0.20.0+). `--print` prints each command's result. A PNG save uses `--page` (default 1) and `--scale` (default 2) |
+| `commands [--json]` | The registry (679 ids). Filter it with `scripts/wc_commands.py` |
 | `parity [--markdown]` | Feature-catalogue coverage |
-| `mcp [--connect HOST:PORT \| --author NAME] [--automation-read-root DIR] [--automation-write-root DIR]` | MCP server on stdio, headless or bridged to the app |
+| `validate FILE [--json]` | Structural integrity check of a .docx package. Exit 0 pass, 1 fail, 2 incomplete, 3 usage/IO. `--json` gives `verdict`, `findings`, `checks_run` |
+| `mcp --automation-read-root DIR --automation-write-root DIR [--author NAME]` | MCP server on stdio with a headless session. Both roots are required in 0.20.0; `--connect HOST:PORT` (bridge to the app) is refused |
 | `zotero <command> FILE …` | Zotero citation commands (needs Zotero running) |
 
 Password-protected files take `--password-file PATH` or `WORDCRAFT_PASSWORD`. A
@@ -31,7 +32,7 @@ Password-protected files take `--password-file PATH` or `WORDCRAFT_PASSWORD`. A
 ## `run`
 
 - `--cmd 'id={json}'` can repeat. An id with no params is written `--cmd caret.docEnd`.
-- `--save` can be given **once**. With two flags, only the first file is written. Use a script to save several formats.
+- `--save` can repeat (0.20.0+): the files are written in order, after the script's own `save` list. Up to 0.19.1 only the first was written.
 - `--script FILE` runs first, then any `--cmd`:
 
 ```json
@@ -44,7 +45,7 @@ Password-protected files take `--password-file PATH` or `WORDCRAFT_PASSWORD`. A
 - Paths **inside command params** (`mailings.recipients {"path"}`, `mailings.finish {"path"}`, `file.open {"path"}`, …) resolve against the shell's cwd, not the script's folder: run from that folder or pass absolute paths.
 - `--author NAME` sets the author of new tracked changes and comments. Without it they are "WordCraft User". The `file.setAuthor` command does the same.
 - `file.new` and `file.open` open another document and make it the active one; later commands and the `save` list act on the active document. `view.switchWindows` lists the open documents and, with `{"id": N}`, activates one.
-- An unknown id stops the run: `unknown command `font.bold``. The error names the id.
+- An unknown id stops the run with exit 1: `wordcraft-cli: font.bold: unknown command `font.bold``.
 
 ## `inspect` JSON
 
@@ -84,8 +85,8 @@ without `all`) then act on that story.
 | `get_text` | none |
 | `inspect_document` | none |
 | `render_page` | `page`, `scale` |
-| `screenshot`, `click`, `key`, `ui_inspect` | desktop app only (`--connect`) |
+| `screenshot`, `click`, `key`, `ui_inspect` | desktop app only (`--connect`, refused in 0.20.0) |
 
-- Headless, file access is confined to `--automation-read-root` / `--automation-write-root`. A root left out grants no access, and a path outside a root is refused with `automation path rejected`.
+- File access is confined to `--automation-read-root` / `--automation-write-root`. Since 0.20.0 both must be given, or `mcp` exits at once (`give both --automation-read-root DIR and --automation-write-root DIR`); the same folder may be both. A path outside a root is refused with `automation path rejected`.
 - `scripts/wc_session.py` is a ready client.
-- With `--connect`, the roots flags are an error. The app's own file access applies.
+- `--connect` is refused in 0.20.0 ("the desktop app does not confine its control channel to automation roots yet", upstream #3695, #5819). Up to 0.19.1 it bridged to the app, with the roots flags an error.

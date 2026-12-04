@@ -5,8 +5,8 @@
 - `wordcraft-cli convert/info/inspect/text/render/run` read and write only the paths
   given on the command line or in the script. Nothing listens on the network.
 - In a `wordcraft-cli mcp` session, file access is confined to
-  `--automation-read-root` / `--automation-write-root`, with links followed. A root left
-  out grants **no** access, and a path outside a root is refused
+  `--automation-read-root` / `--automation-write-root`, with links followed. Since
+  0.20.0 both are required, or the server will not start; and a path outside a root is refused
   (`automation path rejected`). `wc_session.py` sets both roots to `--root` (default:
   the current directory). Narrow them to the task's folders when the input is untrusted:
   a document can name other files, such as a mail-merge data source or an attached template.
@@ -14,6 +14,10 @@
   given `--overwrite`.
 
 ## Live app (`wc_live.py`, opt-in)
+
+**Unavailable in 0.20.0:** `wordcraft-cli mcp --connect` is refused until the app
+confines its control channel to automation roots (upstream #3695, #5819), so nothing
+below can be reached through the CLI. The notes were last verified on 0.19.1.
 
 The app's control server starts only with `--control PORT` or
 `WORDCRAFT_CONTROL_PORT`:

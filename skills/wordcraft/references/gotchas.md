@@ -1,12 +1,12 @@
-# Gotchas (WordCraft 0.19.1)
+# Gotchas (WordCraft 0.20.0)
 
 Each of these was hit while building or testing this skill. Most fail **silently**: the
 command succeeds and the document is wrong.
 
 ## Saving
-- **`run --save A --save B` writes only A.** No error, and the second file is simply
-  missing. Use a script: `"save": ["out.docx", "out.pdf"]`. The extension picks the
-  format.
+- **`run --save A --save B` writes only A up to 0.19.1.** Since 0.20.0 both are written
+  (after any script `save`). On older CLIs use a script: `"save": ["out.docx", "out.pdf"]`.
+  The extension picks the format.
 - **Relative paths in a `--script` file resolve against the script's folder**, not the
   shell's cwd. A script in `/tmp` saving `out.docx` writes `/tmp/out.docx`. Use absolute
   paths, or keep the script next to the files.
@@ -40,7 +40,7 @@ command succeeds and the document is wrong.
   still the one verified end to end. Open a Normal paragraph first: `caret.docStart`,
   `text.newParagraph`, `caret.up`, `para.style Normal`, then `references.toc`.
 - A TOC after edits needs `references.updateFields {"all": true}` (or
-  `convert --update-fields`). Otherwise it shows stale entries. In 0.19.1
+  `convert --update-fields`). Otherwise it shows stale entries. In 0.20.0 (as in 0.19.1)
   `references.toc` lists the headings that exist when it is inserted, but none added
   later, and a TOC inserted before any heading stays empty. `updateFields`
   without `all` updates only the caret's story.
