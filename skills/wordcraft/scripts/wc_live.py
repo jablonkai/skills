@@ -11,6 +11,9 @@ The control port is authenticated: the app writes a per-port key (mode 0600) to
 JSON lines only, so a web page cannot talk to it. `stop` never touches a WordCraft the
 user opened themselves; unsaved changes in the stopped instance are lost, so save first.
 State lives in $TMPDIR/wordcraft-skill-live.json.
+
+wordcraft-cli 0.20.0 refuses `mcp --connect`, so an instance started here cannot be
+driven through the CLI until that bridge returns (upstream #3695, #5819).
 """
 import argparse
 import json

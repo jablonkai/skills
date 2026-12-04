@@ -1,24 +1,24 @@
 ---
 name: wordcraft
-description: 'Automate WordCraft, the Word-style word processor, with wordcraft-cli (headless or live): fill .docx templates and {{placeholders}} (headers and footers too) without losing formatting, build documents from Markdown or an outline with heading styles, tables and an updated table of contents, add tracked changes and comments by a named author, export markup PDFs, refresh fields, mail-merge from CSV, and convert docx/doc/odt/rtf/html/md to docx/pdf one file or a folder at a time, checked by inspect read-back and a page render. Use when the user mentions WordCraft or wordcraft-cli, or wants a Word document filled, reviewed, built or converted with it: "fill this docx template with WordCraft", "add my edits as tracked changes by Legal", "turn these markdown notes into docx with a TOC", "refresh the TOC". Not for Apple Pages (pages), headless LibreOffice/soffice (libreoffice), python-docx/OOXML code without WordCraft (docx), extracting documents to Markdown (markitdown), e-books (calibre) or PDF merge/split (pdf).'
+description: 'Automate WordCraft, the Word-style word processor, headless with wordcraft-cli: fill .docx templates and {{placeholders}} (headers and footers too) without losing formatting, build documents from Markdown or an outline with heading styles, tables and an updated table of contents, add tracked changes and comments by a named author, export markup PDFs, refresh fields, mail-merge from CSV, and convert docx/doc/odt/rtf/html/md to docx/pdf one file or a folder at a time, checked by inspect read-back and a page render. Use when the user mentions WordCraft or wordcraft-cli, or wants a Word document filled, reviewed, built or converted with it: "fill this docx template with WordCraft", "add my edits as tracked changes by Legal", "turn these markdown notes into docx with a TOC", "refresh the TOC". Not for Apple Pages (pages), headless LibreOffice/soffice (libreoffice), python-docx/OOXML code without WordCraft (docx), extracting documents to Markdown (markitdown), e-books (calibre) or PDF merge/split (pdf).'
 summary: "automate WordCraft with wordcraft-cli — docx template fill with formatting kept (headers and footers too), documents from Markdown with heading styles, tables and an updated TOC, tracked changes and comments by a named author, markup PDFs, docx/odt/rtf/html/md/pdf conversion and folder batches, inspect read-back verified"
 category: office
-compatibility: "Built for WordCraft 0.19.1 and wordcraft-cli 0.19.1; helper scripts need Python 3.9+. Pre-1.0, so command ids may change."
+compatibility: "Built for WordCraft 0.20.0 and wordcraft-cli 0.20.0 (live-app bridge refused by the CLI since 0.20.0, last worked on 0.19.1); helper scripts need Python 3.9+. Pre-1.0, so command ids may change."
 risk: medium
 tags: [wordcraft, word, docx, templates, tracked-changes, comments, toc, markdown, conversion, headless]
 license: GPL-3.0-only
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   author: "Tamás Jablonkai"
 ---
 
 # WordCraft via wordcraft-cli
 
 WordCraft is a Word-style word processor. Every ribbon button, dialog and keystroke is a
-command in one registry: 674 of them in 0.19.1. The same commands run headless from
+command in one registry: 679 of them in 0.20.0. The same commands run headless from
 `wordcraft-cli`, in a headless MCP session, and in the desktop app. This skill works
 **headless by default**, so no window opens, and checks every result by reading the
-document back. It is verified against **WordCraft 0.19.1 / wordcraft-cli 0.19.1**. The
+document back. It is verified against **WordCraft 0.20.0 / wordcraft-cli 0.20.0**. The
 software is pre-1.0: when a pinned id fails, look it up rather than guess.
 
 ```sh
@@ -39,7 +39,7 @@ export WORDCRAFT_REGION=en-US   # paper size otherwise follows the locale (A4 vs
 | Convert one file, refresh fields, print markup | `wordcraft-cli convert IN OUT [--update-fields] [--markup]` |
 | Edit a document: tracked changes, comments, styles, tables, TOC | `wordcraft-cli run --script steps.json --author NAME` |
 | Steps that need a read mid-way (comment ids, positions) | `scripts/wc_session.py steps.json` |
-| Work in the open app the user is looking at | `scripts/wc_live.py start` + `wc_session.py --connect` |
+| Work in the open app the user is looking at | Not available in 0.20.0: `mcp --connect` is refused (see [security.md](references/security.md)). Work headless and render pages instead |
 | Check the result | `scripts/wc_verify.py doc OUT.docx`, `wordcraft-cli render OUT.docx p1.png --page 1` |
 
 ## Scripts
@@ -56,9 +56,11 @@ a full `--help`. All refuse to overwrite without `--overwrite` and never write a
 - **`wc_batch.py`**: one run per file, every format at once; `--toc` puts a filled TOC
   at the top with no stray paragraph, `--update-fields`, `--markup`.
 - **`wc_session.py`**: one stateful session over `wordcraft-cli mcp` (headless, file
-  access confined to `--root`), or the live app with `--connect`.
+  access confined to `--root`). `--connect` (live app) is refused by 0.20.0; the
+  script then exits 1 with the CLI's reason.
 - **`wc_live.py start|status|stop`**: launches a separate app instance with its
-  authenticated control port, and quits only that instance.
+  authenticated control port, and quits only that instance. Kept for when the CLI
+  bridge returns; in 0.20.0 nothing can drive that instance.
 - **`wc_verify.py`**: `doc` (blocks, styles, tables, headers and footers, placeholders
   left, revisions and comments **with their authors**, TOC entries; `--author`,
   `--style`, `--no-placeholders` turn it into a check), `files`, `hash`.
@@ -100,11 +102,11 @@ a full `--help`. All refuse to overwrite without `--overwrite` and never write a
 **the script's folder**, not the shell's cwd (`--script -` reads stdin; then use absolute
 paths). Paths inside command params (`mailings.recipients`, `file.open`) resolve against
 the cwd instead. More recipes: [recipes.md](references/recipes.md).
+For a quick one-off, `--save` repeats (0.20.0+): `run --file in.docx --cmd … --save out.docx --save out.pdf`
+writes both, after any script saves.
 
 ## Traps that fail silently
 
-- **Two `--save` flags write only the first file.** Save several formats with the
-  script's `"save": [...]` list.
 - **`edit.replaceAll` covers one story**, the one the caret is in: headers and footers
   keep their placeholders. Move in with `caret.set {"pos": {"story": {"part": ID},
   "path": [0], "off": 0}}` (part ids from `inspect`), or use `wc_fill.py`.
@@ -125,7 +127,7 @@ More, with fixes: [gotchas.md](references/gotchas.md).
 
 - [cli.md](references/cli.md): subcommands, flags, the script schema, formats, `inspect`
   JSON, MCP tools.
-- [commands.md](references/commands.md): pinned 0.19.1 command ids by task.
+- [commands.md](references/commands.md): pinned 0.20.0 command ids by task.
 - [recipes.md](references/recipes.md): template fill, review pass, Markdown with TOC,
   folder conversion, mail merge, styles, tables, headers and footers.
 - [gotchas.md](references/gotchas.md): every trap found while building this skill.
