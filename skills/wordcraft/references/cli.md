@@ -1,6 +1,6 @@
-# wordcraft-cli reference (0.20.0)
+# wordcraft-cli reference (0.20.1)
 
-All behaviour below was verified against wordcraft-cli 0.20.0 on macOS. `-h` on any
+All behaviour below was verified against wordcraft-cli 0.20.1 on macOS. `-h` on any
 subcommand prints this same global help; there is no per-command help and no `describe`.
 
 ## Subcommands
@@ -16,7 +16,7 @@ subcommand prints this same global help; there is no per-command help and no `de
 | `commands [--json]` | The registry (679 ids). Filter it with `scripts/wc_commands.py` |
 | `parity [--markdown]` | Feature-catalogue coverage |
 | `validate FILE [--json]` | Structural integrity check of a .docx package. Exit 0 pass, 1 fail, 2 incomplete, 3 usage/IO. `--json` gives `verdict`, `findings`, `checks_run` |
-| `mcp --automation-read-root DIR --automation-write-root DIR [--author NAME]` | MCP server on stdio with a headless session. Both roots are required in 0.20.0; `--connect HOST:PORT` (bridge to the app) is refused |
+| `mcp --automation-read-root DIR --automation-write-root DIR [--author NAME]` | MCP server on stdio with a headless session. Both roots are required since 0.20.0; `--connect HOST:PORT` (bridge to the app) is refused |
 | `zotero <command> FILE …` | Zotero citation commands (needs Zotero running) |
 
 Password-protected files take `--password-file PATH` or `WORDCRAFT_PASSWORD`. A
@@ -85,8 +85,8 @@ without `all`) then act on that story.
 | `get_text` | none |
 | `inspect_document` | none |
 | `render_page` | `page`, `scale` |
-| `screenshot`, `click`, `key`, `ui_inspect` | desktop app only (`--connect`, refused in 0.20.0) |
+| `screenshot`, `click`, `key`, `ui_inspect` | desktop app only (`--connect`, refused since 0.20.0) |
 
 - File access is confined to `--automation-read-root` / `--automation-write-root`. Since 0.20.0 both must be given, or `mcp` exits at once (`give both --automation-read-root DIR and --automation-write-root DIR`); the same folder may be both. A path outside a root is refused with `automation path rejected`.
 - `scripts/wc_session.py` is a ready client.
-- `--connect` is refused in 0.20.0 ("the desktop app does not confine its control channel to automation roots yet", upstream #3695, #5819). Up to 0.19.1 it bridged to the app, with the roots flags an error.
+- `--connect` is refused since 0.20.0, still in 0.20.1 ("the desktop app does not confine its control channel to automation roots yet", upstream #3695, #5819). Up to 0.19.1 it bridged to the app, with the roots flags an error.

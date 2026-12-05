@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.54.1)
+# Command ids by task (pinned to 0.55.0)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.54.1, which
-has 1028 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.55.0, which
+has 1062 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed schema, where there is one;
@@ -31,7 +31,13 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
 
-**Added in 0.54.1** (16 ids since 0.53.0, all from 0.54.0, none removed; 0.54.1 itself only
+**Changed in 0.55.0:** the registry grew from 1028 to 1062 ids (34 more). Every id this file
+and the scripts pin is still present. No 0.54.1 copy was left to diff against, so the new
+ids are not listed here; find one with `sc_commands.py WORD` and read it with `--id` first.
+`solid.vertex_chamfer` (998.667 mm³ on the 10 mm cube) and the recipes give the same
+numbers as on 0.54.1.
+
+**Added in 0.54.x** (16 ids since 0.53.0, all from 0.54.0, none removed; 0.54.1 itself only
 fixes opening 0.53 designs with a Custom thread. `solid.vertex_chamfer` and `file.package`
 were exercised (a 2 mm corner chamfer on a 10 mm cube gives 998.667 mm³); the rest are
 only listed in the registry, so look each up with `sc_commands.py --id ID` first):

@@ -15,7 +15,7 @@
 
 ## Live app (`wc_live.py`, opt-in)
 
-**Unavailable in 0.20.0:** `wordcraft-cli mcp --connect` is refused until the app
+**Unavailable since 0.20.0 (still in 0.20.1):** `wordcraft-cli mcp --connect` is refused until the app
 confines its control channel to automation roots (upstream #3695, #5819), so nothing
 below can be reached through the CLI. The notes were last verified on 0.19.1.
 

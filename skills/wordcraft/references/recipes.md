@@ -1,4 +1,4 @@
-# Recipes (verified with WordCraft 0.20.0)
+# Recipes (verified with WordCraft 0.20.1)
 
 `S=<skill>/scripts`. Set `export WORDCRAFT_REGION=en-US` (or the user's region) so the
 paper size doesn't depend on the machine.
@@ -132,7 +132,7 @@ python3 $S/wc_batch.py reports/ refreshed/ --to docx --update-fields
 
 ## Live app (the user watches the edits)
 
-Refused by wordcraft-cli 0.20.0 (`mcp --connect` exits with "--connect is refused
+Refused by wordcraft-cli since 0.20.0, still in 0.20.1 (`mcp --connect` exits with "--connect is refused
 for now"); this recipe last worked on 0.19.1. Until it returns, work headless and show
 the user rendered pages.
 

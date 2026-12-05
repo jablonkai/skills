@@ -13,7 +13,7 @@ import sys
 import tempfile
 import zipfile
 
-PINNED_VERSION = "0.20.0"
+PINNED_VERSION = "0.20.1"
 PLACEHOLDER = re.compile(r"\{\{\s*([^{}]+?)\s*\}\}")
 
 
@@ -170,7 +170,7 @@ class Session:
             raise ToolError(self._exit_reason()) from None
 
     def _exit_reason(self):
-        """The server's own stderr (e.g. why 0.20.0 refuses --connect), or a generic line."""
+        """The server's own stderr (e.g. why 0.20.x refuses --connect), or a generic line."""
         self.proc.wait(timeout=5)
         self._stderr.seek(0)
         err = self._stderr.read().strip()

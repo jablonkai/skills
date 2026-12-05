@@ -2,7 +2,7 @@
 """Run steps through one WordCraft session: headless, or in the running app.
 
     wc_session.py STEPS.json|- [--root DIR | --read-root DIR --write-root DIR] [--author NAME]
-    wc_session.py STEPS.json|- --connect 127.0.0.1:PORT [--author NAME]   (live app; refused by 0.20.0)
+    wc_session.py STEPS.json|- --connect 127.0.0.1:PORT [--author NAME]   (live app; refused since 0.20.0)
 
 STEPS is a JSON list; each step is one of
     {"new": "blank"}                         new document (blank|sample|letter|resume|report)
@@ -60,7 +60,7 @@ def main():
     ap.add_argument("--read-root")
     ap.add_argument("--write-root")
     ap.add_argument("--connect", help="HOST:PORT of a WordCraft app started with --control "
-                    "(refused by wordcraft-cli 0.20.0)")
+                    "(refused by wordcraft-cli since 0.20.0)")
     ap.add_argument("--author", help="author of tracked changes and comments")
     a = ap.parse_args()
     steps = json.load(sys.stdin if a.steps == "-" else open(a.steps))
