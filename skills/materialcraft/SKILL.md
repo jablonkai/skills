@@ -3,12 +3,12 @@ name: materialcraft
 description: 'Automate MaterialCraft, the Substance Designer-style procedural material app, headless with materialcraft-cli: .sbs packages from a template (empty, pbr, atomics) or a node graph built from a spec (primitive nodes, pixel-processor function graphs, filters, normal, outputs), exposed inputs (variants only within one build run, since 0.2.0 .sbs files drop bindings), edits to existing graphs, tileable PBR map export as PNG/EXR/TGA/TIF at 8/16/32-bit with a name pattern, .mcmat export for TextureCraft, 3D and 2D renders with a seam check, read back. Use when the user mentions MaterialCraft, materialcraft-cli, .sbs, .mcraft or .mcmat, or wants a procedural tileable material authored as a node graph: "make a tileable striped wood material", "expose a tint colour and export a red variant", "export the PBR maps as 16-bit PNG". Not for painting materials onto a mesh or baking (texturecraft), Blender shader nodes (blender), or editing 2D texture images (imagemagick, gimp, krita).'
 summary: "automate MaterialCraft headless with materialcraft-cli — procedural .sbs material graphs from a node spec or the pbr template, primitive nodes and pixel-processor function graphs, exposed inputs, graph edits, tileable PBR map export in any format and bit depth with a seam check, .mcmat hand-off to TextureCraft, 3D and 2D renders, info and cook read-back verified"
 category: 3d
-compatibility: "Built for MaterialCraft 0.4.1 and materialcraft-cli 0.4.1 (65f7bfd) on macOS (CPU renders, no GPU needed), Python 3.9+; the .mcmat hand-off does not load in TextureCraft 0.6.1 (34a1961) either (still version 2 vs 1). Pre-1.0, so command and node ids may change."
+compatibility: "Built for MaterialCraft 0.4.1 and materialcraft-cli 0.4.1 (65f7bfd) on macOS (CPU renders, no GPU needed), Python 3.9+; the .mcmat hand-off does not load in TextureCraft 0.7.0 (692cb7d) either (version 2, which 0.7.0 no longer reads: it expects 3). Pre-1.0, so command and node ids may change."
 risk: low
 tags: [materialcraft, procedural, materials, pbr, node-graph, tileable, headless]
 license: GPL-3.0-only
 metadata:
-  version: "2.0.3"
+  version: "2.0.4"
   author: "Tamás Jablonkai"
 ---
 
@@ -37,7 +37,7 @@ materialcraft-cli --version     # materialcraft-cli 0.4.1 (65f7bfd 2026-11-12); 
 | Graph built node by node, or a template/package edited (wires, params, exposed inputs, presets) | `scripts/mc_build.py spec.json` ([recipes.md](references/recipes.md)) |
 | What a package holds, and does it cook | `scripts/mc_inspect.py IN.sbs` (`--params` for values, `--graph N` for another graph) |
 | PBR maps, checked | `scripts/mc_export.py IN.sbs DIR --format png --depth 16 --pattern '$(graph)_$(identifier)' [--set id=v]` |
-| `.mcmat` for TextureCraft (**0.4.1 files do not load in TextureCraft 0.6.1**, [export.md](references/export.md)) | `scripts/mc_export.py IN DIR --mcmat OUT.mcmat --texturecraft-check` |
+| `.mcmat` for TextureCraft (**0.4.1 files do not load in TextureCraft 0.7.0**, [export.md](references/export.md)) | `scripts/mc_export.py IN DIR --mcmat OUT.mcmat --texturecraft-check` |
 | Look at it / variants / tiling | `scripts/mc_render.py IN OUT.png --scene sphere --hq`, `--variants wear=0,0.5,1`, `--tile 3`, `--seam` |
 | One command, one-off | `materialcraft-cli run IN ID 'JSON' -o OUT.sbs` (no `-o`, nothing is saved) |
 | Find a node, its ports and params | `materialcraft-cli nodes --filter WORD` / `--category Noises` ([nodes.md](references/nodes.md)) |
@@ -123,7 +123,7 @@ library only, full `--help` each. They find the CLI (`MATERIALCRAFT_CLI`, then P
 - **The CLI appends `.sbs`** to any save path that is not `.sbs` or `.mcraft` (`t.foo` becomes
   `t.foo.sbs`). `.mcraft` is written again since 0.3.0, as a zip holding one `package.sbs`; it still
   loses bindings and presets. Write `.sbs`.
-- **`.mcmat` is `version 2` and TextureCraft 0.6.1 reads up to 1**, so `--texturecraft-check` fails.
+- **`.mcmat` is `version 2` and TextureCraft 0.7.0 expects 3** (0.6.1 read up to 1), so `--texturecraft-check` fails.
 - **`render --view 2d --tiling N` does not repeat anything** in 0.4.1 (the PNG is identical to
   `--tiling 1`); in 3D `--tiling` repeats the UVs. For a tiled 2D view use `mc_render.py
   --tile N`.

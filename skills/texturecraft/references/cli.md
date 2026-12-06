@@ -1,4 +1,4 @@
-# texturecraft-cli reference (0.6.1)
+# texturecraft-cli reference (0.7.0)
 
 `texturecraft-cli` is a headless TextureCraft. It opens no window. It reads and writes
 `.tcraft` projects (zip archives holding `project.json`, the mesh, baked maps, layer
@@ -24,25 +24,32 @@ resolve against the current directory.
 
 | Command | What it does | Notes |
 |---|---|---|
-| `--version` | `TextureCraft 0.6.1 (34a1961 2026-11-12)` | |
+| `--version` | `texturecraft-cli 0.7.0 (692cb7d 2026-12-06)` | |
 | `info F` | JSON for a project or a mesh | See below. Mesh files get a UV report; projects get `uv: null`. |
-| `commands [--filter T]` | One line per command: `id  label  {params}` | No JSON form. The filter matches the id and label. |
-| `run IN ID [JSON] [-o OUT]` | Runs one command and prints its JSON result | **Without `-o` nothing is saved.** `-o` overwrites without asking. |
-| `batch SCRIPT.json` | `{"open": IN, "steps": [{"id","params"}…], "save": OUT}`, or a bare list of steps (on an empty project) | Stops at the first failing step, saves nothing, exits 1. Prints `{completed, failed: {id,index,error}, results}`. |
-| `bake IN [-o OUT] [--resolution N] [--maps a,b]` | Bakes every texture set | Without `-o` a project is **saved in place**. `--maps` takes mesh-map ids ([bake.md](bake.md)). |
-| `export IN DIR [--preset P] [--format F] [--padding M] [--size N]` | Exports every set | The default preset is `Document channels + Normal + AO`. It has no flag for the set or the normal convention: use `run IN file.exportTextures` or `tc_export.py`. |
-| `render IN OUT.png [--size WxH] [--view 3d\|2d] [--camera NAME] [--yaw D] [--pitch D] [--samples N] [--bounces N] [--cpu]` | Viewport render, or path traced with `--samples` | The viewport needs a GPU or software adapter. `--samples` path traces on the GPU when it has compute shaders (0.3.0), else on the CPU; `--cpu` forces the CPU. `--camera` looks through a camera saved with `camera.add`. The 2D view shows set 0 only. It prints `wrote X (WxH, adapter, s)` to stderr. |
+| `commands [--filter T] [--json]` | One line per command: `id  label  {params}` | `--json` (0.7.0) gives `[{id, label, params, enabled, menu, shortcut}]`, `params` still the signature string. The filter matches the id and label. |
+| `run IN ID [JSON] [-o OUT] [--in-place]` | Runs one command and prints its JSON result | **Without `-o` nothing is saved.** `-o` overwrites another file without asking; onto IN it is refused (exit 2) without `--in-place` (0.7.0). |
+| `batch SCRIPT.json [--in-place]` | `{"open": IN, "steps": [{"id","params"}…], "save": OUT}`, or a bare list of steps (on an empty project) | Stops at the first failing step, saves nothing, exits 1. Prints `{completed, failed: {id,index,error}, results}`. A `save` equal to `open` needs `--in-place` (0.7.0). |
+| `bake IN [-o OUT] [--resolution N] [--maps a,b] [--in-place]` | Bakes every texture set | Without `-o` it needs `--in-place` to save over IN (0.7.0; 0.6.1 saved in place silently). `--maps` takes mesh-map ids ([bake.md](bake.md)). |
+| `export IN DIR [--preset P] [--format F] [--padding M] [--size N]` | Exports every set | The default preset is `Document channels + Normal + AO (No Alpha)`. It has no flag for the set or the normal convention: use `run IN file.exportTextures` or `tc_export.py`. |
+| `render IN OUT.png [--size WxH] [--view 3d\|2d\|uv] [--camera NAME] [--yaw D] [--pitch D] [--samples N] [--bounces N] [--cpu]` | Viewport render, or path traced with `--samples` | The viewport needs a GPU or software adapter. `--samples` path traces on the GPU when it has compute shaders (0.3.0), else on the CPU; `--cpu` forces the CPU. `--camera` looks through a camera saved with `camera.add`. The 2D view (`uv` is the same view, 0.7.0) shows set 0 only. It prints `wrote X (WxH, adapter, s)` to stderr. |
 | `new MESH\|builtin:ID OUT.tcraft [--resolution N] [--sample]` | New project | The default resolution is **2048 for a mesh file but 1024 for a built-in**, so pass `--resolution`. `--sample` bakes (mesh maps at up to 1024 px) and applies a smart material to every set. It overwrites OUT without asking. |
-| `mcp [--bridge PORT] [--token T] [--read-root D] [--write-root D]` | MCP server on stdio | See [security.md](security.md). |
+| `mcp [--headless] [--when-closed C] [--token T] [--read-root D] [--write-root D]` | MCP server on stdio: the open window, or a session without one | `--bridge PORT` is deprecated in 0.7.0. See [security.md](security.md). |
 | `serve [--port P] [--read-root D] [--write-root D]` | JSON lines (`{"id","method","params"}`) on stdio, or on 127.0.0.1:P with a token | See [security.md](security.md). |
 
-Exit status: 0 on success. On an error it exits 1 and writes
-`texturecraft-cli <sub>: error: …` to stderr, e.g. ``unknown command `x` ``,
-``unknown mesh map "ao"``, ``valid `ts` index required``, ``no layer 999``.
+Global options (0.7.0, before or after the subcommand): `--no-prefs` (ignore the app's saved
+settings), `--data-folder DIR`, `--threads N`, `--reserved-cores N`, `--ram-percent P`,
+`--open-limit-gib G`, `--cache-budget-mib N|auto`, `--undo-steps N`, `--gpu-raytracing
+true|false`.
 
-Typical timings on an M1 Pro: `new builtin:crate` 0.1 s; a 2048² AO and curvature bake of
-the crate's 3 sets 7 s; a 3-set glTF export at 2048² 2.5 s; a 768² viewport render 2–3 s; a
-256² CPU path trace at 16 samples 1 s.
+Exit status: 0 on success, 1 when a command failed, 2 on a usage error (including a refused
+in-place save); 128 + N when killed by signal N. Since 0.7.0 errors go to stderr as
+`error: …`, with the command id in front for a command error, e.g. ``error: unknown command
+`x` ``, ``error: `bake.run`: unknown mesh map "ao"``, ``error: `textureSet.select`: valid
+`ts` index required``, ``error: `layer.rename`: no layer 999``.
+
+Typical timings on an M1 Pro: `new builtin:crate` 0.1 s; a 1024² AO and curvature bake of
+the crate's 3 sets plus a 4-layer stack 6 s (`bake.run` reports the GPU or CPU tracer per set); a 3-set glTF export at 2048² 2.5 s; a 768² viewport render 2–3 s; a
+256² CPU path trace at 16 samples 1–3.5 s.
 
 ## `info` JSON
 
@@ -54,7 +61,7 @@ Project (`kind: "project"`):
   {maps, resolution} | null, layers (count), parts, uvTiles, visible, active}`.
 - `layers`: the **active** set's stack only, top first. Use `run P layer.list {"ts": N}` for
   another set.
-- `bakeMeshes`: `{highPoly: [{name, parts, triangles}], cage: {…} | null, skew}`.
+- `bakeMeshes`: `{highPoly: [{name, parts, triangles}], cage: {…} | null, skew, paintMaps, paintedCage}`.
 - `activeTextureSet`, `selectedLayer`, `camera`, `display`, `history`, `modified`. A saved
   project reopens with `activeTextureSet` 0, whatever was selected when it was saved.
 - The normal format is not in `info`. It is `normal_format` in `project.json` inside the

@@ -1,7 +1,8 @@
 # Recipes
 
-Recipes are verified end to end on 0.9.0, and again on 0.23.1 (composition, template
-and comps, data sets, session measuring, smart-object swap, droplet, live app), except
+Recipes are verified end to end on 0.9.0, and again on 0.24.1 (composition, template
+and comps, data sets, session measuring, smart-object swap, batch, droplet; the live app
+last on 0.23.1), except
 the `.atn` playback and the `pixelReplacement` variable, which follow the registry docs. `S` is this skill's `scripts/` folder, so
 call scripts as `python3 $S/pc_….py` (zsh doesn't word-split a `$VAR` that holds a
 command and its arguments). Use absolute paths in every JSON param.
@@ -32,7 +33,7 @@ command and its arguments). Use absolute paths in every JSON param.
      "style": {"dropShadow": {"distance": 6, "size": 12, "opacity": 60}}}
   ],
   "save": ["out/post.psd", "out/post.png"],
-  "preview": "out/preview.png"
+  "preview": "preview.png"
 }
 ```
 
@@ -43,7 +44,8 @@ python3 $S/pc_verify.py doc out/post.psd --size 1080x1080 --text "Headline=Summe
 python3 $S/pc_verify.py files out --size 1080x1080
 ```
 
-Then look at `out/preview.png`, which is the check for overlaps, contrast and cropping
+Then look at `preview.png` (kept out of `out/`: it is 1024 px, so it would fail the
+`--size` check), which is the check for overlaps, contrast and cropping
 that a read-back can't catch. Layers are listed **bottom to top**. Anything the spec keys
 don't cover goes in as a raw step `{"cmd": "<id>", "params": {…}}`, which applies to the
 active layer (the one created last).
@@ -67,14 +69,17 @@ aspect ratio, and enlarges smaller images (add `"dontEnlarge": true` to skip tha
 exact size use `image.imageSize`; for a crop-to-fill use `image.crop` with
 `targetWidth`/`targetHeight`. The output folder must differ from the input.
 
-The `batch` subcommand reads only the top level of `--in`. For a folder tree, call the
-engine's batch command (0.10.0+); each result keeps its subfolder under `output`, and the
-reply lists every written file:
+The `batch` subcommand reads only the top level of `--in` unless `--recursive`, which
+writes flat. For a folder tree, call the engine's batch command (0.10.0+). With
+`includeSubfolders` alone its output is flat too, and a later same-named file replaces an
+earlier one (0.24.1); `namingComponents` keeps each result in its subfolder under
+`output`. The reply lists every written file:
 
 ```sh
 photocraft-cli run --new '{"width":1,"height":1}' --cmd file.automate.batch --params '{
   "steps": [["file.automate.fitImage", {"width": 2048, "height": 2048}]],
   "input": "/abs/in", "includeSubfolders": true, "output": "/abs/web",
+  "namingComponents": [{"component": "name"}, {"component": "extension"}],
   "format": "webp", "quality": 9}'
 ```
 
@@ -129,8 +134,9 @@ Fill layers report `null`, so load the mask as a selection and use `selectionBou
 above. For bottom-right with a 40 px margin: `dx = W - 40 - (x + w)`,
 `dy = H - 40 - (y + h)`. Move every layer that belongs to the element by the same delta
 (a badge's shape and its text), with `layer.translate {"layer": id, "dx", "dy"}`, and
-save. The measuring selection only lives in that session. Run `select.deselect` there,
-not in a later `photocraft-cli run`, where it fails with "no selection". For alignment within a selection or the canvas,
+save. The measuring selection only lives in that session, so run `select.deselect` there
+(in a later `photocraft-cli run` there is nothing to clear: it failed with "no selection"
+in older builds and is a no-op on 0.24.1). For alignment within a selection or the canvas,
 `layer.align.*` with `"to": "canvas"` works on the selected layers.
 
 ## Replace a smart-object image

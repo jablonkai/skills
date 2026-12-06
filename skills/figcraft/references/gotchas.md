@@ -1,6 +1,6 @@
-# Gotchas (FigCraft 0.19.0)
+# Gotchas (FigCraft 0.20.0)
 
-Each was reproduced with figcraft-cli 0.19.0.
+Each was reproduced with figcraft-cli 0.20.0.
 
 ## Building
 
@@ -35,7 +35,8 @@ Each was reproduced with figcraft-cli 0.19.0.
 - **`-o DIR` writes every top-level layer**, including main components that sit on the
   page. `-o FILE.png` without `--node` writes the **whole page** composited into one image.
   `-o FILE.pdf` and `file.exportFramesPdf` write one page per top-level layer — the
-  component becomes an extra page. `fc_export.py` exports screens only.
+  component becomes an extra page; `--layout flutter|ios|android` also writes the
+  component, under a lowercased name. `fc_export.py` exports screens only.
 - **Fixed widths don't follow the frame.** A child with `width: 342` stays 342 when the
   screen is resized to 430; `sizingH: "fill"` makes it 382. Resizing a screen to another
   device size is the usual test of a layout.
@@ -59,7 +60,8 @@ Each was reproduced with figcraft-cli 0.19.0.
   session's `opened.warnings`. Report it, also when the list is empty.
 - **Notes live on the source only.** `info` on the converted `.figcraft` shows empty
   `notes`; read them from the `.fig`/JSON before (or while) converting and put them in
-  the report — afterwards nothing records what was lost.
+  the report — afterwards nothing records what was lost, except `figcraft-cli diff SRC
+  OUT`, which repeats the source's notes and compares the counts.
 - **REST JSON drops widgets** (`WIDGET layers are not supported and were skipped`) and
   reads variables only from a sibling `variables.json`.
 - **Missing fonts substitute silently** in renders. Check `missingFonts`; use

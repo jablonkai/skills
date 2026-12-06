@@ -1,6 +1,6 @@
-# Engine commands most tasks need (pinned to 0.23.1)
+# Engine commands most tasks need (pinned to 0.24.1)
 
-The registry has 1009 commands. This table pins the ids that were exercised for this
+The registry has 1031 commands. This table pins the ids that were exercised for this
 skill. For anything else, look it up instead of guessing an id:
 
 ```sh
@@ -116,7 +116,7 @@ These act on the active pixel layer. On a Smart Object they become smart filters
 | `actions.newSet` | `name` → `{set}`; an empty set that `actions.record {"set"}` records into (new in 0.20.1) |
 | `actions.play` | `action` name\|index; check `failed` in the result (the command itself still returns ok) |
 | `file.automate.createDroplet` / `.runDroplet` | see [cli.md](cli.md#droplet) |
-| `file.automate.batch` | `steps`, `input`, `includeSubfolders` (keeps the tree under `output`), `output`, `format`, `quality` 0..12 |
+| `file.automate.batch` | `steps`, `input`, `includeSubfolders` (output is **flat**, a later same-named file wins; add `namingComponents` `[{"component":"name"},{"component":"extension"}]` to keep the tree under `output`), `naming`, `output`, `format`, `quality` 0..12 |
 | `file.scripts.imageProcessor` | `input`, `includeSubfolders`, `output`, `format`, `quality` 0..12, `width`/`height` (fit, never enlarge), `convertToSrgb` |
 | `actions.setColor` | `action`, `color` red\|orange\|…\|"" (Button Mode swatch) |
 | `file.automate.contactSheetII`, `.photomerge`, `.mergeToHdrPro`, `.lensCorrection` | see signature |
