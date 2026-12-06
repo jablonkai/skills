@@ -4,11 +4,14 @@
 #
 #   bash drawio-export.sh INPUT OUTPUT [extra draw.io CLI flags...]
 #
-# The output extension picks the format: .png .jpg .svg .pdf .html, or
+# The output extension picks the format: .png .jpg .svg .pdf .html .json
+# (32.8.0+: the diagram model as JSON), or
 # .drawio to convert a Mermaid (.mmd), CSV or Visio (.vsdx) input into an
 # editable, uncompressed diagram. Useful extras: --layout verticalFlow,
 # -b 10 (border), -s 2 (scale), -t (transparent), -a (all pages, pdf),
-# -p 2 (page 2, images), -e (embed the diagram in png/svg/pdf).
+# -p 2 (page 2, images), -e (embed the diagram in png/svg/pdf),
+# --optimize-svg (32.8.0+, smaller svg), --all-pages (svg: one view per page,
+# 32.6.10+), --all-layers-bounds (32.8.0+, size to all layers, hidden ones too).
 set -euo pipefail
 
 APP="${DRAWIO_APP:-/Applications/draw.io.app}"
@@ -28,7 +31,7 @@ shift 2
 ext="${out##*.}"
 case "$ext" in
   drawio) fmt=(-f xml -u) ;;
-  png|jpg|svg|pdf|html) fmt=(-f "$ext") ;;
+  png|jpg|svg|pdf|html|json) fmt=(-f "$ext") ;;
   *) echo "unsupported output extension: .$ext" >&2; exit 2 ;;
 esac
 
