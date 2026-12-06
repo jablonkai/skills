@@ -1,6 +1,6 @@
 # markitdown Python API and cloud options
 
-Verified against markitdown 0.1.8. Load this when conversion is part of a Python program,
+Verified against markitdown 0.1.10. Load this when conversion is part of a Python program,
 or when the user asks for LLM image captions, Azure OCR, or plugins.
 
 ## Basics
@@ -41,6 +41,30 @@ Per-call options go as keyword arguments to `convert*()`:
 
 - `keep_data_uris=True` — keep inline base64 images instead of truncating them.
 - `style_map="..."` — mammoth style map for `.docx` (custom Word styles → headings).
+- `pdf_limits=PdfLimits(...)` / `archive_limits=ArchiveLimits(...)` — resource caps, see below.
+
+### Resource limits
+
+Since 0.1.10, PDF extraction and archive reads (ZIP, and the ZIP-based `.docx`/`.xlsx`/
+`.pptx`/EPUB) run under finite limits. Exceeding one raises `ResourceLimitExceeded`
+instead of exhausting memory. Defaults:
+
+| `PdfLimits` | Default | `ArchiveLimits` | Default |
+|-------------|---------|-----------------|---------|
+| `max_input_bytes` | 128 MiB | `max_member_bytes` | 32 MiB |
+| `max_chars_per_page` | 100 000 | `max_total_bytes` | 128 MiB |
+| `max_total_chars` | 2 000 000 | `max_entries` | 10 000 |
+| `max_output_chars` | 10 000 000 | `max_depth` / `max_compression_ratio` | 16 / 100 |
+
+A very large but legitimate PDF or archive can trip them; raise the cap for that call
+(the CLI has no flag for this, so use the API):
+
+```python
+from markitdown import MarkItDown, PdfLimits, ArchiveLimits
+
+md = MarkItDown(archive_limits=ArchiveLimits(max_total_bytes=512 * 1024**2))
+result = md.convert("huge.pdf", pdf_limits=PdfLimits(max_total_chars=20_000_000))
+```
 
 ## Errors
 
@@ -51,6 +75,7 @@ All inherit from `MarkItDownException`:
 | `UnsupportedFormatException` | No converter accepts the file (e.g. legacy `.doc`) | Skip and report, or pre-convert |
 | `MissingDependencyException` | A converter needs an extra that isn't installed | Install `markitdown[<extra>]` or `[all]` |
 | `FileConversionException` | A converter tried and failed (corrupt/encrypted file) | Report per file; `.attempts` lists what was tried |
+| `ResourceLimitExceeded` | A PDF or archive hit a `PdfLimits`/`ArchiveLimits` cap | Report it; raise the cap only for a trusted file |
 
 A batch pipeline should catch these per file and keep going, then report failures —
 and should also treat an empty `result.markdown.strip()` as a failure, since image-only
@@ -109,6 +134,18 @@ markitdown scan.pdf -d -e "https://<resource>.cognitiveservices.azure.com/"
 ```python
 md = MarkItDown(docintel_endpoint="https://<resource>.cognitiveservices.azure.com/")
 ```
+
+Since 0.1.10 the model and add-ons are selectable (CLI flag / constructor keyword):
+
+- `--docintel-model-id` / `docintel_model_id=` — default `prebuilt-layout`; also
+  `prebuilt-invoice`, `prebuilt-receipt` or a custom model ID.
+- `--docintel-features` / `docintel_features=[...]` — comma-separated add-ons for OCR
+  file types: `barcodes`, `formulas`, `keyValuePairs`, `languages`, `ocrHighResolution`,
+  `styleFont` (`formulas`, `ocrHighResolution` and `styleFont` cost extra; `none` = none).
+- `--docintel-query-fields` / `docintel_query_fields=[...]` — field names to extract via
+  the billable queryFields add-on, e.g. `InvoiceTotal,VendorName`.
+
+Each add-on adds cost: name it to the user before enabling.
 
 ## Azure Content Understanding
 

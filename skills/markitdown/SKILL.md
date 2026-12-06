@@ -3,7 +3,7 @@ name: markitdown
 description: "Convert files and documents to Markdown for LLM consumption using Microsoft's markitdown tool. Use whenever the user wants to turn a PDF, Word/Excel/PowerPoint file (.docx/.xlsx/.pptx), HTML page, CSV/JSON/XML, Jupyter notebook, EPUB, Outlook .msg, ZIP archive, audio file, or YouTube URL into Markdown or plain text — e.g. 'convert this PDF to markdown', 'extract the text from report.docx', 'turn this spreadsheet into markdown', 'markdownify this folder of documents', 'pull the transcript from this audio'. Also use when batch-converting a directory of documents, feeding office/PDF content into a prompt or RAG pipeline, or building a doc-to-markdown step in a Python script. Trigger even if the user names a file type without saying 'markitdown'. Not for plain .txt/.md/source files, which can be read directly."
 summary: "convert PDF, Office, HTML, data, notebook, e-book, audio, and ZIP files (or YouTube URLs) to clean Markdown using Microsoft's markitdown tool, via CLI, batch script or Python API"
 category: document-conversion
-compatibility: "Built for markitdown 0.1.x or later on Python 3.10+."
+compatibility: "Built for markitdown 0.1.10 (installed with uv tool install, Python 3.14.7); needs Python 3.10+."
 risk: low
 tags:
   - markdown
@@ -15,7 +15,7 @@ allowed-tools: Bash, Read, Write, Glob
 argument-hint: "[file-or-dir-or-url] [-o output.md]"
 license: GPL-3.0-only
 metadata:
-  version: "1.0.3"
+  version: "1.1.0"
   author: "Tamás Jablonkai"
 ---
 
@@ -31,7 +31,7 @@ photos come back empty (see "Image-only content" below).
 ## Setup
 
 ```bash
-markitdown --version   # expect 0.1.x or later
+markitdown --version   # verified against 0.1.10; any 0.1.x should work
 ```
 
 If it's missing, install it as an isolated tool. It needs **Python 3.10+**:
@@ -70,7 +70,7 @@ Useful flags (full list: `markitdown --help`):
 | `-x EXT` / `-m MIME` / `-c CHARSET` | Format hints — mainly for stdin |
 | `--keep-data-uris` | Keep inline base64 images (truncated by default) |
 | `-p` / `--list-plugins` | Use / list installed 3rd-party plugins |
-| `-d -e URL` | Azure Document Intelligence (cloud OCR) — see references |
+| `-d -e URL` | Azure Document Intelligence (cloud OCR) — model, add-ons and query fields in references |
 | `--use-cu --cu-endpoint URL` | Azure Content Understanding — see references |
 
 Exit status is non-zero for missing files and unsupported formats, but **0 with empty
