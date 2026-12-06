@@ -3,21 +3,26 @@
 // EditorUi (an App instance) is obtained through Draw.loadPlugin, which calls
 // back immediately once the editor has started.
 (function () {
-  if (window.D && window.D.__version === 7) return;
+  if (window.D && window.D.__version === 8) return;
 
   let ready = null;
   window.__drawioReady = function () {
     if (ready == null) {
       ready = new Promise((resolve, reject) => {
         const t = setTimeout(() => { ready = null; reject(new Error('draw.io editor not initialised yet (splash or dialog open?)')); }, 10000);
-        Draw.loadPlugin(ui => { clearTimeout(t); D.ui = ui; resolve(ui); });
+        // The DevTools port answers before the editor bundle has defined `Draw`
+        // (seen on a cold 32.8.0 start), so poll for it instead of throwing.
+        (function attach() {
+          if (typeof Draw === 'undefined') return void setTimeout(attach, 200);
+          Draw.loadPlugin(ui => { clearTimeout(t); D.ui = ui; resolve(ui); });
+        })();
       });
     }
     return ready;
   };
 
   const D = window.D = {
-    __version: 7,
+    __version: 8,
     ui: null,
     get graph() { return D.ui.editor.graph; },
     get model() { return D.ui.editor.graph.getModel(); },
