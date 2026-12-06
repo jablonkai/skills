@@ -1,7 +1,7 @@
 # DaVinci Resolve scripting — gotchas
 
 Everything here was reproduced against **DaVinci Resolve Studio 21.1.0** (sections 4, 7 and 11
-rechecked on 21.1.2; sections 4, 7 and 9 on 21.2.0) through
+rechecked on 21.1.2; sections 4, 7 and 9 on 21.2.0 and 21.2.1) through
 `scripts/resolve-run.sh`. Most of what a model remembers about this API comes from the
 18–20 era README and blog posts, and several of those habits now fail silently.
 
@@ -80,10 +80,12 @@ equivalent and is not deprecated.
 ## 4. Import
 
 - **`MediaPool.ImportMedia([{"FilePath": p}])` — the README's canonical form — returns
-  `None` for ordinary files in 21.1.0–21.2.0.** It is meant for image sequences (`%04d` +
+  `None` for ordinary files in 21.1.0–21.2.1.** It is meant for image sequences (`%04d` +
   `StartIndex`/`EndIndex`). For files, `MediaStorage.AddItemListToMediaPool([{"media": p}])`
   works; `ImportMedia([p1, p2])` (path list) is the fallback. `import_media()` does this.
 - Import lands in the Media Pool's **current folder** — `SetCurrentFolder(bin)` first.
+- `clip.GetClipProperty(None, {"skipEmpty": True})` (21.2.1+) drops empty keys — 44 instead of
+  263 for a plain H.264 clip; use it when dumping properties.
 - Resolve dedupes by path on its own, but a *different* file with the same name in the bin is
   a separate clip: match on `GetClipProperty()["File Path"]`, never on `GetName()`.
 - Skip macOS AppleDouble `._*` files on external drives — they import as broken clips.
@@ -124,6 +126,12 @@ any track at any frame. A title is 5 s and cannot be lengthened — trim it with
 extending a compound past its own length renders blank. The compound lands in the current
 Media Pool folder.
 
+**Trimming a placed item** (21.2.1+): `TimelineItem.SetStart(frame)` / `SetEnd(frame)` take
+absolute record frames and trim or extend any item — verified on a media clip
+(86400–86496 → `SetEnd(86484)`, `SetStart(86406)` → 86406–86484). Extending over a neighbour
+overwrites it. `Get/SetLeftOffset` and `Get/SetRightOffset` now fail on items without media
+behind them (Fusion comps, generators, adjustment clips, titles) — use `SetStart`/`SetEnd` there.
+
 ## 7. Fusion compositions
 
 - **`TimelineItem.AddFusionComp()` returns a composition that is never rendered** (21.1.0–21.1.2;
@@ -163,7 +171,7 @@ Media Pool folder.
 
 ## 9. Rendering
 
-- **Don't render from the startup *Untitled Project*** (21.2.0). In that never-saved project
+- **Don't render from the startup *Untitled Project*** (21.2.0; format still `unknown` on 21.2.1). In that never-saved project
   the render format reads `{'format': 'unknown'}`, `SetCurrentRenderFormatAndCodec` returns
   `False` for every pair until a preset is loaded, and `AddRenderJob()` made Resolve quit — twice
   in a row. A named project (`pm.CreateProject(name)` / `LoadProject`) renders normally;

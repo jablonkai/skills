@@ -420,9 +420,13 @@ class Helpers:
         out = {
             "product": r.GetProductName(), "version": r.GetVersionString(),
             "studio": r.IsStudio(), "page": r.GetCurrentPage(),
-            "database": pm.GetCurrentDatabase(),
+            "database": pm.GetCurrentDatabase(),  # deprecated in 21.2.1, kept for older releases
             "project": p.GetName() if p else None,
         }
+        try:  # 21.2.1+: Project Library APIs replace the Database ones
+            out["project_library"] = pm.GetCurrentProjectLibrary()
+        except (AttributeError, TypeError):
+            out["project_library"] = None
         if not p:
             return out
         cur = p.GetCurrentTimeline()
