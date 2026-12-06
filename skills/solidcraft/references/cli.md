@@ -1,10 +1,10 @@
-# solidcraft-cli 0.55.0
+# solidcraft-cli 0.57.0
 
 Use the CLI inside the app (`/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli`).
 A separately installed standalone copy (`~/.local/bin/solidcraft-cli`, a link into
 `~/.local/share/artcraft-cli/solidcraft/current/`, itself a link to a version folder
-such as `0.55.0/`; there is no `artcraft-cli` command on PATH) can be
-older: it was once 0.22.1, with 461 commands instead of 493. At 0.55.0 both copies match
+such as `0.57.0/`; there is no `artcraft-cli` command on PATH) can be
+older: it was once 0.22.1, with 461 commands instead of 493. At 0.57.0 both copies match
 (same version, help text and registry), and without the app the standalone copy works on its own.
 The files differ: the app's `solidcraft-cli` is a small launcher that runs the app binary
 as `SolidCraft --cli …` (the name `ps` shows), while the standalone copy is the whole CLI
@@ -14,11 +14,11 @@ and shows as `solidcraft-cli …`.
 
 ```sh
 SC=/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli
-$SC --version          # solidcraft-cli 0.55.0
+$SC --version          # solidcraft-cli 0.57.0
 $SC --help             # the full usage text below
 ```
 
-Designs are `.sc` files in 0.55.0 (the help and the registry call them that). A
+Designs are `.sc` files in 0.57.0 (the help and the registry call them that). A
 `.solidcraft` design from an earlier release opens as before, and `--save` or `file.save`
 to a `.solidcraft` path still writes the same container, so either name works; the
 scripts accept both.
@@ -52,8 +52,8 @@ format. `eval` and `run` replay it.
 | `snapshot SCRIPT\|DESIGN [--in F] --out shot.png [--width W --height H] [--view V \| --camera JSON] [--no-grid] [--no-axes] [--transparent] [--body NAME:opacity=0.3,color=#rrggbb]… [--tool NAME]… [--section SPEC] [--quality coarse\|normal\|fine\|ultra] [--param NAME=EXPR]… [--params-file F.json]` | Headless viewport render, 1280×800 by default, on the GPU when `solidcraft-cli gpu` finds one, else on the CPU (the reply's `renderer` says which). `--transparent` gives an alpha background and takes about twice as long. `--quality` is the display meshing (default `normal`). `--param` and `--params-file` render the design at those values without touching the file, as in `eval`. |
 | `render SCRIPT\|DESIGN --out img.png [--samples N] [--transparent] …` | Path-traced render. It is slow; use it for presentation images, not for checks. |
 | `exec [--in DESIGN] [--save F] COMMAND [json]` | Runs one command on an empty headless design, or on `--in`; `--save` writes the resulting design. It refuses `--connect` (`exec doesn't take --connect`). |
-| `commands [FILTER] [--schemas] \| --id ID` | The registry as JSON: id, label, `params` signature, `enabled`, `disabled_reason`. Unfiltered it is about 800 KB, so filter it (`FILTER` matches ids, in any case) or use `sc_commands.py`. `--schemas` adds each command's input and output JSON Schemas. `--id` prints one command's docs and schemas. |
-| `mcp [--headless] [--in F] [--connect 127.0.0.1:PORT [--token T]] [--allow-path DIR]… [--allow-any-path] [--require-allow-path] [--param-check off\|warn\|strict] [--render-gpu] [--compact] [--structured] [--all-tools] [--http 127.0.0.1:PORT …]` | MCP server over stdio. See below. It runs until its stdin closes, so whoever starts it must stop it (the scripts do). `--render-gpu` is listed in 0.55.0 with no help text; the scripts do not pass it. The skill never passes `--allow-any-path`, nor `--http`, which serves the session on a loopback port behind a bearer token instead of stdio. `--structured` adds `structuredContent` to every tool result, for programs that call the tools. `--compact` (or `SOLIDCRAFT_MCP_COMPACT=1`) shortens tool output: `inspect_design` summarises sketches and takes `sketches`/`bodies` filters. |
+| `commands [FILTER] [--schemas] \| --id ID` | The registry as JSON: id, label, `params` signature, `enabled`, `disabled_reason`. Unfiltered it is about 900 KB, so filter it (`FILTER` matches ids, in any case) or use `sc_commands.py`. `--schemas` adds each command's input and output JSON Schemas. `--id` prints one command's docs and schemas. |
+| `mcp [--headless] [--in F] [--connect 127.0.0.1:PORT [--token T]] [--allow-path DIR]… [--allow-any-path] [--require-allow-path] [--param-check off\|warn\|strict] [--render-gpu] [--compact] [--structured] [--all-tools] [--http 127.0.0.1:PORT …]` | MCP server over stdio. See below. It runs until its stdin closes, so whoever starts it must stop it (the scripts do). `--render-gpu` is listed in 0.57.0 with no help text; the scripts do not pass it. The skill never passes `--allow-any-path`, nor `--http`, which serves the session on a loopback port behind a bearer token instead of stdio. `--structured` adds `structuredContent` to every tool result, for programs that call the tools. `--compact` (or `SOLIDCRAFT_MCP_COMPACT=1`) shortens tool output: `inspect_design` summarises sketches and takes `sketches`/`bodies` filters. |
 | `mcp setup [--dry-run] [--client …] [--live]` | Writes a `solidcraft` entry into AI-client configs. It changes the user's config files, so run it only when asked. |
 | `skill [NAME [FILE]]` | SolidCraft's own agent guides, offline and with no MCP session: alone it lists the six guides and their files, `skill solidcraft-modeling reference.md` prints one file. Same text as `sc_commands.py --doc`. |
 | `crashes [list\|show ID\|replay ID]`, `gpu`, `licences`, `bench-*`, `oracle`, `kernel-cases`, `fuzz`, `recipe`, `icon`, `plugin check\|test\|precompile` (`precompile` new in 0.53.0) | Diagnostics, benchmarks and plugin packaging checks; not needed for normal work. |
@@ -62,7 +62,7 @@ format. `eval` and `run` replay it.
 `--camera` takes `{target:[x,y,z], yaw, pitch, distance, fov?}` in mm and radians.
 `--section` takes `z=27` (keeps the smaller side), `z=27,flip`, `XY`, `XZ` or `YZ`.
 Two global flags work with any subcommand: `--max-file-size 2GB` reads STEP and design
-files above the 512 MB / 256 MB defaults, and `--debug` logs to stderr. The 0.55.0 help also
+files above the 512 MB / 256 MB defaults, and `--debug` logs to stderr. The 0.57.0 help also
 lists plugin-session flags (`--plugins-dir DIR`, `--keep-plugin-approvals`, `--plugin-limits F.json`) and
 `render --legacy-memory-admission`; the skill uses none of them. `run --timings`
 (with `--profile` for the kernel's share) prints per-step milliseconds for a slow script.
@@ -114,7 +114,7 @@ which:
   `--param-check strict` too;
 - file access is limited to the `--allow-path` folders, the open design's folder and a
   temp folder. `--allow-any-path` lifts the limit; don't use it;
-- `tools/list` names only the core tools in 0.55.0 (`find_commands`, `call_command`,
+- `tools/list` names only the core tools in 0.57.0 (`find_commands`, `call_command`,
   `batch`, `measure`, `inspect_design`, `body_topology`, `skill_reference`, `pending`);
   every other tool still answers by name, which is how the scripts call them, and
   `--all-tools` (or `SOLIDCRAFT_MCP_ALL_TOOLS=1`) lists all 35;

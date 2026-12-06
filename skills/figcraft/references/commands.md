@@ -1,8 +1,8 @@
-# Pinned command ids (FigCraft 0.19.0)
+# Pinned command ids (FigCraft 0.20.0)
 
 The registry is the authority: `python3 scripts/fc_commands.py --id <id>` prints the full
 params. `*` there marks commands that change the document. Ids below were checked against
-0.19.0; if one is rejected, search by word (`fc_commands.py instance`).
+0.20.0; if one is rejected, search by word (`fc_commands.py instance`).
 
 ## Layers
 
@@ -64,4 +64,4 @@ text layer (find it with `get_node`, or `@name:Login/Label`-style refs).
 | `export.add` | `{ids?, setting {size, suffix?, format?}}` — stored export settings |
 | `file.exportLayers` | `{ids?, dir?, assets?}` — every layer once per stored export setting |
 | `inspect.properties` | `{id?}` — what the Inspect panel shows |
-| `inspect.code` | `{id?, language: css\|html\|react\|vue\|tailwind\|swiftui\|compose\|flutter\|…}` |
+| `inspect.code` | `{id?, language: css\|html\|react\|leptos\|vue\|tailwind\|swiftui\|compose\|arkui\|flutter\|uno\|raw}` |

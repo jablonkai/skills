@@ -55,7 +55,7 @@ def main():
     ap.add_argument("--format", help="png, jpg, tga, tif, exr … (overrides the preset)")
     ap.add_argument("--bit-depth", type=int, help="8, 16 or 32 (overrides the preset)")
     ap.add_argument("--size", type=int, help="output size in px (power of two); default each set's resolution")
-    ap.add_argument("--padding", choices=["none", "dilation", "dilationDefault", "infinite"])
+    ap.add_argument("--padding", choices=["none", "dilation", "dilationDefault", "diffusion", "infinite"], help="diffusion needs 0.7.0+")
     ap.add_argument("--dilation", type=int, help="dilation width in px")
     ap.add_argument("--normal", choices=["directx", "opengl"], help="normal map convention, checked on the output")
     ap.add_argument("--mesh", help="also export the textured mesh here (.glb .obj .usda .usdc .usdz) and re-import it")

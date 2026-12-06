@@ -1,4 +1,4 @@
-# Recipes (verified on TextureCraft 0.6.1)
+# Recipes (verified on TextureCraft 0.7.0)
 
 `S=<skill>/scripts`. Each spec below was run through `tc_build.py` as written.
 
@@ -25,7 +25,7 @@ python3 $S/tc_render.py out/crate_rust.tcraft out/crate_preview.png --uv
 This makes 3 sets (Crate, Lid, Handle) × BaseColor, OcclusionRoughnessMetallic and Normal
 at 2048². The rust shows only at the edges. To make the rust come from a smart material
 instead, put `{"id": "material.apply", "params": {"material": "iron_rusted"}}` in the
-group, or use `steel_painted_rust`.
+group (after the fill steps: the selection ends up inside its group), or use `steel_painted_rust`.
 
 To break up the wear, add `{"id": "effect.add.fill", "params": {"target": "mask",
 "procedural": "noise", "scale": 6}}` after the generator, and then `effect.set` its
@@ -65,7 +65,8 @@ python3 $S/tc_export.py out/model.tcraft out/textures --preset "glTF PBR Metal R
 {"in": "low.obj", "resolution": 2048, "steps": [
   {"id": "bake.highPoly.add", "params": {"path": "high.obj"}},
   {"id": "bake.cage.set", "params": {"path": "cage.obj"}},
-  {"id": "bake.run", "params": {"ts": "all", "resolution": 2048}},
+  {"id": "bake.run", "params": {"ts": "all", "resolution": 2048,
+                               "patch": {"cage": {"kind": "CustomFile"}}}},
   {"sets": "all", "steps": [{"id": "material.apply", "params": {"material": "steel_painted_worn"}}]}
 ], "save": "out/low_baked.tcraft"}
 ```
@@ -77,7 +78,8 @@ python3 $S/tc_export.py out/low_baked.tcraft out/maps --preset "Mesh maps"    # 
 python3 $S/tc_export.py out/low_baked.tcraft out/tex --preset "glTF PBR Metal Roughness" --mesh out/low_textured.glb
 ```
 
-The `--mesh` check re-imports the GLB, compares its triangle count with the low poly, and
+Without the `patch`, 0.7.0 loads the cage but bakes with the distance settings instead
+([bake.md](bake.md#high-poly-onto-low-poly-with-a-cage)). The `--mesh` check re-imports the GLB, compares its triangle count with the low poly, and
 confirms that each material embeds its textures. To be thorough, also run `texturecraft-cli
 new out/low_textured.glb /tmp/check.tcraft`.
 
@@ -106,6 +108,12 @@ python3 $S/tc_render.py their.tcraft /tmp/their.png --yaw 215 --uv
 Export the material from MaterialCraft first (`mc_export.py IN.mcraft maps/ --mcmat
 wood.mcmat`, see the `materialcraft` skill). Its exposed inputs and presets travel with it.
 
+**This recipe does not run on TextureCraft 0.7.0.** Against materialcraft-cli 0.4.1 the
+`.mcmat` is `version 2` and 0.7.0 wants 3 (`unsupported .mcmat version 2 (expected 3)`); a
+`.mcraft` from MaterialCraft 0.4.1 opens, but its cook fails on macOS with `ulimit: virtual
+memory: cannot modify limit` ([gotchas.md](gotchas.md#materialcraft)), and so does every
+`material.link.*` re-cook. The history below is from 0.6.1.
+
 Verified against materialcraft-cli 0.2.0 to 0.4.1: the `.mcmat` is still `version 2`, but
 TextureCraft 0.6.1 reads `.mcmat` up to `version 1`. `material.load` of it fails with
 `unsupported: MaterialCraft material version 2 (this version reads up to 1)`. A `.mcraft`
@@ -115,8 +123,8 @@ patched into `material.json` still loads (a fill layer comes back), but the
 `material.link.*` steps then fail: `material.link.set` ends with `MaterialCraft could not cook
 the material: ... invalid Zip archive`, because the cook reads `source.sbs` as a `.mcraft` zip.
 So the workaround is not a supported path, and the steps below could not be run against
-MaterialCraft 0.3.0 to 0.4.1 output. Until TextureCraft reads version 2, export the material
-from MaterialCraft 0.1.x.
+MaterialCraft 0.3.0 to 0.4.1 output. On 0.6.1, export the material from MaterialCraft 0.1.x;
+on 0.7.0 there is no working pairing yet.
 
 ```json
 {"in": "builtin:crate", "resolution": 1024, "steps": [

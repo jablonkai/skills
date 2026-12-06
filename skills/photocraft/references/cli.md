@@ -1,6 +1,6 @@
-# photocraft-cli reference (0.23.1)
+# photocraft-cli reference (0.24.1)
 
-Verified against `photocraft-cli 0.23.1 (45066c482, 2026-11-12)`. Every subcommand prints
+Verified against `photocraft-cli 0.24.1 (0cae04336, 2026-12-05)`. Every subcommand prints
 its own help with `photocraft-cli <sub> --help`; a flag the subcommand doesn't take is
 an error. The CLI is the trusted local route: unlike `serve`, MCP and the desktop
 control port, it may use ordinary filesystem paths.
@@ -21,8 +21,8 @@ The format flags, shared by `run`, `convert` and `batch`: `--tiff-layers`,
 `--tiff-compression none|lzw|zip`, `--jpeg-format baseline|optimized|progressive`,
 `--tga-bits 24|32`, `--dpx-bits 8|10|12|16`, `--dds-compression none|bc1|bc2|bc3`,
 `--dds-mipmaps`.
-Further flags seen in 0.23.1 help: `--metadata none|all` (flat exports embed the XMP packet
-by default), `--tiff-transparency on|off`, `--tiff-pyramid`, `--no-maximize-compatibility`
+Further flags seen in 0.24.1 help: `--metadata all|none|scrub` (flat exports embed the XMP packet
+by default; `scrub` also drops EXIF and is refused for PSD/PSB/.pcraft output, verified on 0.24.1), `--tiff-transparency on|off`, `--tiff-pyramid`, `--no-maximize-compatibility`
 (layered PSD without the merged image), `--pcraft-full-composite`, `--gpu`/`--no-gpu`,
 `--approve-high-memory` (PSD/PSB imports), and for `convert` `--pdf-dpi`, `--pdf-pages`
 and `--pdf-editable` (experimental). Not exercised by this skill.
@@ -48,7 +48,7 @@ and `--pdf-editable` (experimental). Not exercised by this skill.
 ## info
 
 ```sh
-photocraft-cli info <file> [--compact]
+photocraft-cli info <file> [--compact] [--detail]
 ```
 
 The document as JSON: `width`, `height`, `mode` (`Rgb`, `Gray`, …), `depth`,
@@ -59,6 +59,9 @@ The document as JSON: `width`, `height`, `mode` (`Rgb`, `Gray`, …), `depth`,
 `blend`, and `bounds` **as `[x, y, width, height]`** (`null` for a full-canvas fill).
 Type layers add `text: {text, font, sizePt}`; layers with styles add
 `effects: {enabled, items: [{kind: "Drop Shadow", enabled}]}`.
+
+`--detail` adds every text and paragraph run, anti-aliasing and the full layer-effect
+settings.
 
 It reads flat images too (PNG/JPEG/WebP/TIFF/EXR), which makes it the cheapest way to
 check output dimensions. `scripts/pc_inspect.py layers FILE` prints this as a tree.
@@ -84,8 +87,8 @@ photocraft-cli batch --actions <actions.json | set.atn> [--action <name>] \
   (0.21.0), which puts every result straight into `--out`, so same-named files in
   subfolders overwrite each other: add `--naming '{serial}-{name}.{ext}'` (tokens `{name}`,
   `{serial}`, `{date}`, `{ext}`; `--start-serial N`; a template without `{ext}` writes
-  files with no extension, verified on 0.23.1) or use `file.automate.batch` with
-  `"includeSubfolders": true` (see
+  files with no extension, verified on 0.24.1) or use `file.automate.batch` with
+  `"includeSubfolders": true` plus `namingComponents` to keep the tree (see
   [recipes.md](recipes.md#folder-batch-resize-sharpen-convert)). The output keeps the
   base name and takes the `--format` extension. `--stop-on-error` halts at the first
   failure and `--error-log FILE` writes the failed inputs and reasons.
@@ -120,12 +123,13 @@ to it. Droplet `quality` is **0..12** (Photoshop's JPEG scale), not 1..100.
 ## commands
 
 ```sh
-photocraft-cli commands [--json] [--filter <text>]
+photocraft-cli commands [--json] [--filter <text>] [<id>]
 ```
 
-The engine registry: 1009 commands in 0.23.1. `--filter` matches the id and label. Only
-`--json` includes each command's `params` signature (ranges, defaults, enum values), so
-use `scripts/pc_inspect.py commands <words…>` to see it. That's the source of truth
+The engine registry: 1031 commands in 0.24.1. `--filter` matches the id and label. The
+list shows no params; `--json`, or an exact id (`photocraft-cli commands file.new`, which
+prints its label, menu and `params` signature), does. `scripts/pc_inspect.py commands
+<words…>` shows the signatures of every match. That's the source of truth
 whenever this reference and the binary disagree.
 
 ## serve
@@ -142,11 +146,15 @@ needs a token). See [control-protocol.md](control-protocol.md). Use it through
 ## mcp
 
 ```sh
-photocraft-cli mcp [--bridge 127.0.0.1:<port>] [--control-token-file <path>] \
+photocraft-cli mcp [--headless] [--when-closed launch|headless|error] \
+  [--bridge 127.0.0.1:<port>] [--control-token-file <path>] \
   [--automation-read-root <dir>] [--automation-write-root <dir>]
 ```
 
-An MCP server on stdio, headless or bridged to a running app. The skill doesn't need it:
+An MCP server on stdio. In 0.24.1 it drives the open PhotoCraft window when the person has
+allowed agents (ArtCraft Launcher › Settings › AI agents), otherwise it runs headless;
+`--headless` forces headless, `--when-closed` picks what happens while the app is closed,
+and `--bridge` targets an app started with `--control <port>`. The skill doesn't need it:
 `run`, `serve` and `scripts/pc_live.py` cover the same commands without registering an
 MCP client. Mention it only if the user wants PhotoCraft as an MCP server in their own
 client. Options that don't fit the mode are errors: the automation roots go with headless

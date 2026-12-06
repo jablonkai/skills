@@ -5,11 +5,11 @@
 `scripts/fclib.py`'s `Session` speaks its JSON-RPC directly, so no MCP client has to be
 configured; `scripts/fc_session.py` turns a JSON step list into tool calls.
 
-## Tools (0.19.0)
+## Tools (0.20.0)
 
 | Tool | Use |
 |---|---|
-| `open_file {path, variables?}` | `.figcraft`, `.json` (FigCraft or REST), `.fig`, `.svg`, image → active document; result `opened.warnings` = what an import skipped |
+| `open_file {path, variables?, reload?}` | `.figcraft`, `.json` (FigCraft or REST), `.fig`, `.svg`, image → active document; result `opened.warnings` = what an import skipped |
 | `save_file {path?}` | `.figcraft`; a `.fig` path writes an experimental copy and keeps the document's own path |
 | `run_command {command, params}` | any registry command |
 | `batch {commands, label?, onError?}` | one undo step, `{"$step": n}` refs, all-or-nothing; `onError: "continue"` keeps the steps that worked and returns `{ok, result\|error}` per step |
@@ -19,7 +19,7 @@ configured; `scripts/fc_session.py` turns a JSON step list into tool calls.
 | `export {ids?, path?, format?, scale?\|size?, bleed?, cropMarks?, bleedMarks?, cmyk?, svgOutlineText?, svgIdAttribute?, contentsOnly?}` | several ids are composited into one image |
 | `screenshot {ids?, maxSize?, scale?}` | PNG image content of layers or the page |
 | `design_context {ids?}`, `export_assets {ids?, dir, dryRun?}`, `compare_design`, `component_mappings`, `sync_mappings` | design-to-code hand-off; not used by the scripts (reach them with a `tool` step) |
-| `select`, `undo`, `redo`, `pointer`, `key`, `type_text`, `inspect_ui`, `list_commands`, `wait_for_changes` | interactive-style control; rarely needed headless |
+| `select`, `undo`, `redo`, `pointer`, `key`, `type_text`, `inspect_ui`, `list_commands`, `wait_for_changes`, `agent_folders` | interactive-style control; rarely needed headless |
 
 ## fc_session.py refs
 
@@ -43,7 +43,8 @@ GROUP, VECTOR, …), x, y (relative to the parent frame), width, height, absolut
 fills, strokes, effects, cornerRadius, clip, layout {mode, gap, padding, mainAlign,
 crossAlign, …}, sizing {horizontal, vertical}, children`. Text adds `characters,
 fontFamily, fontStyle, fontSize, lineHeight, letterSpacing, textAlign, textAutoResize,
-textStyleRanges`. Instances add `mainComponent` (the main's id). Applied styles appear
+textStyleRanges`. Instances add `mainComponent` (the main's id) and `mainComponentName`; edited
+fields of a layer are listed in `overrides`. Applied styles appear
 under `styles {fill, stroke, text, effect, grid}` as style ids (`S:1`); the document's
 `styles` list maps ids to names. Large documents come back shallower with a `truncated`
 object — read subtrees with `get_node`.

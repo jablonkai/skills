@@ -1,4 +1,4 @@
-# Baking mesh maps (0.6.1)
+# Baking mesh maps (0.7.0)
 
 ## Map ids
 
@@ -26,7 +26,10 @@ valid ones. The default `maps` setting holds all seven.
 - `antialiasing` (1/2/4/8), `dilation` (16 px), `ao: {rays: 32, maxDistance: 0.25,
   spread: 180}`, `curvatureStrength`, `curvatureRadius`.
 - `cpu: true` on `bake.run` skips the GPU, for when there is no adapter.
-- `baked` in `info` records `{maps, resolution}` per set; that is the read-back.
+- `baked` in `info` records `{maps, resolution}` per set; that is the read-back. `bake.run`
+  returns `{baked, tracer}`, naming where each set's rays ran (`GPU (Apple M1 Pro)`).
+- Since 0.7.0 `bake.settings {ts}` returns the nested model (`cage`, `common`, `high_poly`,
+  `maps`…). The flat keys above still work; a nested field is changed with `patch`.
 
 ## High poly onto low poly, with a cage
 
@@ -34,9 +37,15 @@ valid ones. The default `maps` setting holds all seven.
 {"in": "low.obj", "resolution": 2048, "steps": [
   {"id": "bake.highPoly.add", "params": {"path": "high.obj"}},
   {"id": "bake.cage.set",     "params": {"path": "cage.obj"}},
-  {"id": "bake.run", "params": {"ts": "all", "resolution": 2048}}
+  {"id": "bake.run", "params": {"ts": "all", "resolution": 2048,
+                               "patch": {"cage": {"kind": "CustomFile"}}}}
 ], "save": "low_baked.tcraft"}
 ```
+
+- **In 0.7.0 `bake.cage.set` only loads the cage.** The bake keeps cage kind
+  `DistanceBased` (from `maxFrontal`/`maxRear`) and ignores the loaded mesh until the
+  `patch` above sets `CustomFile`. Verified: without it the normal map is byte-identical
+  to a bake with no cage. The other kind is `Automatic`.
 
 - Adding a high poly turns `useLowAsHigh` off. Without a high poly, the low poly bakes onto
   itself, which gives a flat `normal` and AO and curvature from the low poly.
