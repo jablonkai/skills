@@ -3,7 +3,7 @@
 Job scripts for `bash scripts/resolve-run.sh job.py`. The names they use without defining —
 `resolve`, `project`, `mp`, `OUT`, `ARGS`, `need`, `import_media`, `place`, `render`, … — are
 injected by the runner (see the table in [SKILL.md](../SKILL.md#injected-namespace)).
-Recipes marked *verified* were run against Resolve Studio 21.1.0 and rechecked on 21.1.2 and 21.2.0; the rest follow the 21.1+
+Recipes marked *verified* were run against Resolve Studio 21.1.0 and rechecked on 21.1.2, 21.2.0 and 21.2.1; the rest follow the 21.1+
 stub and are unverified — check return values.
 
 ## Contents
@@ -225,7 +225,7 @@ pm.ExportProject("Client X", OUT + "/client_x.drp", True)        # with stills a
 pm.ArchiveProject("Client X", OUT + "/client_x.dra", True, False, False)   # + media, no caches
 ```
 
-Projects live in the current database folder: `pm.GetProjectListInCurrentFolder()`,
+Projects live in the current project library folder (`pm.GetCurrentProjectLibrary()`, 21.2.1+; the Database calls are deprecated): `pm.GetProjectListInCurrentFolder()`,
 `OpenFolder(name)`, `GotoRootFolder()`. `DeleteProject` only works on a project that is not
 loaded — and is irreversible; ask.
 

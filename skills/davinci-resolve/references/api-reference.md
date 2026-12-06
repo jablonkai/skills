@@ -1,6 +1,6 @@
-# DaVinci Resolve Python API — 21.2 reference
+# DaVinci Resolve Python API — 21.2.1 reference
 
-Generated from `DaVinciResolveScript.pyi` shipped with **DaVinci Resolve Studio 21.2.0**. Every
+Generated from `DaVinciResolveScript.pyi` shipped with **DaVinci Resolve Studio 21.2.1**. Every
 signature below is the canonical 21.1+ form; overloaded calling conventions are deprecated (see
 [gotchas.md](gotchas.md)). The stub on disk is authoritative for the installed version —
 `bash scripts/resolve-api.sh <Name>` greps it for anything missing here, including the full
@@ -171,12 +171,12 @@ GetCurrentFolder() -> str
     Returns the current folder name
 DeleteFolder(folderName: str) -> bool
     Deletes the specified folder
-GetCurrentDatabase() -> DatabaseInfo
-    Returns a dictionary (with keys 'DbType', 'DbName' and optional 'IpAddress') corresponding to the current database connection
-GetDatabaseList() -> list[DatabaseInfo]
-    Returns a list of dictionary items (with keys 'DbType', 'DbName' and optional 'IpAddress') corresponding to all the databases added to Resolve
-SetCurrentDatabase(dbInfo: DatabaseInfo) -> bool
-    Switches current database connection to the database specified by the keys below, and closes any open project
+GetCurrentProjectLibrary() -> ProjectLibraryInfo
+    Returns a dictionary (with keys 'ProjectLibraryType', 'ProjectLibraryName' and optional 'IpAddress') corresponding to the current project library connection
+GetProjectLibraryList() -> list[ProjectLibraryInfo]
+    Returns a list of dictionary items (with keys 'ProjectLibraryType', 'ProjectLibraryName' and optional 'IpAddress') corresponding to all the project libraries added to Resolve
+SetCurrentProjectLibrary(projectLibraryInfo: ProjectLibraryInfo) -> bool
+    Switches current project library connection to the project library specified by the keys below, and closes any open project
 LoadCloudProject(cloudSettings: CloudSettings) -> Project | None
     Loads and returns a cloud project with the given cloud settings. Returns None if not found
 CreateCloudProject(cloudSettings: CloudSettings) -> Project | None
@@ -254,6 +254,12 @@ AddRenderJob() -> str
     Adds a render job based on current render settings to the render queue
 DeleteRenderJob(jobId: str) -> bool
     Deletes render job for input job id
+SetRenderJobRemoteWorkstation(jobId: str, hostname: str) -> bool
+    Sets the hostname of the remote system a render job should render on; "*" uses any available remote system, empty string renders locally
+GetRenderJobRemoteWorkstation(jobId: str) -> str
+    Returns the hostname of the remote system a render job renders on; "*" means any available remote system, empty string means local, "?" means unknown system
+GetRemoteRenderingWorkstations() -> list[str]
+    Returns the hostnames of systems available for remote rendering
 DeleteAllRenderJobs() -> bool
     Deletes all render jobs in the queue
 SetRenderSettings(settings: RenderSettings) -> bool
@@ -290,6 +296,8 @@ GetCurrentRenderFormatAndCodec() -> dict[str, str]
     Returns a dict with currently selected format and render codec
 SetCurrentRenderFormatAndCodec(format: str, codec: str) -> bool
     Sets given render format and render codec as options for rendering
+GetTimelineFromUniqueId(uniqueId: str) -> Timeline | None
+    Returns the timeline whose Timeline:GetUniqueId() matches, or None
 GetCurrentRenderMode() -> int
     Returns the render mode: 0 - Individual clips, 1 - Single clip
 SetCurrentRenderMode(renderMode: int) -> bool
@@ -466,8 +474,8 @@ ReplaceClip(filePath: str) -> bool
     Replaces the underlying asset and metadata of MediaPoolItem with the specified absolute clip path.
 ReplaceClipPreserveSubClip(filePath: str) -> bool
     Replaces the underlying asset and metadata preserving original sub clip extents.
-GetClipProperty(propertyName: str | None=None) -> str | ClipProperties
-    Returns the property value for the key 'propertyName'. If no argument, a dict of all clip properties is returned.
+GetClipProperty(propertyName: str | None=None, options: ClipPropertyOptions | None=None) -> str | ClipProperties
+    Returns the property value for the key 'propertyName'. If no argument, a dict of all clip properties is returned. If options 'skipEmpty' is true, properties with empty values are omitted from the returned dict.
 SetClipProperty(propertyName: str, propertyValue: str) -> bool
     Sets the given property to propertyValue (string).
 GetUniqueId() -> str
@@ -525,6 +533,8 @@ GetTrackCount(trackType: TrackType) -> int
     Returns the number of tracks for the given TrackType.
 GetItemListInTrack(trackType: TrackType, index: int) -> list[TimelineItem]
     Returns a list of timeline items on specified track.
+GetItemsByUniqueIds(uniqueIds: list[str]) -> list[TimelineItem | None]
+    Returns a list of items from any track whose GetUniqueId() matches each id, in the same order, or None where there is no match
 GetSelectedClips() -> list[TimelineItem]
     Returns the currently selected timeline items
 GetCurrentTimecode() -> str
@@ -668,10 +678,14 @@ GetStart(subframePrecision=False) -> float
     Returns the start frame position on the timeline. Returns fractional frames if subframe_precision is True
 GetEnd(subframePrecision=False) -> float
     Returns the end frame position on the timeline. Returns fractional frames if subframe_precision is True
+SetStart(startFrame: float, subframePrecision=False, updateLinkedItems=True) -> bool
+    Trims or extends the item's start to the given timeline frame. Extending over adjacent items overwrites them. Accepts fractional frames if subframePrecision is True, otherwise the start changes by whole frames only. If updateLinkedItems is True, linked items are also adjusted.
+SetEnd(endFrame: float, subframePrecision=False, updateLinkedItems=True) -> bool
+    Trims or extends the item's end to the given timeline frame. Extending over adjacent items overwrites them. Accepts fractional frames if subframePrecision is True, otherwise the end changes by whole frames only. If updateLinkedItems is True, linked items are also adjusted.
 GetSourceStartFrame() -> int
     Returns the start frame position of the media pool clip in the timeline clip
 GetSourceEndFrame() -> int
-    Returns the end frame position of the media pool clip in the timeline clip
+    Returns the source frame after the last one the timeline clip uses, in the media pool clip frame rate
 GetSourceStartTime() -> float
     Returns the start time position of the media pool clip in the timeline clip
 GetSourceEndTime() -> float
@@ -679,13 +693,13 @@ GetSourceEndTime() -> float
 GetDuration(subframePrecision=False) -> float
     Returns the item duration. Returns fractional frames if subframe_precision is True
 GetLeftOffset(subframePrecision=False) -> float
-    Returns the maximum extension by frame for clip from left side. Returns fractional frames if subframe_precision is True
+    Returns the maximum extension by frame for clip from left side. Returns fractional frames if subframe_precision is True. Only supported for media-backed items; use GetStart/GetEnd for other items
 GetRightOffset(subframePrecision=False) -> float
-    Returns the maximum extension by frame for clip from right side. Returns fractional frames if subframe_precision is True
+    Returns the maximum extension by frame for clip from right side. Returns fractional frames if subframe_precision is True. Only supported for media-backed items; use GetStart/GetEnd for other items
 SetLeftOffset(offset: float, subframePrecision=False, updateLinkedItems=True) -> bool
-    Sets the clip's left (start) edit point to have the given offset (in frames) available. If subframePrecision is True, fractional offsets are allowed for audio clips when the 'Align audio edits to frame boundaries' preference is off. Otherwise, the offset is aligned to whole frames. If updateLinkedItems is True, linked items are also adjusted.
+    Sets the clip's left (start) edit point to have the given offset (in frames) available. If subframePrecision is True, fractional offsets are allowed for audio clips when the 'Align audio edits to frame boundaries' preference is off. Otherwise, the offset is aligned to whole frames. If updateLinkedItems is True, linked items are also adjusted. Only supported for media-backed items; use SetStart/SetEnd to resize other items.
 SetRightOffset(offset: float, subframePrecision=False, updateLinkedItems=True) -> bool
-    Sets the clip's right (end) edit point to have the given offset (in frames) available. If subframePrecision is True, fractional offsets are allowed for audio clips when the 'Align audio edits to frame boundaries' preference is off. Otherwise, the offset is aligned to whole frames. If updateLinkedItems is True, linked items are also adjusted.
+    Sets the clip's right (end) edit point to have the given offset (in frames) available. If subframePrecision is True, fractional offsets are allowed for audio clips when the 'Align audio edits to frame boundaries' preference is off. Otherwise, the offset is aligned to whole frames. If updateLinkedItems is True, linked items are also adjusted. Only supported for media-backed items; use SetStart/SetEnd to resize other items.
 GetFusionCompCount() -> int
     Returns number of Fusion compositions associated with the timeline item
 GetFusionCompNameList() -> list[str]
@@ -790,6 +804,8 @@ SelectTakeByIndex(idx: int) -> bool
     Selects a take by index, 1 <= idx <= number of takes
 FinalizeTake() -> bool
     Finalizes take selection
+DecomposeInPlace(decomposeLinkedItems=False) -> bool
+    Decomposes a compound clip in place, replacing it with its underlying clips. Optionally also decomposes its linked items.
 CopyGrades(tgtTimelineItems: list[TimelineItem]) -> bool
     Copies the current node stack layer grade to the same layer for each item in tgtTimelineItems.
 ApplyAutoColor() -> bool
@@ -923,6 +939,8 @@ A media pool folder: its clips, its subfolders and their analysis.
 ```text
 GetName() -> str
     Returns the media folder name
+SetName(name: str) -> bool
+    Sets the media pool folder name if name (string) is valid and the folder is not locked.
 GetParentFolder() -> Folder
     Returns the Folder object containing this folder, or None for the root folder.
 GetSubFolderList() -> list[Folder]
@@ -1264,6 +1282,12 @@ Power: str  # RGB power values as space-separated string, e.g. '0.6 0.7 0.8'
 Saturation: float  # Saturation value, e.g. 0.65
 ```
 
+### ClipPropertyOptions
+
+```text
+skipEmpty: bool  # Omit properties with empty values from the returned dict (default: False)
+```
+
 ### CompoundClipOptions
 
 ```text
@@ -1431,6 +1455,7 @@ importSourceClips: bool  # Import source clips into media pool (default: True, n
 sourceClipsPath: str  # Filesystem path to search for source clips if media is inaccessible
 sourceClipsFolders: list[Folder]  # Media Pool folders to search for source clips if importSourceClips is False
 interlaceProcessing: bool  # Enable interlace processing (AAF import only)
+setProjectSettings: bool  # Automatically set project settings to match the imported timeline (default: True)
 ```
 
 ### MarkInOut
@@ -1560,6 +1585,14 @@ ResolutionUnit: PhotoResolutionUnit  # Resolution unit, e.g. resolve.PHOTO_RESOL
 IncludeMetadata: bool  # Embed metadata in the exported image
 ```
 
+### ProjectLibraryInfo
+
+```text
+ProjectLibraryType: str  # 'Local', 'Network' or 'Cloud'
+ProjectLibraryName: str  # Name
+IpAddress: str  # IP address of the Network server, e.g. '127.0.0.1' (optional)
+```
+
 ### QuickExportRenderSettings
 
 ```text
@@ -1635,6 +1668,9 @@ SubtitleFormat: str  # 'BurnIn', 'EmbeddedCaptions' or 'SeparateFile'
 UseFullExtents: bool  # Use full extents of clips
 AddFrameHandles: int  # Frame handles count >= 0 (ignored if UseFullExtents is True)
 DataBurnIn: str  # Data burn-in preset, e.g. 'Same as project', 'None'
+RenderAtSourceResolution: bool  # Render at source resolution (Individual clips render mode with video export only)
+DisableSizingAndBlankingOutput: bool  # Disable sizing and blanking output
+FlatPass: int  # resolve.FLAT_PASS_OFF, resolve.FLAT_PASS_WITH_CLIP_SETTINGS or resolve.FLAT_PASS_ALWAYS_ON
 ```
 
 ### SlateAnalysisStatus
@@ -1826,6 +1862,7 @@ PhotoAutoQuality: PHOTO_AUTO_QUALITY_LEAST, PHOTO_AUTO_QUALITY_LOW, PHOTO_AUTO_Q
 PhotoTiffCompressionType: PHOTO_TIFF_COMPRESSION_NONE, PHOTO_TIFF_COMPRESSION_LZW, PHOTO_TIFF_COMPRESSION_ZIP
 PhotoScaleMode: PHOTO_SCALE_ORIGINAL, PHOTO_SCALE_DIMENSIONS, PHOTO_SCALE_SHORT_SIDE, PHOTO_SCALE_LONG_SIDE, PHOTO_SCALE_PERCENT, PHOTO_SCALE_MEGAPIXELS
 PhotoResolutionUnit: PHOTO_RESOLUTION_UNIT_PPI, PHOTO_RESOLUTION_UNIT_PPCM
+FlatPass: FLAT_PASS_OFF, FLAT_PASS_WITH_CLIP_SETTINGS, FLAT_PASS_ALWAYS_ON
 AudioSyncSettingKey: AUDIO_SYNC_MODE, AUDIO_SYNC_CHANNEL_NUMBER, AUDIO_SYNC_RETAIN_EMBEDDED_AUDIO, AUDIO_SYNC_RETAIN_VIDEO_METADATA
 AudioSyncMode: AUDIO_SYNC_WAVEFORM, AUDIO_SYNC_TIMECODE, AUDIO_SYNC_IN, AUDIO_SYNC_OUT, AUDIO_SYNC_MARKER
 AudioSyncChannel: AUDIO_SYNC_CHANNEL_AUTOMATIC, AUDIO_SYNC_CHANNEL_MIX
