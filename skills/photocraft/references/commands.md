@@ -1,6 +1,6 @@
-# Engine commands most tasks need (pinned to 0.24.1)
+# Engine commands most tasks need (pinned to 0.24.2)
 
-The registry has 1031 commands. This table pins the ids that were exercised for this
+The registry has 1034 commands (0.24.2 added `select.brush`, `edit.importProfile` and `file.scripts.loadMultipleDicomFiles`, which always errors). This table pins the ids that were exercised for this
 skill. For anything else, look it up instead of guessing an id:
 
 ```sh
@@ -68,6 +68,7 @@ is the default.
 |---|---|
 | `select.rect` | `x`, `y`, `width`, `height`, `ellipse`, `mode`, `feather` |
 | `select.all`, `select.deselect`, `select.inverse` | — |
+| `select.brush` (0.24.2) | `points` [[x,y],…] in document px, `size`, `hardness`, `opacity`, `mode` add\|subtract |
 | `select.subject`, `select.sky`, `select.colorRange`, `select.magicWand` | see signature |
 | `image.detectFaces` | `minScore` 0..1 → `{faces: [{score, rect [x,y,w,h], landmarks}]}`, best first (e.g. to crop around a face) |
 | `layer.layerMask.revealAll` / `.hideAll` / `.revealSelection` / `.hideSelection` | `layer` |
@@ -100,7 +101,7 @@ These act on the active pixel layer. On a Smart Object they become smart filters
 | `layerComp.apply` | `comp` id\|name. an unknown name fails with `no layer comp named …` (0.10.0+); a typed `{"index": n}` (one-based, 0.20.1+) that is out of range does nothing and replies `unchanged: true` |
 | `layerComp.update` | `comp` id\|name\|"*", `what` all\|visibility\|position\|appearance |
 | `layerComp.list` | → `{comps, lastApplied}` |
-| `file.export.layerCompsToFiles` | `dir`, `format` png\|jpg\|psd\|tiff, `prefix`, `comps` [id]. Files are named `<prefix>_NNNN_<comp>.<ext>` (CLI `run` only) |
+| `file.export.layerCompsToFiles` | `dir`, `format` png\|png8\|png24\|jpg\|psd\|tiff\|tga\|bmp\|pdf (0.24.2; an unknown type errors and writes nothing), `prefix`, `comps` [id], `tiffLayers` (default true; false writes a flat TIFF). Files are named `<prefix>_NNNN_<comp>.<ext>` (CLI `run` only) |
 | `file.export.layersToFiles` | `dir`, `format`, `prefix`, `visibleOnly` (CLI `run` only; in serve use `doc.exportLayers`) |
 | `image.variables.define` | `defs: [{name, layer: <numeric id>, type: textReplacement\|visibility\|pixelReplacement}]` (**names are refused here**) |
 | `file.import.variableDataSets` | `path` (CSV), `delimiter`. Header = variable names; a first column headed **`dataSet`** names each set |

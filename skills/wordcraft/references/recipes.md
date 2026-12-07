@@ -1,4 +1,4 @@
-# Recipes (verified with WordCraft 0.20.1)
+# Recipes (verified with WordCraft 0.20.2)
 
 `S=<skill>/scripts`. Set `export WORDCRAFT_REGION=en-US` (or the user's region) so the
 paper size doesn't depend on the machine.
@@ -132,9 +132,11 @@ python3 $S/wc_batch.py reports/ refreshed/ --to docx --update-fields
 
 ## Live app (the user watches the edits)
 
-Refused by wordcraft-cli since 0.20.0, still in 0.20.1 (`mcp --connect` exits with "--connect is refused
-for now"); this recipe last worked on 0.19.1. Until it returns, work headless and show
-the user rendered pages.
+`mcp --connect` was refused in 0.20.0 and 0.20.1 and is ignored since 0.20.2, so this
+recipe last worked on 0.19.1. In 0.20.2 the open window is reached by plain
+`wordcraft-cli mcp` once the person turns on ArtCraft Launcher › Settings › AI agents
+(see [cli.md](cli.md#mcp-server-wordcraft-cli-mcp)); the skill's scripts don't use that
+route. Work headless and show the user rendered pages.
 
 ```sh
 python3 $S/wc_live.py start report.docx          # new instance, control port, prints "connect"

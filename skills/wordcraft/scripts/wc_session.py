@@ -2,7 +2,7 @@
 """Run steps through one WordCraft session: headless, or in the running app.
 
     wc_session.py STEPS.json|- [--root DIR | --read-root DIR --write-root DIR] [--author NAME]
-    wc_session.py STEPS.json|- --connect 127.0.0.1:PORT [--author NAME]   (live app; refused since 0.20.0)
+    wc_session.py STEPS.json|- --connect 127.0.0.1:PORT [--author NAME]   (live app; no longer reachable, exits 1)
 
 STEPS is a JSON list; each step is one of
     {"new": "blank"}                         new document (blank|sample|letter|resume|report)
@@ -17,8 +17,9 @@ STEPS is a JSON list; each step is one of
     {"save": "out.docx"}                     save (the extension picks the format)
 
 Each step prints one JSON line; a failed step stops the run with exit 1. Headless file
-access is confined to the roots (default: the current directory). With --connect the
-steps act on the document open in the app; unsaved work there is the user's.
+access is confined to the roots (default: the current directory). The session is always
+headless (`mcp --headless`), even when ArtCraft Launcher AI agents is on. --connect is kept
+for old callers and fails: wordcraft-cli refused it in 0.20.0-0.20.1 and ignores it since 0.20.2.
 """
 import argparse
 import json
@@ -60,7 +61,7 @@ def main():
     ap.add_argument("--read-root")
     ap.add_argument("--write-root")
     ap.add_argument("--connect", help="HOST:PORT of a WordCraft app started with --control "
-                    "(refused by wordcraft-cli since 0.20.0)")
+                    "(no longer reachable: refused in 0.20.0-0.20.1, ignored since 0.20.2)")
     ap.add_argument("--author", help="author of tracked changes and comments")
     a = ap.parse_args()
     steps = json.load(sys.stdin if a.steps == "-" else open(a.steps))

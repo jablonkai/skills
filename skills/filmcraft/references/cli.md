@@ -1,4 +1,4 @@
-# filmcraft-cli 0.21.0 reference
+# filmcraft-cli 0.21.1 reference
 
 `filmcraft-cli [OPTIONS] <SUBCOMMAND> [ARGS]`. It runs a headless FilmCraft engine by
 default, or sends commands to the running app with `--bridge`. `filmcraft-cli help` is the
@@ -39,14 +39,14 @@ authoritative list. The CLI is a symlink into `~/.local/share/artcraft-cli/filmc
 - 254016000000 ticks per second. At 25 fps one frame is 10160640000 ticks. At 23.976
   (24000/1001) it is 10594584000.
 - Many commands take `seconds=`, `frame=` or `timecode=` as well as `time=` (ticks). Check
-  `describe`: `markers.add` and `timeline.razor` document only `time`. In 0.21.0 both also
+  `describe`: `markers.add` and `timeline.razor` document only `time`. In 0.21.1 both also
   accept `seconds=` (and `markers.add` `frame=`), but ticks are the documented contract.
 - `inspect` reports `start`/`duration` in ticks and `startFrame`/`endFrame`/`durationFrames`
   at the sequence rate. `endFrame` is exclusive.
 - Sequences count from frame 0 (`00:00:00:00`). Subtract a source list's `01:00:00:00`
   start (`fc_markers.py --sequence-start`).
 
-## Export presets (built in, 0.21.0: 45)
+## Export presets (built in, 0.21.1: 45)
 
 - **Match Source**: Adaptive High, Medium and Low Bitrate (H.264 at the sequence size).
 - **Web & Social**: High Quality 1080p HD and 2160p 4K, YouTube 1080p Full HD and 2160p 4K

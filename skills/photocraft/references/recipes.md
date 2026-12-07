@@ -1,6 +1,6 @@
 # Recipes
 
-Recipes are verified end to end on 0.9.0, and again on 0.24.1 (composition, template
+Recipes are verified end to end on 0.9.0, and again on 0.24.2 (composition, template
 and comps, data sets, session measuring, smart-object swap, batch, droplet; the live app
 last on 0.23.1), except
 the `.atn` playback and the `pixelReplacement` variable, which follow the registry docs. `S` is this skill's `scripts/` folder, so
@@ -72,7 +72,7 @@ exact size use `image.imageSize`; for a crop-to-fill use `image.crop` with
 The `batch` subcommand reads only the top level of `--in` unless `--recursive`, which
 writes flat. For a folder tree, call the engine's batch command (0.10.0+). With
 `includeSubfolders` alone its output is flat too, and a later same-named file replaces an
-earlier one (0.24.1); `namingComponents` keeps each result in its subfolder under
+earlier one (0.24.2); `namingComponents` keeps each result in its subfolder under
 `output`. The reply lists every written file:
 
 ```sh
@@ -136,7 +136,7 @@ above. For bottom-right with a 40 px margin: `dx = W - 40 - (x + w)`,
 (a badge's shape and its text), with `layer.translate {"layer": id, "dx", "dy"}`, and
 save. The measuring selection only lives in that session, so run `select.deselect` there
 (in a later `photocraft-cli run` there is nothing to clear: it failed with "no selection"
-in older builds and is a no-op on 0.24.1). For alignment within a selection or the canvas,
+in older builds and is a no-op on 0.24.2). For alignment within a selection or the canvas,
 `layer.align.*` with `"to": "canvas"` works on the selected layers.
 
 ## Replace a smart-object image

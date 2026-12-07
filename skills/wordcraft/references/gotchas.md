@@ -1,4 +1,4 @@
-# Gotchas (WordCraft 0.20.1)
+# Gotchas (WordCraft 0.20.2)
 
 Each of these was hit while building or testing this skill. Most fail **silently**: the
 command succeeds and the document is wrong.
@@ -14,12 +14,13 @@ command succeeds and the document is wrong.
   to something else.
 
 ## Find and replace
-- **`edit.replaceAll` acts on one story**: the body by default, or the one the caret
-  is in. Header and footer placeholders survive a body replace and show on every
-  printed page. Put the caret in each part
-  (`caret.set {"pos": {"story": {"part": ID}, "path": [0], "off": 0}}`), or use
-  `wc_fill.py`. `insert.editHeader {"page": n}` also works, but **creates** a header
-  when that page has none.
+- **`edit.replaceAll` reach changed in 0.20.2**: it now replaces in the body, headers,
+  footers, footnotes, endnotes and text boxes wherever the caret is (verified: one call
+  fills body, header and footer). Up to 0.20.1 it acted on the caret's story only, and
+  header and footer placeholders survived a body replace; there, put the caret in each
+  part (`caret.set {"pos": {"story": {"part": ID}, "path": [0], "off": 0}}`) or use
+  `wc_fill.py`, which works on both. `insert.editHeader {"page": n}` **creates** a
+  header when that page has none.
 - **Special codes are on by default** in `with`:
   - `^p` becomes a paragraph break;
   - `^&` re-inserts the found text (so `{{item}}` comes back);
@@ -40,7 +41,7 @@ command succeeds and the document is wrong.
   still the one verified end to end. Open a Normal paragraph first: `caret.docStart`,
   `text.newParagraph`, `caret.up`, `para.style Normal`, then `references.toc`.
 - A TOC after edits needs `references.updateFields {"all": true}` (or
-  `convert --update-fields`). Otherwise it shows stale entries. In 0.20.1 (as in 0.19.1)
+  `convert --update-fields`). Otherwise it shows stale entries. In 0.20.2 (as in 0.19.1)
   `references.toc` lists the headings that exist when it is inserted, but none added
   later, and a TOC inserted before any heading stays empty. `updateFields`
   without `all` updates only the caret's story.

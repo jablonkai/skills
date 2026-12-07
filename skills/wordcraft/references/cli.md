@@ -1,6 +1,6 @@
-# wordcraft-cli reference (0.20.1)
+# wordcraft-cli reference (0.20.2)
 
-All behaviour below was verified against wordcraft-cli 0.20.1 on macOS. `-h` on any
+All behaviour below was verified against wordcraft-cli 0.20.2 on macOS. `-h` on any
 subcommand prints this same global help; there is no per-command help and no `describe`.
 
 ## Subcommands
@@ -67,8 +67,8 @@ comments, pages, words, trackChanges, properties, selection
 `Pos = {"story": "body" | {"part": ID}, "path": [block, (row, cell, block)…], "off": byte}`.
 Part ids come from `inspect.parts` or `sections[].props.headers`. For example,
 `caret.set {"pos": {"story": {"part": 1}, "path": [0], "off": 0}}` puts the caret in
-header part 1. Story-scoped commands (`edit.replaceAll`, `references.updateFields`
-without `all`) then act on that story.
+header part 1. Story-scoped commands (`references.updateFields` without `all`, and
+`edit.replaceAll` up to 0.20.1) then act on that story.
 
 ## MCP server (`wordcraft-cli mcp`)
 
@@ -85,8 +85,12 @@ without `all`) then act on that story.
 | `get_text` | none |
 | `inspect_document` | none |
 | `render_page` | `page`, `scale` |
-| `screenshot`, `click`, `key`, `ui_inspect` | desktop app only (`--connect`, refused since 0.20.0) |
+| `list_documents` | none: open documents with `id`, `title`, `path`, `dirty`, `active` (0.20.2) |
+| `agent_folders` | none: `read_folder` / `write_folder` the session may use (headless: the two roots) |
+| `screenshot`, `click`, `key`, `ui_inspect` | open app only (AI agents route below) |
 
 - File access is confined to `--automation-read-root` / `--automation-write-root`. Since 0.20.0 both must be given, or `mcp` exits at once (`give both --automation-read-root DIR and --automation-write-root DIR`); the same folder may be both. A path outside a root is refused with `automation path rejected`.
 - `scripts/wc_session.py` is a ready client.
-- `--connect` is refused since 0.20.0, still in 0.20.1 ("the desktop app does not confine its control channel to automation roots yet", upstream #3695, #5819). Up to 0.19.1 it bridged to the app, with the roots flags an error.
+- Since 0.20.2 a session can hold several documents: `new_document` / `open_document` open another beside the first, `list_documents` lists them, and `doc: ID` on `execute`, `batch`, `type_text`, `select_text`, `get_text`, `inspect_document`, … targets one. `file.closeDocument {"id"?, "force"?}` closes one (unsaved changes are an error without `force`).
+- **Open-app route (0.20.2):** plain `mcp` drives the open WordCraft window while the person has turned on ArtCraft Launcher › Settings › AI agents, working in the app's agent folder (File › Options › Agents); `--when-closed launch|headless|error` decides what happens while the app is closed. `--headless` forces a headless session whatever that setting says, so `wclib.Session` always passes it. Not verified here (the setting was off, and plain `mcp` then behaves as headless, roots required).
+- `--connect HOST:PORT` is deprecated and ignored since 0.20.2: it prints a warning and the address is not used. 0.20.0 and 0.20.1 refused it; up to 0.19.1 it bridged to an app started with `--control`.

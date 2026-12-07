@@ -1,6 +1,6 @@
-# Command ids by task (pinned to WordCraft 0.20.1)
+# Command ids by task (pinned to WordCraft 0.20.2)
 
-These are the ids this skill uses, checked against the 0.20.1 registry (679 ids, unchanged from 0.20.0). Look anything
+These are the ids this skill uses, checked against the 0.20.2 registry (680 ids: 0.20.1 plus `view.textSmoothing`). Look anything
 else up rather than guessing. Names follow the ribbon, but not always the obvious way:
 it is `format.bold`, not `font.bold`.
 
@@ -10,7 +10,7 @@ python3 $S/wc_commands.py --prefix references.
 python3 $S/wc_commands.py --id edit.replaceAll   # full params
 ```
 
-In a session, `list_commands {"query": "…"}` does the same. In 0.20.1 the largest
+In a session, `list_commands {"query": "…"}` does the same. In 0.20.2 the largest
 namespaces are `para`, `table`, `insert`, `format`, `view`, `review`, `edit`, `file`,
 `outline`, `references`, `text` and `mailings`.
 0.15.0 added `proof.packs`, `proof.installPack {"locale"}` and `proof.removePack`
@@ -26,14 +26,14 @@ the app by the user).
 | `caret.docStart` / `caret.docEnd` / `caret.home` / `caret.end` / `caret.up` / `caret.down` | `{"extend"?}` |
 | `caret.set` | `{"pos": Pos}`. Puts the caret anywhere, including header/footer parts |
 | `select.text` | `{"text", "occurrence"?}`. Selects the n-th match (1-based) |
-| `select.all`, `select.paragraph`, `select.range {"anchor", "focus"}` | |
+| `select.all`, `select.paragraph`, `select.range {"anchor", "focus"}` | `select.all {"whole": false}` grows through cell, row and table first; the default selects the whole story |
 | `document.setText` | `{"text"}`. Replaces the whole body |
 
 ## Find and replace
 
 | Id | Params |
 |---|---|
-| `edit.replaceAll` | `{"text", "with", "matchCase"?, "wholeWord"?, "wildcards"?, "regex"?, "special"?}`. Acts on the caret's story only. `special` defaults to true, so `^p ^t ^&` in `with` are expanded. Pass `false` for literal values |
+| `edit.replaceAll` | `{"text", "with", "matchCase"?, "wholeWord"?, "wildcards"?, "regex"?, "special"?}`. Since 0.20.2 replaces in the body, headers, footers, notes and text boxes; up to 0.20.1 the caret's story only. `special` defaults to true, so `^p ^t ^&` in `with` are expanded. Pass `false` for literal values |
 | `edit.find` / `edit.findNext` | same options; selects the match |
 
 ## Formatting and styles
@@ -99,6 +99,7 @@ the app by the user).
 | `file.new` | `{"template"?: "blank\|sample\|letter\|resume\|report"}` |
 | `file.newFromTemplate` | `{"path"}` |
 | `file.open` | `{"path"}` |
-| `file.save` / `file.saveAs` | `{"path", "markup"?, "format"?, "strict"?}`. `strict` (pdf/png only) refuses to write if a glyph or picture is missing |
+| `file.save` / `file.saveAs` | `{"path", "markup"?, "format"?, "strict"?}`. `strict` (pdf/png only) refuses to write if a glyph or picture is missing. `file.save {"ifUnchanged": true}` refuses if another program changed the file since it was opened |
+| `file.closeDocument` | `{"id"?, "force"?}`: close one open document (see `view.switchWindows`); unsaved changes are an error without `force` |
 | `file.strictReport` | `{"markup"?, "page"?}`. Read-only; returns `{strict: passed\|failed, missing_glyphs, missing_pictures, …}` without writing |
 | `file.inspect` | `{"remove"?: ["comments", "revisions", "properties", "hidden", "headers"]}`. Document Inspector |
