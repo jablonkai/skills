@@ -28,7 +28,7 @@ def cli(*args, check=False):
     return proc
 
 
-NO_SEQUENCE = "no active sequence"  # 0.21.0: inspect fails with this (exit 1) instead of printing null
+NO_SEQUENCE = "no active sequence"  # 0.21.1: inspect fails with this (exit 1) instead of printing null
 
 
 def inspect(project, what="sequence"):

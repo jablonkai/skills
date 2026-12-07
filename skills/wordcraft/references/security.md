@@ -15,9 +15,12 @@
 
 ## Live app (`wc_live.py`, opt-in)
 
-**Unavailable since 0.20.0 (still in 0.20.1):** `wordcraft-cli mcp --connect` is refused until the app
-confines its control channel to automation roots (upstream #3695, #5819), so nothing
-below can be reached through the CLI. The notes were last verified on 0.19.1.
+**Unreachable through the CLI since 0.20.0:** `wordcraft-cli mcp --connect` was refused in 0.20.0
+and 0.20.1 (upstream #3695, #5819) and is ignored since 0.20.2, so nothing below can be
+reached. The notes were last verified on 0.19.1. In 0.20.2 the open app is driven only
+through plain `mcp` while the person has turned on ArtCraft Launcher › Settings › AI
+agents, confined to the app's agent folder; that is the person's switch, not the skill's,
+and the skill's sessions pass `--headless` so they never reach the open window.
 
 The app's control server starts only with `--control PORT` or
 `WORDCRAFT_CONTROL_PORT`:

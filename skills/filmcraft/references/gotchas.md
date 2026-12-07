@@ -1,6 +1,6 @@
-# Gotchas (FilmCraft 0.21.0)
+# Gotchas (FilmCraft 0.21.1)
 
-Everything here was hit while building the skill and re-tested on 0.21.0. Most of these
+Everything here was hit while building the skill and re-tested on 0.21.1. Most of these
 fail **silently**: exit 0, a plausible result, wrong output.
 
 ## Saving
@@ -29,7 +29,7 @@ fail **silently**: exit 0, a plausible result, wrong output.
 - **An empty sequence exports a valid 1-frame file** (0.04 s) with exit 0.
   `fc_export.py` refuses when the sequence has no clips.
 - **With no active sequence, `inspect sequence`, bare `inspect`, `sequence.inspect` and
-  the MCP `sequence_inspect` fail** with `no active sequence` (exit 1) in 0.21.0; they do
+  the MCP `sequence_inspect` fail** with `no active sequence` (exit 1) in 0.21.1; they do
   not return null. `inspect project` works and shows `activeSequence: null`. The scripts
   treat that error as "no sequence" (`fc_run.py` still saves and prints `no active
   sequence`).
@@ -54,12 +54,12 @@ fail **silently**: exit 0, a plausible result, wrong output.
   save to a new project. Use `--allow-offline` only when the user accepts placeholders.
 - **`file.import` with `replace: true` replaces the whole project**: every other item and
   every sequence is gone, the step reports `ok`, and the saved file has no sequence. It is
-  not a relink. Seen on 0.21.0.
+  not a relink. Seen on 0.21.1.
 - Container durations from ffprobe run slightly long (12.010 s for 300 frames) because of
   audio priming. Compare **frame counts**, not seconds.
 - Up to 0.16.0, rendering a sequence with titles or transitions created a
   **`FilmCraft Previews/`** folder next to the `.fcproj` (preview render cache). Headless
-  exports and renders have not since 0.17.0 (none in 0.21.0); the app may still write it. It is
+  exports and renders have not since 0.17.0 (none in 0.21.1); the app may still write it. It is
   FilmCraft's, not an export. Leave it, or tell the user it is there if they asked for a
   clean output folder.
 - In `filmcraft-cli run`, `file.exportMedia` waits for the file. Through MCP
@@ -77,7 +77,7 @@ fail **silently**: exit 0, a plausible result, wrong output.
   in a different project or before a razor.
 - **`markers.add` without `time` adds the marker at the playhead** (frame 0 headless).
   It succeeds, so a list of markers piles up at 0. Its documented time param is `time`
-  (ticks); 0.21.0 also takes `seconds` and `frame`, which `describe` does not list.
+  (ticks); 0.21.1 also takes `seconds` and `frame`, which `describe` does not list.
 - **Marker colours are label names**: Violet, Iris, Caribbean, Lavender, Cerulean,
   Forest, Rose, Mango, Purple, Blue, Teal, Magenta, Tan, Green, Brown, Yellow. Since 0.16.0
   `Red`, `Orange`, `Cyan` and `Pink` are accepted as aliases (Rose, Mango, Teal, Magenta)

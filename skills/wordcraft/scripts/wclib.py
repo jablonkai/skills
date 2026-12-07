@@ -1,8 +1,8 @@
 """Shared helpers for the wordcraft skill scripts (stdlib only, Python 3.9+).
 
-`Session` drives `wordcraft-cli mcp` over stdio as a minimal JSON-RPC client: headless,
-or bridged to a running WordCraft app with `connect="127.0.0.1:PORT"`. No MCP client
-configuration is needed.
+`Session` drives `wordcraft-cli mcp --headless` over stdio as a minimal JSON-RPC client.
+`connect=` is kept for old callers and raises: the CLI no longer bridges to a running app.
+No MCP client configuration is needed.
 """
 import json
 import os
@@ -13,7 +13,7 @@ import sys
 import tempfile
 import zipfile
 
-PINNED_VERSION = "0.20.1"
+PINNED_VERSION = "0.20.2"
 PLACEHOLDER = re.compile(r"\{\{\s*([^{}]+?)\s*\}\}")
 
 
@@ -141,17 +141,21 @@ class ToolError(RuntimeError):
 
 
 class Session:
-    """A WordCraft MCP session: headless (file access confined to the roots) or live."""
+    """A headless WordCraft MCP session, file access confined to the roots."""
 
     def __init__(self, read_root=None, write_root=None, connect=None, author=None):
-        args = [cli(), "mcp"]
         if connect:
-            args += ["--connect", connect]
-        else:
-            args += ["--automation-read-root", os.path.realpath(read_root or os.getcwd()),
-                     "--automation-write-root", os.path.realpath(write_root or read_root or os.getcwd())]
-            if author:
-                args += ["--author", author]
+            # 0.20.0/0.20.1 refuse --connect; 0.20.2 ignores it and would fall back to a
+            # session the caller did not ask for. Fail with the reason instead.
+            raise ToolError("--connect no longer reaches the app (refused in wordcraft-cli 0.20.0-0.20.1, "
+                            "ignored since 0.20.2): the open window is driven by plain `wordcraft-cli mcp` "
+                            "while ArtCraft Launcher > Settings > AI agents is on. Work headless instead.")
+        # --headless: never the open window, even when AI agents is on in the launcher.
+        args = [cli(), "mcp", "--headless",
+                "--automation-read-root", os.path.realpath(read_root or os.getcwd()),
+                "--automation-write-root", os.path.realpath(write_root or read_root or os.getcwd())]
+        if author:
+            args += ["--author", author]
         self._id = 0
         self._stderr = tempfile.TemporaryFile(mode="w+")
         self.proc = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -159,8 +163,6 @@ class Session:
         self._rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
                                  "clientInfo": {"name": "wordcraft-skill", "version": "1"}})
         self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})
-        if connect and author:
-            self.cmd("file.setAuthor", {"name": author})
 
     def _send(self, msg):
         try:
@@ -170,7 +172,7 @@ class Session:
             raise ToolError(self._exit_reason()) from None
 
     def _exit_reason(self):
-        """The server's own stderr (e.g. why 0.20.x refuses --connect), or a generic line."""
+        """The server's own stderr (e.g. a missing root), or a generic line."""
         self.proc.wait(timeout=5)
         self._stderr.seek(0)
         err = self._stderr.read().strip()
