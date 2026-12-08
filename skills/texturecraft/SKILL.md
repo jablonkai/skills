@@ -3,12 +3,12 @@ name: texturecraft
 description: 'Automate TextureCraft, the Substance Painter-style PBR texture-painting app, headless with texturecraft-cli: new .tcraft projects from a mesh (glb, fbx, obj, usd) or a built-in, mesh-map bakes (AO, curvature, normal), high-poly to low-poly with a cage, fill-layer stacks with smart or MaterialCraft .mcmat materials, masks and edge-wear or dirt generators, edits to .tcraft projects, PBR texture export with engine presets (glTF, Unreal, Unity, Godot; PNG/TGA/EXR; OpenGL or DirectX normals), textured GLB/OBJ/USD export, 3D or UV renders, read back. Use when the user mentions TextureCraft, texturecraft-cli or a .tcraft file, or wants a model PBR-textured or mesh maps baked with TextureCraft: "texture this crate as rusty metal in TextureCraft", "bake AO and curvature", "export a glTF PBR set with DirectX normals", "bake the high poly onto the low poly with a cage". Not for Blender painting or baking (blender), 2D painting (krita, gimp), modeling (blender, freecad, solidcraft), or AI texture generation (comfyui).'
 summary: "automate TextureCraft headless with texturecraft-cli — projects from meshes or built-ins, AO/curvature and high-poly bakes with a cage, fill-layer stacks with smart materials, masks and edge-wear generators, .tcraft edits, glTF/Unreal/Unity/Godot PBR texture export checked against the plan, textured GLB export, 3D and UV renders, info read-back verified"
 category: 3d
-compatibility: "Built for TextureCraft 0.7.0 (692cb7d) and texturecraft-cli 0.7.0 on macOS (Apple Silicon, Metal), Python 3.9+; pre-1.0, so command ids may change."
+compatibility: "Built for TextureCraft 0.7.2 (49d74b4) and texturecraft-cli 0.7.2 on macOS (Apple Silicon, Metal), Python 3.9+; pre-1.0, so command ids may change."
 risk: low
 tags: [texturecraft, pbr, texturing, baking, mesh-maps, gltf, headless]
 license: GPL-3.0-only
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
   author: "Tamás Jablonkai"
 ---
 
@@ -17,14 +17,14 @@ metadata:
 TextureCraft is a PBR texture-painting app in the style of Substance Painter. A project
 (`.tcraft`, a zip) holds a mesh, one **texture set** per material, each with its own layer
 stack (fill, paint and folder layers with masks and effects), baked mesh maps, and any
-high-poly and cage meshes. Every tool is a command in one registry (251 in 0.7.0) that
+high-poly and cage meshes. Every tool is a command in one registry (251 in 0.7.2) that
 runs headless through `texturecraft-cli`, with no window. This skill drives it headless
-and reads every result back with `info`. Verified against **TextureCraft 0.7.0
-(692cb7d)**. The software is pre-1.0, so if a pinned id fails, look it up with
+and reads every result back with `info`. Verified against **TextureCraft 0.7.2
+(49d74b4)**. The software is pre-1.0, so if a pinned id fails, look it up with
 `texturecraft-cli commands --filter WORD` rather than guessing.
 
 ```sh
-texturecraft-cli --version     # texturecraft-cli 0.7.0 (692cb7d 2026-12-06); lives in ~/.local/bin
+texturecraft-cli --version     # texturecraft-cli 0.7.2 (49d74b4 2026-12-08); lives in ~/.local/bin
 ```
 
 ## Pick the route
@@ -40,7 +40,7 @@ texturecraft-cli --version     # texturecraft-cli 0.7.0 (692cb7d 2026-12-06); li
 | One command, one-off | `texturecraft-cli run IN ID 'JSON' -o OUT.tcraft` (no `-o`, nothing is saved) |
 | Find a command and its params | `texturecraft-cli commands --filter WORD` (`--json` for a list of objects) |
 | Smart materials, smart masks, presets, filters | `run P material.list` / `mask.smart.list` / `export.presets` / `filter.list` |
-| A MaterialCraft material (`.mcmat`/`.mcraft`) as a live layer | `material.load {path}`, then `material.link.set {id, value}` / `.preset {name}` ([commands.md](references/commands.md#smart-materials)); **broken in 0.7.0**, see the traps |
+| A MaterialCraft material (`.mcmat`/`.mcraft`) as a live layer | `material.load {path}`, then `material.link.set {id, value}` / `.preset {name}` ([commands.md](references/commands.md#smart-materials)); **still broken in 0.7.2**, see the traps |
 
 ## Scripts
 
@@ -119,7 +119,7 @@ overwrite outputs without `--overwrite`, print JSON and exit 1 on any failed che
   a batch `save` onto the opened project, and `bake` without `-o`, are refused (exit 2)
   unless given `--in-place`.
 - **A loaded cage is ignored unless the bake is switched to it.** `bake.cage.set` alone
-  leaves the cage kind `DistanceBased` in 0.7.0; add `"patch": {"cage": {"kind":
+  leaves the cage kind `DistanceBased` (0.7.0 and 0.7.2); add `"patch": {"cage": {"kind":
   "CustomFile"}}` to `bake.run` ([bake.md](references/bake.md#high-poly-onto-low-poly-with-a-cage)).
 - **After `material.apply` the selection is inside the new group**, so the next
   `layer.add.*` lands in it. Put `material.apply` after a set's other layer steps.
@@ -127,10 +127,9 @@ overwrite outputs without `--overwrite`, print JSON and exit 1 on any failed che
   `Layer 1`. To recolour a set, add a fill layer on that set.
 - **A project's `info` has no UV report.** Inspect the mesh file or `builtin:<id>` for that
   (`info builtin:crate` works since 0.3.0).
-- **MaterialCraft materials don't load in 0.7.0.** A MaterialCraft 0.4.1 `.mcmat` is
-  `version 2`, and TextureCraft 0.7.0 wants 3 (`unsupported .mcmat version 2 (expected 3)`).
-  A `.mcraft` gets further, but every cook fails on macOS because the cook helper runs
-  `ulimit -v`. See
+- **MaterialCraft materials don't load in 0.7.2.** MaterialCraft 0.5.0 `publish` now writes
+  the `version 3` `.mcmat` TextureCraft wants (0.4.1 wrote 2), but every cook still fails on
+  macOS because the cook helper runs `ulimit -v`, so `material.load` fails either way. See
   [recipes.md](references/recipes.md#6-a-materialcraft-material-on-one-set-tuned-and-re-cooked-in-place).
 - **The 2D render shows only the first texture set.** A saved project always reopens on
   set 0, so `render --view 2d` (and `tc_render.py --uv`) can't show a bare `Lid` or
@@ -146,7 +145,7 @@ the user wants their open project changed, and read
 ## References
 
 - [references/cli.md](references/cli.md): subcommands, flags, batch format, `info` JSON, exit codes.
-- [references/commands.md](references/commands.md): command ids and params by task, pinned to 0.7.0, and registry lookup.
+- [references/commands.md](references/commands.md): command ids and params by task, pinned to 0.7.2, and registry lookup.
 - [references/bake.md](references/bake.md): mesh-map ids, bake settings, high-poly and cage bakes.
 - [references/export.md](references/export.md): built-in presets and their packing, preset objects, file-name tokens, formats, normals.
 - [references/recipes.md](references/recipes.md): rusty crate, recolouring a set of an imported GLB, high-to-low bake with cage, smart materials on every set, a MaterialCraft material re-cooked in place.

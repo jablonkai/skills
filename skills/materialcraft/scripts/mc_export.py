@@ -2,15 +2,15 @@
 """Export a MaterialCraft graph's outputs (and optionally a portable .mcmat) and prove the result.
 
   mc_export.py IN.sbs DIR [--graph N] [--set ID=VALUE]... [--format png] [--depth 16]
-               [--pattern '$(graph)_$(identifier)'] [--mcmat OUT.mcmat [--mcmat-size N]]
-               [--texturecraft-check] [--overwrite]
+               [--pattern '$(graph)_$(identifier)'] [--mcmat OUT.mcmat] [--texturecraft-check] [--overwrite]
 
 Checks before exporting: every --set names an exposed input, the pattern uses only the tokens the
 engine knows ($(graph), $(identifier), $(usage); others turn into `_name_` silently), and the
 format can hold the requested depth. After: one file per output node, each decodes at the graph
-size with the requested bit depth (PNG, TIFF header, EXR pixel type). With --mcmat it writes the
-material through file.exportMaterial and checks the zip's material.json, maps and parameter
-values; --texturecraft-check loads that .mcmat into a fresh TextureCraft project headless.
+size with the requested bit depth (PNG, EXR pixel type). With --mcmat it publishes
+the graph as a version 3 .mcmat (the source graph and its interface, no baked maps; the --set
+values become the published parameter values) and checks it with `info` and a small `cook`;
+--texturecraft-check loads that .mcmat into a fresh TextureCraft project headless.
 Prints JSON; exits 1 on any failed check. The input package is never written.
 """
 import argparse
@@ -27,8 +27,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mclib as m  # noqa: E402
 
 TOKENS = {"graph", "identifier", "usage"}
-# What each format really writes in 0.4.1 (a --depth outside the set is ignored silently).
-DEPTHS = {"png": {8, 16}, "tif": {8, 16}, "exr": {32}, "hdr": {32},
+# What each format really writes in 0.5.0 (a --depth outside the set is ignored silently).
+DEPTHS = {"png": {8, 16}, "exr": {32}, "hdr": {32},  # tif was dropped in 0.5.0
           "jpg": {8}, "bmp": {8}, "tga": {8}, "webp": {8}}
 
 
@@ -58,14 +58,21 @@ def texturecraft_check(mcmat):
             raise m.McError("texturecraft-cli %s: %s" % (args[0], (p.stderr or p.stdout).strip()[:300]))
         return p.stdout
 
-    tcrun(["new", "builtin:sphere", proj])
-    res = tcrun(["run", proj, "material.load", json.dumps({"path": os.path.abspath(mcmat)}), "-o", out])
-    layer = json.loads("\n".join(l for l in res.splitlines() if not l.startswith("saved "))).get("layer")
-    layers = json.loads(tcrun(["run", out, "layer.list", "{}"]))
+    version = None
+    try:
+        version = tcrun(["--version"]).strip()
+        tcrun(["new", "builtin:sphere", proj])
+        res = tcrun(["run", proj, "material.load", json.dumps({"path": os.path.abspath(mcmat)}), "-o", out])
+        layer = json.loads("\n".join(l for l in res.splitlines() if not l.startswith("saved "))).get("layer")
+        layers = json.loads(tcrun(["run", out, "layer.list", "{}"]))
+    except (m.McError, ValueError, subprocess.TimeoutExpired) as e:
+        # TextureCraft 0.7.2 on macOS: its MaterialCraft cook runs `ulimit -v`, which macOS refuses
+        return {"ok": False, "error": str(e), "version": version}
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
     linked = [{"id": l.get("id"), "name": l.get("name"), "graph": l["fill"]["link"].get("graph")}
               for l in layers if isinstance(l.get("fill"), dict) and l["fill"].get("link")]
-    return {"ok": layer is not None and bool(linked), "layer": layer, "linked_layers": linked,
-            "version": tcrun(["--version"]).strip()}
+    return {"ok": layer is not None and bool(linked), "layer": layer, "linked_layers": linked, "version": version}
 
 
 def main():
@@ -77,8 +84,7 @@ def main():
     ap.add_argument("--format", default="png", choices=sorted(DEPTHS))
     ap.add_argument("--depth", type=int, choices=[8, 16, 32])
     ap.add_argument("--pattern", help="file-name pattern, e.g. '$(graph)_$(identifier)'")
-    ap.add_argument("--mcmat", help="also write a portable .mcmat material here")
-    ap.add_argument("--mcmat-size", type=int, help=".mcmat map size in px (power of two)")
+    ap.add_argument("--mcmat", help="also publish the graph as a portable .mcmat (version 3) here")
     ap.add_argument("--texturecraft-check", action="store_true", help="load the .mcmat into TextureCraft headless")
     ap.add_argument("--overwrite", action="store_true")
     a = ap.parse_args()
@@ -145,30 +151,42 @@ def main():
               "values": values, "outputs": [o["identifier"] for o in outs], "files": report}
 
     if a.mcmat:
-        p = {"path": os.path.abspath(a.mcmat)}
-        if a.graph is not None:
-            p["graph"] = a.graph
-        if a.mcmat_size:
-            p["size"] = a.mcmat_size
-        if values:
-            p["values"] = values
-        m.command(a.inp, "file.exportMaterial", p)
+        # 0.5.0: file.exportMaterial takes only {path, graph}; the published parameter values are
+        # the graph's current input values, so set them in the same batch (the input is not saved).
+        gi = a.graph if a.graph is not None else g.get("index", 0)
+        steps = [{"id": "graph.open", "params": {"graph": gi}}]
+        steps += [{"id": "graph.exposed.set", "params": {"id": k, "value": v}} for k, v in values.items()]
+        steps.append({"id": "file.exportMaterial", "params": {"path": os.path.abspath(a.mcmat), "graph": gi}})
+        fd, script = tempfile.mkstemp(suffix=".json", prefix="mc-pub-")
+        with os.fdopen(fd, "w") as f:
+            json.dump({"open": os.path.abspath(a.inp) if a.inp != "sample" else a.inp, "steps": steps}, f)
+        try:
+            m.run_json(["batch", script])
+        finally:
+            os.unlink(script)
         with zipfile.ZipFile(a.mcmat) as z:
             names = z.namelist()
             meta = json.loads(z.read("material.json"))
-        maps = [mp["usage"] for mp in meta.get("maps", [])]
-        missing = [mp["file"] for mp in meta.get("maps", []) if mp["file"] not in names]
-        if missing:
-            fails.append(".mcmat lacks %s" % missing)
-        if not maps:
-            fails.append(".mcmat has no maps")
-        params = {pr["id"]: pr.get("value") for pr in meta.get("parameters", [])}
+        iface = m.run_json(["info", a.mcmat])
+        if meta.get("version") != 3 or iface.get("version") != 3:
+            fails.append(".mcmat is version %s, expected 3" % meta.get("version"))
+        if not any(n.startswith("source.") for n in names):
+            fails.append(".mcmat has no source package")
+        pub = [o["identifier"] for o in iface.get("outputs", [])]
+        want_outs = [o["identifier"] for o in outs if not o["value"]]
+        if sorted(pub) != sorted(want_outs):
+            fails.append(".mcmat publishes %s, the graph has %s" % (pub, want_outs))
+        params = {pr["id"]: pr.get("value") for pr in iface.get("parameters", [])}
         for k in values:
             if k not in params:
                 fails.append(".mcmat has no parameter `%s`" % k)
-        result["mcmat"] = {"path": a.mcmat, "maps": maps, "size": meta.get("size"),
-                           "parameters": params, "presets": [pr["name"] for pr in meta.get("presets", [])],
-                           "source": ("source.sbs" in names) or ("source.mcraft" in names)}
+        cooked = m.run_json(["cook", a.mcmat, "--size", "16"])  # proves the published graph cooks
+        if len(cooked.get("outputs", [])) != len(pub):
+            fails.append(".mcmat cooked %d of %d outputs" % (len(cooked.get("outputs", [])), len(pub)))
+        result["mcmat"] = {"path": a.mcmat, "version": meta.get("version"), "outputs": pub,
+                           "size": iface.get("size"), "parameters": params,
+                           "presets": [pr["name"] for pr in iface.get("presets", [])],
+                           "source": [n for n in names if n.startswith("source.")]}
         if a.texturecraft_check:
             tc = texturecraft_check(a.mcmat)
             result["texturecraft"] = tc

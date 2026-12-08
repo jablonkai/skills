@@ -17,7 +17,7 @@ mesh and copy it into the project.
 
 ## `serve` and `mcp` (not used by the skill)
 
-These were checked against 0.7.0:
+These were checked against 0.7.2:
 
 - `texturecraft-cli serve` speaks JSON lines on stdio. `serve --port P` listens on
   **127.0.0.1 only** and writes a fresh token to
@@ -30,7 +30,11 @@ These were checked against 0.7.0:
   them only the task's folders when a client is attached.
 - `texturecraft-cli mcp` drives the open TextureCraft window when there is one (0.7.0;
   `--headless` forces a windowless session, `--when-closed` picks open/headless/error, and
-  `--bridge PORT` to an app started with `--control PORT` is deprecated). The token comes
+  `--bridge PORT` to an app started with `--control PORT` is deprecated). The window is reached only
+  while the app allows agents (Edit › Settings › AI Agents › Let AI agents use this window,
+  or ArtCraft Launcher › Settings › AI agents with the suite's AI-MCP flag); its files are
+  then opened and saved only in the agent folders (`Documents/ArtCraft/Agents/TextureCraft`
+  by default), which `--read-root`/`--write-root` replace (0.7.2 help). The token comes
   from `--token`, `TEXTURECRAFT_CONTROL_TOKEN` or the file the app wrote. Use the live
   route only when the user asks to change their open project, and never print, log or pass the token anywhere: keep it out of reports
   and out of prompts to delegate tools.

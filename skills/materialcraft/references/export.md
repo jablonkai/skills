@@ -1,10 +1,10 @@
-# Export (0.4.1)
+# Export (0.5.0)
 
 `export` cooks the graph at its full size and writes **one image file per output node**; an output fed by a `value_processor` (the `atomics`
 template's `brightness_value`) is a number and writes no file (`mc_export.py` and `mc_render.py --seam` skip it). The
-graph size is the map size (`new --size`, `graph.size`). 0.2.0 added `export --size PX` (larger
-side, rounded down to a power of two, 16-8192; the `mc_export.py` size check expects the graph size, so
-use the raw CLI for this) and `.mcmat` takes `size`.
+graph size is the map size (`new --size`, `graph.size`). `export --size PX` or `WxH` (0.5.0) rounds
+each side down to a power of two (16-8192); the `mc_export.py` size check expects the graph size, so
+use the raw CLI for this. `--preset NAME` exports a saved preset, `--input ID=IMG` feeds a graph image input.
 
 ```sh
 python3 $S/mc_export.py IN.sbs maps/ --format png --depth 16 --pattern '$(graph)_$(identifier)'
@@ -16,13 +16,26 @@ materialcraft-cli export IN.sbs maps/ --format exr --depth 32 --set wear=0.8
 | `--format` | depth actually written | notes |
 |---|---|---|
 | `png` (default) | 8, 16 | colour maps RGBA, grey maps grey |
-| `tif` | 8, 16 | `--depth 32` writes 16-bit |
 | `exr` | 32 (float) | always 32-bit float RGB, whatever `--depth` says (grey maps too); tiled, RLE |
 | `hdr` | 32 (RGBE) | |
 | `jpg`, `bmp`, `tga`, `webp` | 8 | `--depth 16` writes 8-bit |
 
-A depth the format can't write is **ignored silently**. `mc_export.py` refuses such a depth
-and checks each file's real depth (PNG IHDR, TIFF BitsPerSample, EXR channel pixel type).
+`tif` was dropped in 0.5.0 (`unknown format tif`, exit 1). A depth the format can't write is **ignored silently**. `mc_export.py` refuses such a depth
+and checks each file's real depth (PNG IHDR, EXR channel pixel type).
+
+## Profiles: plain maps and MaterialX (0.5.0)
+
+```sh
+materialcraft-cli export IN.sbs mx/ --profile materialx            # material.mtlx + content-hashed maps
+materialcraft-cli export IN.sbs maps/ --profile maps --normal-format directx
+```
+
+A profile chooses its own format and file names (omit `--format`/`--pattern`): `maps` writes
+`<identifier>.png`, `materialx` writes `material.mtlx` plus `<identifier>-<sha256>.png` (height as `.exr`).
+Both print `maps [{identifier, usage, file, colorSpace, size}]` and `displacementScale`.
+`--normal-format opengl|directx` declares the normal convention and needs a profile.
+`--displacement-scale U` scales the signed MaterialX displacement (default 1). `mc_export.py`
+does not wrap profiles; check the printed `maps` yourself.
 
 ## File names
 
@@ -51,22 +64,26 @@ Export each variant to its own folder — `export` overwrites files with the sam
 
 ```sh
 python3 $S/mc_export.py IN.sbs maps/ --mcmat oak.mcmat --set wear=0.3 --texturecraft-check
-materialcraft-cli run IN.sbs file.exportMaterial '{"path": "oak.mcmat", "size": 1024, "values": {"wear": 0.3}}'
+materialcraft-cli publish IN.sbs oak.mcmat --graph 0          # or run IN file.exportMaterial '{"path": "/abs/oak.mcmat"}'
+materialcraft-cli info oak.mcmat                              # the published interface
+materialcraft-cli cook oak.mcmat --size 64 --set wear=0.9     # cooks it, prints output means
 ```
 
-A zip: `material.json` (`format: craft-material`, `version 2`, `name`, `graph`, `size`, `maps
-[{usage, file, colorSpace}]`, `parameters [{id, label, default, min, max, value}]`, `inputs`,
-`presets`, `source`), `maps/<usage>.png` (one per output usage; base colour sRGB, the rest
-linear) and `source.sbs` (the package, so TextureCraft can re-cook it).
+0.5.0 writes **version 3**: a zip of `material.json` (just `{"version": 3}`) and `source.sbs`
+(the graph with its reachable source dependencies). There are **no baked maps** any more; the
+consumer cooks the source at the size it wants. `info OUT.mcmat` shows the interface: `outputs`,
+`parameters` (with `value`), `presets`, `size`, `supportedSizes`.
 
-- `values` sets exposed inputs for the cooked maps and records them as each parameter's
-  `value`; `size` (power of two) overrides the graph size; `inputs` binds image files to
-  graph input nodes (e.g. a mesh map baked in TextureCraft).
+- `file.exportMaterial` takes only `{path, graph?}`; 0.4.1's `size`, `values` and `inputs` keys
+  are gone (and an unknown key is ignored silently). The published `value`s are the graph's
+  current inputs, so set them in the same batch: `graph.exposed.set` steps, then
+  `file.exportMaterial`. `mc_export.py --mcmat` does that with its `--set` values and leaves the
+  input package untouched.
 - `file.sendToTextureCraft {graph?}` writes the `.mcmat` straight into
   `~/Documents/TextureCraft/library`, where TextureCraft's shelf lists it. That writes into
   the user's library — do it only when asked.
 
-### Opening it in TextureCraft: BROKEN with TextureCraft 0.7.0
+### Opening it in TextureCraft: fails on macOS with TextureCraft 0.7.2
 
 ```sh
 texturecraft-cli new builtin:sphere t.tcraft
@@ -74,12 +91,15 @@ texturecraft-cli run t.tcraft material.load '{"path": "/abs/oak.mcmat"}' -o t2.t
 texturecraft-cli run t2.tcraft layer.list            # a fill layer with fill.link.graph = the graph name
 ```
 
-**0.4.1 writes `.mcmat` `version 2`, and TextureCraft 0.7.0 expects `version 3`:**
-`material.load` fails with `unsupported: unsupported .mcmat version 2 (expected 3). Republish from the original authoring project`,
-so `mc_export.py --texturecraft-check` reports `"ok": false` with that error. The `.mcmat` itself checks out (maps,
-parameters, `source.sbs`). Re-tested with MaterialCraft 0.4.1 and TextureCraft 0.7.0 (692cb7d). Earlier TextureCraft
-0.5.0–0.6.1 refused it the other way (`reads up to 1`). Until MaterialCraft writes version 3, there is no working hand-off
-from 0.4.1; MaterialCraft 0.1.x files (version 1) loaded in TextureCraft up to 0.6.1 only.
+TextureCraft 0.7.2 (49d74b4) reads version 3 (0.7.0 already wanted 3 and refused 0.4.1's
+version 2), but it cooks the material in a helper started as `/bin/bash -c 'ulimit -v N; ...'`,
+and macOS refuses `ulimit -v`. `material.load` fails with `MaterialCraft cook failed (exit status: 1,
+... bytes of RAM available within the configured cap): texturecraft-cook: line 0: ulimit: virtual memory:
+cannot modify limit: Invalid argument`, inside or outside a sandbox, so `mc_export.py
+--texturecraft-check` reports `"ok": false` with that error. The `.mcmat` itself checks out
+(`info`, `cook`). No setting to lift the cap was found. Re-tested with MaterialCraft 0.5.0 and
+TextureCraft 0.7.2. History: 0.1.x files (version 1) loaded in TextureCraft up to 0.6.1; 0.4.1's
+version 2 loaded in neither 0.6.1 (reads up to 1) nor 0.7.0 (expects 3).
 Where it does load, the linked layer keeps the material live:
 `material.link.set {id, value}`, `material.link.preset {name}`, `material.link.cook` and
 `material.link.saveSource {path}` change and re-cook it inside TextureCraft (see the

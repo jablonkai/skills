@@ -37,7 +37,7 @@ def main():
             row["params"] = n["params"]
             row["base"] = n["base"]
         nodes.append(row)
-        for param, inp in n.get("bindings", {}).items():
+        for param, inp in m.bindings(n).items():
             bindings.setdefault(inp, []).append("%d.%s" % (n["id"], param))
     out = {
         "cli": m.version(),
