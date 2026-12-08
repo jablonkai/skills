@@ -1,10 +1,10 @@
-# Recipes (mc_build.py specs, verified on 0.4.1)
+# Recipes (mc_build.py specs, verified on 0.5.0)
 
 Run each with `python3 $S/mc_build.py spec.json` (add `--dry-run` to see the two batches
 first). New nodes are named; existing nodes are integer ids from `mc_inspect.py`. Save paths
 get `.sbs` appended by the CLI, so write `.sbs` yourself.
 
-0.4.1 has no noise or pattern nodes and only three templates (`empty`, `pbr`, `atomics`), so
+0.5.0 has no noise or pattern nodes and only three templates (`empty`, `pbr`, `atomics`), so
 procedural detail comes from a `pixel_processor` **function graph** ([nodes.md](nodes.md)).
 
 ## 1. A tileable PBR graph from an empty package
@@ -66,21 +66,30 @@ Insert a node on an existing wire by connecting into the occupied input
 (`graph.connect` replaces the wire): `[N, "new"], ["new", M]` where M is what N fed. Wire
 both `blend` inputs explicitly, as `connectFrom` only reaches the first one.
 
-## 3. Exposed input and variants (one process)
+## 3. Exposed input, preset and variants
 
-Bindings and presets are **not saved in `.sbs`** in 0.4.1 (gotchas.md), so a variant is made
-in a single `batch`: bind, set, export.
+Since 0.5.0 bindings and presets are saved in `.sbs`, so build once and make variants from the file:
 
 ```json
-{"open": "tint.sbs", "steps": [
-  {"id": "graph.select", "params": {"ids": [1]}},
-  {"id": "graph.node.bind", "params": {"id": 1, "param": "color", "input": "tint"}},
-  {"id": "graph.exposed.set", "params": {"id": "tint", "value": [0.7, 0.02, 0.02, 1]}},
-  {"id": "file.export", "params": {"dir": "/abs/red", "format": "png", "depth": 8}}]}
+{
+  "template": "pbr", "size": 512, "name": "Tint",
+  "exposed": [{"id": "tint", "label": "Tint", "default": "#b04a2a", "bind": {"node": 1, "param": "color"}}],
+  "presets": [{"name": "red", "values": {"tint": [0.7, 0.02, 0.02, 1]}}],
+  "save": "tint.sbs"
+}
 ```
 
-`tint` must already exist as an exposed input (`mc_build.py` `exposed` without `bind`, or
-`graph.exposed.add`); the exposed input itself is saved. Run `materialcraft-cli batch FILE`.
+```sh
+python3 $S/mc_export.py tint.sbs blue/ --set 'tint=#2040c0'
+materialcraft-cli export tint.sbs red/ --preset red
+python3 $S/mc_render.py tint.sbs v.png --scene sphere --variants 'tint=#ff0000,#0000ff'
+```
+
+`mc_build.py` turns the hex default into a linear typed colour. Bind a colour (or a `float4`
+typed default) to a colour param: a plain float input on `uniform.color` is refused
+(`input must be Float4`). `--variants` splits on commas, so give colours as hex there.
+To change values and export in one go without touching the package, a `batch` with
+`graph.exposed.set` then `file.export {"dir": "/abs/out"}` and no `save` still works.
 
 ## 4. Fix a seam
 

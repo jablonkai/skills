@@ -1,4 +1,4 @@
-# Gotchas (verified on 0.24.2)
+# Gotchas (verified on 0.24.3)
 
 Each of these was hit while building the skill. Most fail silently, so a read-back is the
 only way to notice them.
@@ -114,7 +114,7 @@ Use `"what": "position"` or `"appearance"` for those kinds of change. See
 - `photocraft-cli batch` does not recurse into subfolders unless given `--recursive`
   (0.21.0), and then every result lands flat in `--out`, so same-named files overwrite
   each other: add `--naming '{serial}-{name}.{ext}'`. `file.automate.batch` with
-  `"includeSubfolders": true` is flat too (on 0.24.2 a later same-named file silently
+  `"includeSubfolders": true` is flat too (on 0.24.3 a later same-named file silently
   replaces the earlier one); add `"namingComponents": [{"component":"name"},
   {"component":"extension"}]` to keep each result in its subfolder.
 - Export presets (`file.export.presets.save`) live in the process that saved them: a

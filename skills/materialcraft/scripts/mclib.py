@@ -93,8 +93,26 @@ def commands():
         _CMDS = {}
         for c in run_json(["commands"]):
             sig = c.get("params") or "{}"
-            _CMDS[c["id"]] = {"label": c.get("label", ""), "params": sig, "keys": _sig_keys(_first_braces(sig))}
+            keys = _sig_keys(_first_braces(sig))
+            legacy = sig.find("legacy fields:")  # 0.5.0 graph.node.base still takes its old keys
+            if legacy >= 0:
+                keys |= _sig_keys(_first_braces(sig[sig.index("{", legacy):]))
+            _CMDS[c["id"]] = {"label": c.get("label", ""), "params": sig, "keys": keys}
     return _CMDS
+
+
+def bindings(node):
+    """{param: exposed input id} for one node record. A saved binding (0.5.0) comes back as a
+    parameter function reading the input (`get_float`/`get_float4` ... with the input's id as
+    its text value), not in `bindings`; both forms count."""
+    out = dict(node.get("bindings") or {})
+    for param, fn in (node.get("functions") or {}).items():
+        for fnode in (fn or {}).get("nodes", []):
+            v = fnode.get("value") or {}
+            if str(fnode.get("op", "")).startswith("get_") and v.get("t") == "text" \
+                    and not str(v.get("v", "")).startswith("$"):
+                out.setdefault(param, v["v"])
+    return out
 
 
 def nodes():
@@ -192,7 +210,7 @@ def outputs(graph):
             res.append({"node": n["id"], "identifier": n["params"].get("identifier", {}).get("v", "output"),
                         "usage": USAGES[u] if isinstance(u, int) and u < len(USAGES) else u,
                         "source": feed.get(n["id"]),
-                        # a value output (fed by a value_processor, 0.4.1 atomics) cooks to a number: no image
+                        # a value output (fed by a value_processor, atomics template) cooks to a number: no image
                         "value": (n.get("cooked") or {}).get("value") is not None})
     return res
 
@@ -366,7 +384,7 @@ def write_png(path, rows, channels):
 
 
 def tile_png(src, dst, n):
-    """An n x n repeat of a PNG (the CLI's `render --view 2d --tiling` does not repeat in 0.4.1)."""
+    """An n x n repeat of a PNG (the CLI's `render --view 2d --tiling` does not repeat in 0.5.0)."""
     w, h, ch, rows = png_pixels(src, max_side=1 << 16)
     write_png(dst, [r * n for r in rows] * n, ch)
     return {"width": w * n, "height": h * n}

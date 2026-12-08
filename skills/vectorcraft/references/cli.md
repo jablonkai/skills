@@ -1,4 +1,4 @@
-# vectorcraft-cli 0.25.2 reference
+# vectorcraft-cli 0.25.3 reference
 
 `vectorcraft-cli` is a universal binary in `~/.local/bin`. It renders headless, with no
 window and no GPU. The app (`/Applications/VectorCraft.app`, bundle id
@@ -9,7 +9,7 @@ window and no GPU. The app (`/Applications/VectorCraft.app`, bundle id
 ### `run`: one-shot command chain
 
 ```sh
-vectorcraft-cli run [--in FILE] [--cmd ID [--params JSON] | --commands FILE|-]... [--export FILE]... [--scale N] [--ppi N]
+vectorcraft-cli run [--in FILE] [--cmd ID [--params JSON] | --commands FILE|-]... [--export FILE]... [--scale N] [--ppi N] [--width N] [--height N] [--background V]
 ```
 
 - It opens FILE (any readable format) or starts with no document; give
@@ -36,11 +36,13 @@ vectorcraft-cli run [--in FILE] [--cmd ID [--params JSON] | --commands FILE|-]..
   A `.ait` export is a template of every artboard. For another artboard use
   `--cmd document.export --params '{"path": "/abs/out.png", "artboard": 1, "scale": 2}'`.
 - Without `--export`, nothing is written, so it works as a dry run of a command chain.
+- `--scale`/`--ppi`/`--width`/`--height`/`--background` apply to raster exports as in
+  `convert` (0.25.3).
 
 ### `convert`: one file to another format
 
 ```sh
-vectorcraft-cli convert IN OUT [--scale N] [--ppi N] [--artboard I | --range R] [--outline-text]
+vectorcraft-cli convert IN OUT [--scale N] [--ppi N] [--width N] [--height N] [--background V] [--artboard I | --range R] [--outline-text]
     [--decimals N] [--replace-lossy] [--editing-data] [--legacy-name-encoding ENC] [--preserve-editing] [--ai-version 7|pdf]
     [--hidden-objects layer|omit|visible] [--transparent-images flatten|omit]
 ```
@@ -51,6 +53,8 @@ vectorcraft-cli convert IN OUT [--scale N] [--ppi N] [--artboard I | --range R] 
 | `--range "1-3,5"` | 1-based artboards (PDF pages) |
 | `--scale N` | raster scale: 2 → @2x pixels |
 | `--ppi N` | raster pixels per inch (72 = 1x, 144 = @2x); wins over `--scale` (0.22.0) |
+| `--width N` / `--height N` | raster file size in pixels, the other side in proportion; `--width` wins over `--height`, both win over `--ppi`/`--scale`; 0.01–64 px per pt (0.25.3) |
+| `--background V` | raster background: `transparent`, `none`, `white`, `black` or `#rrggbb` (0.25.3); a PNG with a colour is written without alpha. Other formats ignore it silently |
 | `--outline-text` | SVG: text as paths (no `<text>` left); `.ai` v7: type as outlines |
 | `--decimals N` | SVG coordinate precision 1–7 (default 3) |
 | `--replace-lossy` | allow OUT == IN even though reading IN dropped things — only with the user's consent |
@@ -114,8 +118,11 @@ vectorcraft-cli mcp --headless --automation-read-root DIR --automation-write-roo
   absolute paths so the result doesn't depend on it.
 - A headless session starts with an untitled Letter document at index 0, so the first
   `file.new`/`open_file` returns `index: 1` (`run` starts empty, at 0).
-- Without `--headless` it first tries a running app at `127.0.0.1:7979`. Don't do that:
-  see [security.md](security.md).
+- Without `--headless` (0.25.3) it drives the open VectorCraft window when the person
+  has turned on ArtCraft Launcher › Settings › AI agents, else a windowless session;
+  `--when-closed launch|headless|error` picks what happens while agents are allowed but
+  the app is closed, and `--connect ADDR` is deprecated. Don't use either route: see
+  [security.md](security.md).
 
 Its tools, as used by the scripts:
 
@@ -129,8 +136,12 @@ Its tools, as used by the scripts:
 | `doc_inspect {depth}` | artboards, layer tree (ids, names, kinds, bounds, fill/stroke), current layer, history |
 | `render_preview {artboard, max_side}` | inline PNG (the scripts export a PNG file instead) |
 
-Also there, unused by the scripts: `command_list`, `undo`, `redo`, `screenshot`,
-`create_graph`, `text_wrap`.
+Also there, unused by the scripts: `command_list`/`list_commands`, `run_command`,
+`inspect_document`, `undo`, `redo`, `screenshot`, `create_graph`, `text_wrap`, and
+`agent_folders` (the session's read and write roots, or `unrestricted: true` without
+them). The 0.25.3 session also lists UI-driving tools (`inspect_ui`/`ui_inspect`,
+`ui_screenshot`, `invoke_menu`, `open_panel`, `select_tool`, `pointer_gesture`,
+`press_key`, `type_text`, `answer_dialog`); the skill never uses them.
 
 ### `thumbnail`
 
@@ -160,9 +171,9 @@ a job.
 - **Readable:** .vectorcraft .drawcraft .svg .svgz .pdf .ai .ait .png .pns .jpg .jpeg
   .gif .webp .tif .tiff .bmp .dib .rle .tga .vda .icb .vst .pcx .pxr .jpf .jpx .jp2 .j2k
   .j2c .jpc .heic .heif .psd .pdd .psb .jxl .vctemplate .dxf .emf .wmf .pct .pic .pict .plt .hpgl .hgl .hpg .eps .epsf .ps .af
-  .afdesign .afpub .cdr .cdt .cmx .pcraft
+  .afdesign .afpub .cdr .cdt .cmx .pcraft, and since 0.25.3 .jpe .cgm .dwg .dws .dwt
 - **Writable:** .vectorcraft .svg .svgz .pdf .ai .png .jpg .gif .webp .tif .bmp
-  .vctemplate .txt .dxf .eps .emf .wmf .plt .tga .psd .cmx, plus `.ait` (an Illustrator template)
+  .vctemplate .txt .dxf .eps .emf .wmf .plt .tga .psd .cmx .pct .dwg (0.25.3), plus `.ait` (an Illustrator template)
   from `run --export` and `convert`
 
 Notes on specific formats:
@@ -178,4 +189,5 @@ Notes on specific formats:
   rasters use the document's **raster effects resolution**: 72 ppi (1 pt = 1 px) for a
   document made by `file.new` with a width and height, but 300 ppi for a print preset
   or a file saved that way (`file.new {"preset":"Letter"}` exports 2550x3300). Pass
-  `--scale`/`--ppi` whenever the pixel size matters.
+  `--scale`/`--ppi`, or `--width`/`--height` for an exact pixel size (0.25.3), whenever
+  the pixel size matters.

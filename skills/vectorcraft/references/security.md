@@ -25,15 +25,24 @@ VectorCraft can expose a running app for remote control:
 
 - `vectorcraft --control PORT` (or `VECTORCRAFT_CONTROL_PORT`) starts a localhost
   JSON-lines server.
-- `vectorcraft-cli mcp --connect ADDR` bridges to it.
-- Plain `vectorcraft-cli mcp` without `--headless` tries `127.0.0.1:7979` first.
+- `vectorcraft-cli mcp --connect ADDR` bridges to it. Since 0.25.3 the help marks
+  `--connect` **deprecated** (to be removed) and names `VECTORCRAFT_CONTROL_TOKEN` for
+  it; that token path was not verified here.
+- Since 0.25.3, plain `vectorcraft-cli mcp` without `--headless` sends every tool call
+  to the **open VectorCraft window** while the person has turned on ArtCraft Launcher ›
+  Settings › AI agents, found through a connection file the window publishes (no port
+  or token to configure). Its files stay in the agent folders set in Preferences › AI
+  Integrations (default `Documents/ArtCraft/Agents/VectorCraft`; the `agent_folders`
+  tool names them). `--when-closed launch|headless|error` picks what happens when
+  agents are allowed but the app is closed. Otherwise the call runs in a windowless
+  session, which is **unconfined** when no automation root was given (verified:
+  `agent_folders` reports `unrestricted: true`).
 
-In 0.25.2 the CLI help still documents **no authentication** for that server, so treat
-it as open: any local process that can reach the port can run any of the 1641
-commands. The 0.25.2 binaries do carry control-token options (`--control-token`,
-`--control-token-file`, `VECTORCRAFT_CONTROL_TOKEN`), but they are undocumented and
-were not verified here. The app does offer `--automation-read-root` and
+Treat the `--control` port as open: any local process that can reach it can run any of
+the 1686 commands. The app does offer `--automation-read-root` and
 `--automation-write-root` to confine its file access, but that is not authentication.
+The window route is the person's switch, not the skill's; the scripts always pass
+`--headless` with both roots, so they never reach an open window.
 
 This repo's bridge rules require four things of a live bridge:
 
@@ -43,10 +52,12 @@ This repo's bridge rules require four things of a live bridge:
 - an explicit stop path (#35).
 
 The first two can't be met on top of an unauthenticated port, so this skill ships no
-launcher for it. It also always passes `--headless`, so a port someone else opened is
-never used by accident.
+launcher for it. It also always passes `--headless`, so a port someone else opened, or
+a window with AI agents turned on, is never used by accident.
 
-If the user explicitly wants to watch edits live, tell them all of the following:
+If the user explicitly wants to watch edits live, point them at the ArtCraft Launcher
+AI-agents switch (0.25.3, not verified by this skill) or, for the deprecated port, tell
+them all of the following:
 
 - the port is unauthenticated while it is open;
 - the app should be started with both automation roots set to a scratch folder;

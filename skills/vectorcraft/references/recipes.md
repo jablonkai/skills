@@ -1,6 +1,6 @@
 # Recipes
 
-`S=<skill>/scripts`. All of them were verified on vectorcraft-cli 0.25.2.
+`S=<skill>/scripts`. All of them were verified on vectorcraft-cli 0.25.3.
 
 ## Logo sheet
 

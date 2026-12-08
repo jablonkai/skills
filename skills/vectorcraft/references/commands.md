@@ -1,4 +1,4 @@
-# Pinned command ids (VectorCraft 0.25.2)
+# Pinned command ids (VectorCraft 0.25.3)
 
 Look up anything not listed here with `python3 scripts/vc_commands.py WORD…`
 (`--id ID` prints the full signature). Lengths and coordinates are points (y down) whatever the document's `units`, which

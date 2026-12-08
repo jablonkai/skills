@@ -1,4 +1,4 @@
-# Gotchas (VectorCraft 0.25.2)
+# Gotchas (VectorCraft 0.25.3)
 
 ## Paint and geometry
 
@@ -18,7 +18,7 @@
   so always set it. `justify: "center"` centres point type on `x`. For area type, pass
   `area: {width, height, fit: "autoHeight"}`.
 - **Fonts:** a missing family is drawn in the fallback (Source Sans 3) without failing.
-  `text.create` only adds a `warning` to its result (0.25.2), which `run` and
+  `text.create` only adds a `warning` to its result (0.25.3), which `run` and
   `vc_build.py` don't stop on. `info.fonts[].status` is `exact` only when the font
   resolved (`missing` otherwise). Check it with `vc_verify.py doc --fonts-ok`, and name
   installed families. `Helvetica` (macOS) and `Source Sans 3` (bundled, the default)
@@ -29,7 +29,8 @@
 - **Raster size:** 1 pt = 1 px only at `scale: 1` / `ppi: 72`. With neither, a raster
   takes the document's raster effects resolution, which is 72 for a plain `file.new`
   but 300 for print presets and files saved with it (a Letter page exports
-  2550x3300). Pass `scale` or `ppi`, and check the exported pixel size.
+  2550x3300). Pass `scale` or `ppi` (or, in `run`/`convert` since 0.25.3, `--width`/
+  `--height` for an exact pixel size), and check the exported pixel size.
 
 ## Ids and names
 
@@ -65,7 +66,8 @@
 - Read the `warnings` of every export result. They name a font style drawn in another
   style, an image that couldn't be decoded, and EMF/WMF type or pattern fills written
   as outlines or tiles.
-- PNG export leaves areas without art transparent. Add a background shape that fills
+- PNG export leaves areas without art transparent. Since 0.25.3 `run`/`convert` take
+  `--background white|black|#rrggbb`; in a session, add a background shape that fills
   the artboard if the user wants a solid one.
 - WebP export is lossless only.
 
@@ -81,7 +83,9 @@
 - `command_run` errors come back as `isError` with a message (unknown command, missing
   param). Most commands reject an unknown param (`invalid parameters … unknown parameter`), but some
   (`paint.setFill`) still ignore it silently, so check the signature with
-  `vc_commands.py --id`.
+  `vc_commands.py --id`. `convert` lists a flag its format doesn't read in `warnings`
+  (`` `decimals` was not used: PDF files don't read it ``), so `vc_batch.py --to svg,pdf
+  --decimals 2` reports that for each PDF; it is harmless.
 - `command_batch` stops on the first error by default. Its `"$N.id"` refs only work
   inside that one batch, and the index must be digits (`"$0.ids[1]"`, never
   `"$0.ids[x]"`). `run` resolves the same refs across its steps.

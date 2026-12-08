@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.57.0)
+# Command ids by task (pinned to 0.58.0)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.57.0, which
-has 1090 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.58.0, which
+has 1124 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed schema, where there is one;
@@ -16,7 +16,7 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Sketch | `sketch.create`, `sketch.finish`, `sketch.edit`, `sketch.solve`, `sketch.inspect` | `create {plane: XY\|XZ\|YZ\|{origin,x_dir,y_dir}\|{face:[x,y,z]}, offset?, name?}` |
 | Sketch geometry | `sketch.line`, `sketch.rectangle.two_point`, `sketch.rectangle.center`, `sketch.rectangle.rounded`, `sketch.circle.center`, `sketch.arc.center_point`, `sketch.polygon.inscribed`, `sketch.slot.overall`, `sketch.point`, `sketch.draw.dimensioned`, `sketch.fit_curves_to_section` (new in 0.47.0: a mesh or solid body's section with the sketch plane as lines and arcs) | `rectangle.two_point {p0, p1}`, `circle.center {center, radius\|diameter}`. The reply lists the new ids in `created` (`l1`, `c1`, `c1.center`) |
 | Constraints and dimensions | `sketch.dimension`, `sketch.constraint.{horizontal_vertical,coincident,tangent,equal,parallel,perpendicular,fix,midpoint,concentric,collinear,symmetry}` | `dimension {entities, type?, value}`. `value: "w = 40"` adds the parameter `w` and drives the dimension with it |
-| Primitives | `solid.box`, `solid.cylinder`, `solid.sphere`, `solid.torus`, `solid.cone` | `box {length, width, height, corner?\|center?, operation?, body_name?}` |
+| Primitives | `solid.box`, `solid.cylinder`, `solid.sphere`, `solid.torus`, `solid.cone`, `solid.wedge` (new in 0.58.0) | `box {length, width, height, corner?\|center?, operation?, body_name?}`. `wedge {length, width, height, top_x_min, top_x_max, top_z_min, top_z_max, corner?}`: the face at y = width spans those x and z ranges |
 | Sketch features | `solid.extrude`, `solid.revolve`, `solid.sweep`, `solid.loft`, `solid.rib`, `solid.web`, `solid.emboss`, `solid.coil`, `solid.pipe` | `extrude {distance\|through_all, operation?: new\|join\|cut\|intersect, direction?: positive\|negative\|symmetric, profiles?, body_name?, name?}` |
 | Holes | `solid.hole`, `solid.thread` | `hole {position:[x,y,z] on a face \| sketch (+points), diameter \| clearance:"M3", type?: simple\|counterbore\|countersink, depth?}` (through all by default) |
 | Edges and faces | `solid.fillet`, `solid.chamfer`, `solid.vertex_chamfer` (new in 0.54.0), `solid.shell`, `solid.draft`, `solid.offset_face`, `solid.press_pull`, `solid.replace_face` | `fillet {edges:[[x,y,z] on the edge], radius}`; `shell {faces:[[x,y,z]], thickness}` |
@@ -30,6 +30,31 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.58.0:** the registry grew from 1090 to 1124 ids (34 more, none removed),
+diffed against the 0.57.0 standalone copy. Every id this file and the scripts pin is still
+present. 41 signatures changed; for the pinned ids the change only adds options:
+- `operation: new_component` (with `component_name?`, `new_component?`) on `solid.box`,
+  `solid.cylinder`, `solid.sphere`, `solid.torus`, `solid.cone`, `solid.revolve`,
+  `solid.sweep`, `solid.loft`, `solid.pipe`, `solid.coil` and the new `solid.wedge`: the new
+  body goes into a new component under the active one;
+- `solid.loft` `continuity?: [g0..g3, g0..g3]` for how each end meets its section's
+  extrusion; `solid.split_body` `whole_curves?`; `file.send_to_slicer` sends the bodies of
+  one component as one 3MF object.
+
+Added ids (listed in the registry; only `solid.wedge` and `new_component` were exercised,
+so look the rest up with `sc_commands.py --id ID` first):
+- modeling: `solid.wedge` (20×10×10 with a 10×10 top face gives 1500 mm³),
+  `sketch.dimension_tolerance` (± or fit tolerance on a sketch dimension);
+- 3D annotations (PMI): `annotation.begin`, `.finish`, `.cancel`, `.choices`, `.list`,
+  `.standard`, `annotation.datum.*`, `annotation.frame.*`, `annotation.plane.*`;
+- review markups: `markup.add`, `.edit`, `.delete`, `.list`, `.image`, `.reply`,
+  `.resolve`, `.reject`, `.reopen`, and `view.review`;
+- welds: `weld.status`, `weld.size_up_to`, `weld.symbol.place`;
+- display: `body.triangle_edges` (draws a mesh body's triangle edges).
+
+Plate, bracket (and its `wall` edit), flange, `solid.vertex_chamfer` (998.667 mm³) and the
+gotchas give the same numbers and errors as on 0.57.0.
 
 **Changed in 0.57.0:** the registry grew from 1062 to 1090 ids (28 more). Every id this file
 and the scripts pin is still present. No 0.55.0 copy was left to diff against, so the new

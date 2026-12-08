@@ -1,4 +1,4 @@
-# Recipes (verified on TextureCraft 0.7.0)
+# Recipes (verified on TextureCraft 0.7.2)
 
 `S=<skill>/scripts`. Each spec below was run through `tc_build.py` as written.
 
@@ -78,7 +78,7 @@ python3 $S/tc_export.py out/low_baked.tcraft out/maps --preset "Mesh maps"    # 
 python3 $S/tc_export.py out/low_baked.tcraft out/tex --preset "glTF PBR Metal Roughness" --mesh out/low_textured.glb
 ```
 
-Without the `patch`, 0.7.0 loads the cage but bakes with the distance settings instead
+Without the `patch`, 0.7.0 and 0.7.2 load the cage but bakes with the distance settings instead
 ([bake.md](bake.md#high-poly-onto-low-poly-with-a-cage)). The `--mesh` check re-imports the GLB, compares its triangle count with the low poly, and
 confirms that each material embeds its textures. To be thorough, also run `texturecraft-cli
 new out/low_textured.glb /tmp/check.tcraft`.
@@ -108,11 +108,11 @@ python3 $S/tc_render.py their.tcraft /tmp/their.png --yaw 215 --uv
 Export the material from MaterialCraft first (`mc_export.py IN.mcraft maps/ --mcmat
 wood.mcmat`, see the `materialcraft` skill). Its exposed inputs and presets travel with it.
 
-**This recipe does not run on TextureCraft 0.7.0.** Against materialcraft-cli 0.4.1 the
-`.mcmat` is `version 2` and 0.7.0 wants 3 (`unsupported .mcmat version 2 (expected 3)`); a
-`.mcraft` from MaterialCraft 0.4.1 opens, but its cook fails on macOS with `ulimit: virtual
-memory: cannot modify limit` ([gotchas.md](gotchas.md#materialcraft)), and so does every
-`material.link.*` re-cook. The history below is from 0.6.1.
+**This recipe does not run on TextureCraft 0.7.0 or 0.7.2.** materialcraft-cli 0.5.0
+`publish` now writes the `version 3` `.mcmat` TextureCraft expects (0.4.1 wrote 2, which
+fails with `unsupported .mcmat version 2 (expected 3)`), but `material.load` of it still fails
+on macOS: the cook helper dies with `ulimit: virtual memory: cannot modify limit`
+([gotchas.md](gotchas.md#materialcraft)), and so does every `material.link.*` re-cook. The history below is from 0.6.1.
 
 Verified against materialcraft-cli 0.2.0 to 0.4.1: the `.mcmat` is still `version 2`, but
 TextureCraft 0.6.1 reads `.mcmat` up to `version 1`. `material.load` of it fails with
@@ -124,7 +124,7 @@ patched into `material.json` still loads (a fill layer comes back), but the
 the material: ... invalid Zip archive`, because the cook reads `source.sbs` as a `.mcraft` zip.
 So the workaround is not a supported path, and the steps below could not be run against
 MaterialCraft 0.3.0 to 0.4.1 output. On 0.6.1, export the material from MaterialCraft 0.1.x;
-on 0.7.0 there is no working pairing yet.
+on 0.7.0 and 0.7.2 there is no working pairing yet.
 
 ```json
 {"in": "builtin:crate", "resolution": 1024, "steps": [

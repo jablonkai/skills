@@ -12,9 +12,9 @@ them before their numeric ids exist:
     "wires": [["noise", "lev"], ["noise:output", "blend:mask"], [12, "lev"]],
     "outputs": {"roughness": {"from": "lev", "usage": "Roughness"}},
     "params": [{"node": 13, "param": "out_high", "value": 0.4}],
-    "exposed": [{"id": "rough", "label": "Roughness", "default": 0.5, "min": 0, "max": 1,
-                 "bind": [{"node": "lev", "param": "out_high"}]}],
-    "presets": [{"name": "glossy", "values": {"rough": 0.1}}],
+    "exposed": [{"id": "rough", "label": "Roughness", "default": {"t": "float4", "v": [0.5, 0.5, 0.5, 1]},
+                 "bind": [{"node": "lev", "param": "out_high"}]}],   # levels params are float4
+    "presets": [{"name": "glossy", "values": {"rough": [0.1, 0.1, 0.1, 1]}}],
     "steps": [{"id": "graph.node.base", "params": {"id": "@noise", "tiling": true}}],
     "save": "out.sbs"
   }
@@ -314,18 +314,17 @@ class Builder:
             ok = got and got["source"] == want_src and got["usage"] == m.USAGES[m.usage_index(o.get("usage", "Any"))]
             (checks if ok else fails).append("output %s <- %s (%s)" % (ident, o["from"], got and got["usage"]))
         exposed = {e["id"] for e in g.get("exposed", [])}
-        bound = {(n["id"], k): v for n in g["nodes"] for k, v in n.get("bindings", {}).items()}
+        bound = {(n["id"], k): v for n in g["nodes"] for k, v in m.bindings(n).items()}
         for e in self.spec.get("exposed", []):
             (checks if e["id"] in exposed else fails).append("exposed %s" % e["id"])
             binds = e.get("bind", [])
             for b in binds if isinstance(binds, list) else [binds]:
                 ok = bound.get((self.ref(b["node"]), b["param"])) == e["id"]
                 (checks if ok else fails).append(
-                    "bind %s -> %s.%s (0.4.1 does not save bindings in .sbs)" % (e["id"], b["node"], b["param"]))
+                    "bind %s -> %s.%s" % (e["id"], b["node"], b["param"]))
         presets = {p["name"] for p in g.get("presets", [])}
         for pr in self.spec.get("presets", []):
-            (checks if pr["name"] in presets else fails).append(
-                "preset %s (0.4.1 does not save presets in .sbs)" % pr["name"])
+            (checks if pr["name"] in presets else fails).append("preset %s" % pr["name"])
         cook_args = ["cook", out, "--full"]
         if self.spec.get("graph") is not None:
             cook_args += ["--graph", str(self.spec["graph"])]
