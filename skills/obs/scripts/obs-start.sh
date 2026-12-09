@@ -28,7 +28,7 @@ while [ $# -gt 0 ]; do
     esac
 done
 
-if bash "$HERE/obs-run.sh" --ping 2>/dev/null | grep -q '"ok": true'; then
+if grep -q '"ok": true' < <(bash "$HERE/obs-run.sh" --ping 2>/dev/null); then
     [ ${#obs_args[@]} -eq 0 ] || echo "note: OBS is already running; launch flags ignored" >&2
     bash "$HERE/obs-run.sh" --ping
     exit 0
@@ -61,7 +61,7 @@ esac
 echo "launching OBS, waiting for obs-websocket ..." >&2
 for _ in $(seq 1 60); do
     out=$(bash "$HERE/obs-run.sh" --ping 2>/dev/null || true)
-    if printf '%s' "$out" | grep -q '"ok": true'; then
+    if grep -q '"ok": true' <<<"$out"; then
         printf '%s\n' "$out"
         exit 0
     fi

@@ -37,7 +37,7 @@ while IFS= read -r bin; do
   filters=$("$bin" -hide_banner -filters 2>/dev/null | awk '{print $2}')
   encoders=$("$bin" -hide_banner -encoders 2>/dev/null | awk '{print $2}')
   have() {
-    if printf '%s\n' "$2" | grep -qx "$1"; then
+    if grep -qx "$1" <<<"$2"; then
       printf '%s ' "$1"
     fi
   }
@@ -57,6 +57,6 @@ probe=$(dirname "$DEFAULT")/ffprobe
 [[ -x "$probe" ]] || probe=$(command -v ffprobe || true)
 echo "ffprobe: ${probe:-MISSING}"
 echo "default: $DEFAULT"
-if ! "$DEFAULT" -hide_banner -filters 2>/dev/null | awk '{print $2}' | grep -qx subtitles && [[ $full_seen == 0 ]]; then
+if ! grep -qx subtitles < <("$DEFAULT" -hide_banner -filters 2>/dev/null | awk '{print $2}') && [[ $full_seen == 0 ]]; then
   echo "note: no build with libass — subtitle burn-in and drawtext need: brew install ffmpeg-full (keg-only, no conflict)"
 fi

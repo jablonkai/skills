@@ -25,7 +25,7 @@ check() {
   echo "$out"
   soffice=$(sed -n 's/^soffice: //p' <<<"$out")
   if pgrep -f "$(dirname "$soffice")/soffice" >/dev/null 2>&1; then
-    if pgrep -fl "$(dirname "$soffice")/soffice" | grep -qv UserInstallation; then
+    if grep -qv UserInstallation < <(pgrep -fl "$(dirname "$soffice")/soffice"); then
       echo "user instance: running (fine — the skill uses its own profile)"
     fi
     if pgrep -f "libreoffice-skill" >/dev/null 2>&1 || pgrep -f "UserInstallation=file://$(profile)" >/dev/null 2>&1; then
