@@ -12,8 +12,8 @@ JSON lines only, so a web page cannot talk to it. `stop` never touches a WordCra
 user opened themselves; unsaved changes in the stopped instance are lost, so save first.
 State lives in $TMPDIR/wordcraft-skill-live.json.
 
-wordcraft-cli 0.20.0 and 0.20.1 refuse `mcp --connect` and 0.20.2 ignores it, so an instance
-started here cannot be driven through the CLI (upstream #3695, #5819). 0.20.2 reaches the
+wordcraft-cli 0.20.0 and 0.20.1 refuse `mcp --connect` and 0.20.2-0.21.0 ignore it, so an instance
+started here cannot be driven through the CLI (upstream #3695, #5819). 0.20.2+ reaches the
 open window only through plain `mcp` with ArtCraft Launcher › Settings › AI agents on.
 """
 import argparse

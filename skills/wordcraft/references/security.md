@@ -17,7 +17,7 @@
 
 **Unreachable through the CLI since 0.20.0:** `wordcraft-cli mcp --connect` was refused in 0.20.0
 and 0.20.1 (upstream #3695, #5819) and is ignored since 0.20.2, so nothing below can be
-reached. The notes were last verified on 0.19.1. In 0.20.2 the open app is driven only
+reached. The notes were last verified on 0.19.1. Since 0.20.2 (still in 0.21.0) the open app is driven only
 through plain `mcp` while the person has turned on ArtCraft Launcher › Settings › AI
 agents, confined to the app's agent folder; that is the person's switch, not the skill's,
 and the skill's sessions pass `--headless` so they never reach the open window.

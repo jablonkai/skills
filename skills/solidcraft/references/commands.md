@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.58.0)
+# Command ids by task (pinned to 0.59.0)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.58.0, which
-has 1124 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.59.0, which
+has 1132 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed schema, where there is one;
@@ -29,7 +29,27 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Files | `file.new`, `file.save`, `file.save_as`, `file.export` (or `file.export_step`/`_stl`/`_3mf`/`_obj`, new in 0.30.0, which fix the format whatever the extension; `file.export_sdf` writes a Gazebo model folder), `file.package` (new in 0.54.0: the design and every design it links as one `.sc`), `file.save_mesh`, `file.insert_step`, `file.insert_mesh`, `sketch.export_dxf`, `file.send_to_slicer` | `export {path, format?, bodies?, quality?}` |
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
-| Components | `component.create`, `component.activate`, `component.move_bodies`, `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+| Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.59.0:** the registry grew from 1124 to 1132 ids (8 more, none removed),
+diffed against the 0.58.0 dump. Every id this file and the scripts pin is still present.
+18 signatures changed; for the pinned ids the change only adds options:
+- `solid.extrude`, `solid.rib`, `solid.web` `whole_curves?` (default true: one face per
+  spline or ellipse); `solid.mirror` `components: [names]` mirrors whole components (see
+  `component.mirror`); `sheet.flange` `profile?` (a closed sketch as the flange outline);
+- `edit.restore_checkpoint` `keep?` (true keeps that checkpoint and later ones to return
+  to again); `drawing.check` also reports `records`.
+
+Added ids (only `component.mirror` and `annotation.check` were exercised, so look the
+rest up with `sc_commands.py --id ID` first):
+- `component.mirror {components, plane, as?: instance|opposite_hand}`: a 10×5×5 box in a
+  new component mirrored on `YZ` gives a second `Part:2` occurrence (250 mm³ in all);
+- `annotation.check` (what the 3D annotations lack, with a fix per finding);
+- sheet-metal bend notes: `sheet.bend_notes.add`, `bend_note.list`, `.place`, `.delete`;
+- `assemble.begin`, `assemble.finish` (interactive drag mode in the app).
+
+Plate, bracket (and its `wall` edit), flange, `solid.wedge` (1500 mm³), `new_component`
+and the gotchas give the same numbers and errors as on 0.58.0.
 
 **Changed in 0.58.0:** the registry grew from 1090 to 1124 ids (34 more, none removed),
 diffed against the 0.57.0 standalone copy. Every id this file and the scripts pin is still

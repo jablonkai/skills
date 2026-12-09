@@ -1,6 +1,6 @@
-# photocraft-cli reference (0.24.3)
+# photocraft-cli reference (0.24.4)
 
-Verified against `photocraft-cli 0.24.3 (618d1b938, 2026-12-07)`; its help is unchanged from 0.24.1. Every subcommand prints
+Verified against `photocraft-cli 0.24.4 (62a9c809d, 2026-12-08)`; its help is unchanged from 0.24.1. Every subcommand prints
 its own help with `photocraft-cli <sub> --help`; a flag the subcommand doesn't take is
 an error. The CLI is the trusted local route: unlike `serve`, MCP and the desktop
 control port, it may use ordinary filesystem paths.
@@ -21,8 +21,8 @@ The format flags, shared by `run`, `convert` and `batch`: `--tiff-layers`,
 `--tiff-compression none|lzw|zip`, `--jpeg-format baseline|optimized|progressive`,
 `--tga-bits 24|32`, `--dpx-bits 8|10|12|16`, `--dds-compression none|bc1|bc2|bc3`,
 `--dds-mipmaps`.
-Further flags seen in 0.24.3 help: `--metadata all|none|scrub` (flat exports embed the XMP packet
-by default; `scrub` also drops EXIF and is refused for PSD/PSB/.pcraft output, verified on 0.24.3), `--tiff-transparency on|off`, `--tiff-pyramid`, `--no-maximize-compatibility`
+Further flags seen in 0.24.4 help: `--metadata all|none|scrub` (flat exports embed the XMP packet
+by default; `scrub` also drops EXIF and is refused for PSD/PSB/.pcraft output, verified on 0.24.4), `--tiff-transparency on|off`, `--tiff-pyramid`, `--no-maximize-compatibility`
 (layered PSD without the merged image), `--pcraft-full-composite`, `--gpu`/`--no-gpu`,
 `--approve-high-memory` (PSD/PSB imports), and for `convert` `--pdf-dpi`, `--pdf-pages`
 and `--pdf-editable` (experimental). Not exercised by this skill.
@@ -87,7 +87,7 @@ photocraft-cli batch --actions <actions.json | set.atn> [--action <name>] \
   (0.21.0), which puts every result straight into `--out`, so same-named files in
   subfolders overwrite each other: add `--naming '{serial}-{name}.{ext}'` (tokens `{name}`,
   `{serial}`, `{date}`, `{ext}`; `--start-serial N`; a template without `{ext}` writes
-  files with no extension, verified on 0.24.3) or use `file.automate.batch` with
+  files with no extension, verified on 0.24.4) or use `file.automate.batch` with
   `"includeSubfolders": true` plus `namingComponents` to keep the tree (see
   [recipes.md](recipes.md#folder-batch-resize-sharpen-convert)). The output keeps the
   base name and takes the `--format` extension. `--stop-on-error` halts at the first
@@ -126,7 +126,7 @@ to it. Droplet `quality` is **0..12** (Photoshop's JPEG scale), not 1..100.
 photocraft-cli commands [--json] [--filter <text>] [<id>]
 ```
 
-The engine registry: 1037 commands in 0.24.3. `--filter` matches the id and label. The
+The engine registry: 1037 commands in 0.24.4. `--filter` matches the id and label. The
 list shows no params; `--json`, or an exact id (`photocraft-cli commands file.new`, which
 prints its label, menu and `params` signature), does. `scripts/pc_inspect.py commands
 <words…>` shows the signatures of every match. That's the source of truth
@@ -151,7 +151,7 @@ photocraft-cli mcp [--headless] [--when-closed launch|headless|error] \
   [--automation-read-root <dir>] [--automation-write-root <dir>]
 ```
 
-An MCP server on stdio. In 0.24.3 it drives the open PhotoCraft window when the person has
+An MCP server on stdio. In 0.24.4 it drives the open PhotoCraft window when the person has
 allowed agents (ArtCraft Launcher › Settings › AI agents), otherwise it runs headless;
 `--headless` forces headless, `--when-closed` picks what happens while the app is closed,
 and `--bridge` targets an app started with `--control <port>`. The skill doesn't need it:
