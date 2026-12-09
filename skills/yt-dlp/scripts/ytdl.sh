@@ -26,7 +26,7 @@ if [[ "$real" == */Cellar/* ]]; then
   method=brew; update="brew update && brew upgrade yt-dlp"
 elif [[ "$real" == */pipx/* ]]; then
   method=pipx; update="pipx upgrade yt-dlp"
-elif head -c 200 "$real" 2>/dev/null | head -n 1 | grep -q python; then
+elif grep -q python < <(head -c 200 "$real" 2>/dev/null | head -n 1); then
   method=pip; update="python3 -m pip install -U 'yt-dlp[default]'"
 else
   method=binary; update="$BIN -U"
