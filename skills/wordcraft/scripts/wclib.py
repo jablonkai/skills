@@ -13,7 +13,7 @@ import sys
 import tempfile
 import zipfile
 
-PINNED_VERSION = "0.20.2"
+PINNED_VERSION = "0.21.0"
 PLACEHOLDER = re.compile(r"\{\{\s*([^{}]+?)\s*\}\}")
 
 

@@ -1,6 +1,6 @@
-# wordcraft-cli reference (0.20.2)
+# wordcraft-cli reference (0.21.0)
 
-All behaviour below was verified against wordcraft-cli 0.20.2 on macOS. `-h` on any
+All behaviour below was verified against wordcraft-cli 0.21.0 on macOS. `-h` on any
 subcommand prints this same global help; there is no per-command help and no `describe`.
 
 ## Subcommands
@@ -13,10 +13,10 @@ subcommand prints this same global help; there is no per-command help and no `de
 | `inspect FILE` | Structure JSON (below) |
 | `render FILE OUT.png [--page N] [--scale S] [--strict]` | One page to PNG. Pages are 1-based; scale is px per pt (default 2). `--strict` as for `convert` |
 | `run [--file F \| --template T] [--script FILE\|-] --cmd 'id={json}' … [--save OUT …] [--page N] [--scale S] [--print] [--author NAME]` | Runs commands headless, then saves. `--save` repeats (0.20.0+). `--print` prints each command's result. A PNG save uses `--page` (default 1) and `--scale` (default 2) |
-| `commands [--json]` | The registry (679 ids). Filter it with `scripts/wc_commands.py` |
+| `commands [--json]` | The registry (685 ids in 0.21.0). Filter it with `scripts/wc_commands.py` |
 | `parity [--markdown]` | Feature-catalogue coverage |
 | `validate FILE [--json]` | Structural integrity check of a .docx package. Exit 0 pass, 1 fail, 2 incomplete, 3 usage/IO. `--json` gives `verdict`, `findings`, `checks_run` |
-| `mcp --automation-read-root DIR --automation-write-root DIR [--author NAME]` | MCP server on stdio with a headless session. Both roots are required since 0.20.0; `--connect HOST:PORT` (bridge to the app) is refused |
+| `mcp --automation-read-root DIR --automation-write-root DIR [--author NAME]` | MCP server on stdio with a headless session. Both roots are required since 0.20.0 (also with `--headless`); `--connect HOST:PORT` is ignored (see below) |
 | `zotero <command> FILE …` | Zotero citation commands (needs Zotero running) |
 
 Password-protected files take `--password-file PATH` or `WORDCRAFT_PASSWORD`. A
@@ -56,7 +56,7 @@ blocks[]      {index, type: paragraph|table, style, text, len,
                table: rows, cols, cells [[text]]}
 parts[]       {id, kind: header|footer|comment|footnote|…, text}
 sections[]    {endBlock, props {pageW, pageH, margins…, headers {default, even, first: part id}, footers {…}}}
-comments, pages, words, trackChanges, properties, selection
+comments, pages, words, trackChanges, properties, selection, canUndo, canRedo, defaultLanguage
 ```
 
 - Run offsets are bytes. Convert with `len(text[:i].encode())`.
@@ -79,12 +79,14 @@ header part 1. Story-scoped commands (`references.updateFields` without `all`, a
 | `batch` | `commands: [{command, params}]`, `keepGoing` |
 | `new_document` | `template: blank\|sample\|letter\|resume\|report` |
 | `open_document` | `path`, `password` |
-| `save_document` | `path` |
-| `type_text` | `text` |
+| `save_document` | `path` (omit: save in place) |
+| `type_text` | `text`, `paragraphs` (true: each line a paragraph, one undo step) |
 | `select_text` | `text`, `occurrence` (1-based) |
 | `get_text` | none |
 | `inspect_document` | none |
-| `render_page` | `page`, `scale` |
+| `render_page` | `page`, `scale` (px per pt, default 1) |
+| `insert_table` | `values` (rows of equal length, max 1000 × 63), `header`, `style` (default GridTable1Light): a filled table in one call, as `insert.spreadsheet`; the caret stays in cell (0,0), so `caret.docEnd` before typing on |
+| `parity` | none: command coverage of the feature catalogue |
 | `list_documents` | none: open documents with `id`, `title`, `path`, `dirty`, `active` (0.20.2) |
 | `agent_folders` | none: `read_folder` / `write_folder` the session may use (headless: the two roots) |
 | `screenshot`, `click`, `key`, `ui_inspect` | open app only (AI agents route below) |
@@ -92,5 +94,5 @@ header part 1. Story-scoped commands (`references.updateFields` without `all`, a
 - File access is confined to `--automation-read-root` / `--automation-write-root`. Since 0.20.0 both must be given, or `mcp` exits at once (`give both --automation-read-root DIR and --automation-write-root DIR`); the same folder may be both. A path outside a root is refused with `automation path rejected`.
 - `scripts/wc_session.py` is a ready client.
 - Since 0.20.2 a session can hold several documents: `new_document` / `open_document` open another beside the first, `list_documents` lists them, and `doc: ID` on `execute`, `batch`, `type_text`, `select_text`, `get_text`, `inspect_document`, … targets one. `file.closeDocument {"id"?, "force"?}` closes one (unsaved changes are an error without `force`).
-- **Open-app route (0.20.2):** plain `mcp` drives the open WordCraft window while the person has turned on ArtCraft Launcher › Settings › AI agents, working in the app's agent folder (File › Options › Agents); `--when-closed launch|headless|error` decides what happens while the app is closed. `--headless` forces a headless session whatever that setting says, so `wclib.Session` always passes it. Not verified here (the setting was off, and plain `mcp` then behaves as headless, roots required).
-- `--connect HOST:PORT` is deprecated and ignored since 0.20.2: it prints a warning and the address is not used. 0.20.0 and 0.20.1 refused it; up to 0.19.1 it bridged to an app started with `--control`.
+- **Open-app route (0.20.2+):** plain `mcp` drives the open WordCraft window while the person has turned on ArtCraft Launcher › Settings › AI agents, working in the app's agent folder (File › Options › Agents); `--when-closed launch|headless|error` decides what happens while the app is closed. `--headless` forces a headless session whatever that setting says, so `wclib.Session` always passes it. Not verified here (re-checked on 0.21.0: the setting was off, and plain `mcp` then behaves as headless, roots required).
+- `--connect HOST:PORT` is deprecated and ignored since 0.20.2: it prints a warning and the address is not used; 0.21.0 warns that it "will be removed in the next release", so expect a usage error after that. 0.20.0 and 0.20.1 refused it; up to 0.19.1 it bridged to an app started with `--control`.

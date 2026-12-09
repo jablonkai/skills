@@ -1,4 +1,4 @@
-# Gotchas (WordCraft 0.20.2)
+# Gotchas (WordCraft 0.21.0)
 
 Each of these was hit while building or testing this skill. Most fail **silently**: the
 command succeeds and the document is wrong.
@@ -24,7 +24,9 @@ command succeeds and the document is wrong.
 - **Special codes are on by default** in `with`:
   - `^p` becomes a paragraph break;
   - `^&` re-inserts the found text (so `{{item}}` comes back);
-  - `^^` becomes `^`.
+  - `^^` becomes `^`;
+  - with AutoFormat smart quotes on (the default), `"` and `'` go in curly (`Say "hi"`
+    becomes `Say “hi”`), as typing does.
 
   Literal data needs `"special": false`.
 - Placeholders split across differently formatted runs (`{{na` plain + `me}}` italic)
@@ -41,9 +43,10 @@ command succeeds and the document is wrong.
   still the one verified end to end. Open a Normal paragraph first: `caret.docStart`,
   `text.newParagraph`, `caret.up`, `para.style Normal`, then `references.toc`.
 - A TOC after edits needs `references.updateFields {"all": true}` (or
-  `convert --update-fields`). Otherwise it shows stale entries. In 0.20.2 (as in 0.19.1)
-  `references.toc` lists the headings that exist when it is inserted, but none added
-  later, and a TOC inserted before any heading stays empty. `updateFields`
+  `convert --update-fields`). Otherwise it shows stale entries: `references.toc` lists the headings that exist when
+  it is inserted, and a TOC inserted before any heading shows only "Contents". In
+  0.21.0 `updateFields {"all": true}` (and `convert --update-fields`) then adds headings
+  written later and fills a TOC inserted first. `updateFields`
   without `all` updates only the caret's story.
 
 ## Review
@@ -53,6 +56,9 @@ command succeeds and the document is wrong.
   the engine: `wordcraft-cli run --file F --cmd review.changes --cmd review.comments --print`
   lists every revision and comment with author, date, text and position.
 - Without `--author` (or `file.setAuthor`) every mark is by "WordCraft User".
+- Revision dates in `document.xml` are local time with a `Z`, as Word writes them, so
+  `wc_verify.py` can show them an hour or more off from `review.changes` (true UTC) and
+  from the comment dates.
 - Track changes must be **on before** the edit. Turning it on afterwards marks nothing.
 - `text.newParagraph` under tracking adds an empty `w:ins` for the paragraph mark, plus
   one with the text. Both are by the author, as Word does it.

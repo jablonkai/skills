@@ -1,6 +1,6 @@
-# Engine commands most tasks need (pinned to 0.24.3)
+# Engine commands most tasks need (pinned to 0.24.4)
 
-The registry has 1037 commands (0.24.2 added `select.brush`, `edit.importProfile` and `file.scripts.loadMultipleDicomFiles`, which always errors; 0.24.3 added `paint.transformSymmetry`, `paint.symmetryHide` and `paint.symmetryLastUsed`, and `paint.setSymmetry` gained `radial`/`mandala` modes with `axes`). This table pins the ids that were exercised for this
+The registry has 1037 commands (0.24.2 added `select.brush`, `edit.importProfile` and `file.scripts.loadMultipleDicomFiles`, which always errors; 0.24.3 added `paint.transformSymmetry`, `paint.symmetryHide` and `paint.symmetryLastUsed`, and `paint.setSymmetry` gained `radial`/`mandala` modes with `axes`; 0.24.4 added no ids). This table pins the ids that were exercised for this
 skill. For anything else, look it up instead of guessing an id:
 
 ```sh
@@ -54,7 +54,7 @@ is the default.
 |---|---|
 | `type.create` | `x`, `y` (**baseline** of point text), `text`, `box` [x,y,w,h] for paragraph text, `name`, `font`, `size` pt (**default 12**), `color` #rrggbb, `align` → `{layer, bounds [x0,y0,x1,y1]}` |
 | `type.edit` | `layer`, `text` (replace all, styles kept), `replace {start,end,text}`, `runs` |
-| `edit.findAndReplaceText` | `find`, `replace`, `action` changeAll, `allLayers` |
+| `edit.findAndReplaceText` | `find`, `replace`, `action` changeAll, `allLayers`; with `allLayers` false, `layers` [id] limits it to those text layers (verified on 0.24.4); also `ignoreAccents`, `wholeWord`, `caseSensitive` |
 | `layer.newFillLayer.solidColor` | `color`; fills the active selection, or the whole canvas when there is none |
 | `layer.newFillLayer.gradient` | `from`, `to`, `angle`, `style` linear\|radial\|… |
 | `shape.create` | `kind` rect\|roundedRect\|ellipse\|polygon\|star\|line, `rect` [x,y,w,h], `radii`, `fill`, stroke keys |
@@ -101,7 +101,7 @@ These act on the active pixel layer. On a Smart Object they become smart filters
 | `layerComp.apply` | `comp` id\|name. an unknown name fails with `no layer comp named …` (0.10.0+); a typed `{"index": n}` (one-based, 0.20.1+) that is out of range does nothing and replies `unchanged: true` |
 | `layerComp.update` | `comp` id\|name\|"*", `what` all\|visibility\|position\|appearance |
 | `layerComp.list` | → `{comps, lastApplied}` |
-| `file.export.layerCompsToFiles` | `dir`, `format` png\|png8\|png24\|jpg\|psd\|tiff\|tga\|bmp\|pdf (0.24.2; an unknown type errors and writes nothing), `prefix`, `comps` [id], `tiffLayers` (default true; false writes a flat TIFF), `index` (default true; false names files `<prefix>_<comp>.<ext>`, verified on 0.24.3). Files are named `<prefix>_NNNN_<comp>.<ext>`. `dir` must exist: a missing one fails with `Destination does not exist` and is not created (CLI `run` only) |
+| `file.export.layerCompsToFiles` | `dir`, `format` png\|png8\|png24\|jpg\|psd\|tiff\|tga\|bmp\|pdf (0.24.2; other formats the encoder writes, such as `gif`, work too, verified on 0.24.4; an unknown type errors and writes nothing), `prefix`, `comps` [id], `tiffLayers` (default true; false writes a flat TIFF), `index` (default true; false names files `<prefix>_<comp>.<ext>`, verified on 0.24.3). Files are named `<prefix>_NNNN_<comp>.<ext>`. `dir` must exist: a missing one fails with `Destination does not exist` and is not created (CLI `run` only) |
 | `file.export.layersToFiles` | `dir`, `format`, `prefix`, `visibleOnly` (CLI `run` only; in serve use `doc.exportLayers`) |
 | `image.variables.define` | `defs: [{name, layer: <numeric id>, type: textReplacement\|visibility\|pixelReplacement}]` (**names are refused here**) |
 | `file.import.variableDataSets` | `path` (CSV), `delimiter`. Header = variable names; a first column headed **`dataSet`** names each set |

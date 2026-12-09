@@ -66,4 +66,4 @@ Each script starts one `solidcraft-cli mcp --headless` child (the app's copy sho
 exits, on success, on an error, on Ctrl-C, SIGTERM or SIGHUP, and at interpreter exit.
 The order is EOF on stdin, then terminate, then kill (`sclib.Session.close`). A script
 killed with SIGKILL cannot clean up, but its child gets EOF on stdin and exits on its
-own once its current call ends. Checked against 0.58.0: no headless server was left after any of those exits.
+own once its current call ends. Checked against 0.59.0: no headless server was left after any of those exits.

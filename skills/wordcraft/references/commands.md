@@ -1,6 +1,6 @@
-# Command ids by task (pinned to WordCraft 0.20.2)
+# Command ids by task (pinned to WordCraft 0.21.0)
 
-These are the ids this skill uses, checked against the 0.20.2 registry (680 ids: 0.20.1 plus `view.textSmoothing`). Look anything
+These are the ids this skill uses, checked against the 0.21.0 registry (685 ids, up from 680 in 0.20.2; every id below kept its params). Look anything
 else up rather than guessing. Names follow the ribbon, but not always the obvious way:
 it is `format.bold`, not `font.bold`.
 
@@ -10,7 +10,7 @@ python3 $S/wc_commands.py --prefix references.
 python3 $S/wc_commands.py --id edit.replaceAll   # full params
 ```
 
-In a session, `list_commands {"query": "…"}` does the same. In 0.20.2 the largest
+In a session, `list_commands {"query": "…"}` does the same. In 0.21.0 the largest
 namespaces are `para`, `table`, `insert`, `format`, `view`, `review`, `edit`, `file`,
 `outline`, `references`, `text` and `mailings`.
 0.15.0 added `proof.packs`, `proof.installPack {"locale"}` and `proof.removePack`
@@ -33,7 +33,7 @@ the app by the user).
 
 | Id | Params |
 |---|---|
-| `edit.replaceAll` | `{"text", "with", "matchCase"?, "wholeWord"?, "wildcards"?, "regex"?, "special"?}`. Since 0.20.2 replaces in the body, headers, footers, notes and text boxes; up to 0.20.1 the caret's story only. `special` defaults to true, so `^p ^t ^&` in `with` are expanded. Pass `false` for literal values |
+| `edit.replaceAll` | `{"text", "with", "matchCase"?, "wholeWord"?, "wildcards"?, "regex"?, "special"?}`. Since 0.20.2 replaces in the body, headers, footers, notes and text boxes; up to 0.20.1 the caret's story only. `special` defaults to true, so `^p ^t ^&` in `with` are expanded and, with AutoFormat smart quotes on, `"` and `'` in `with` go in curly. Pass `false` for literal values |
 | `edit.find` / `edit.findNext` | same options; selects the match |
 
 ## Formatting and styles
@@ -49,6 +49,7 @@ the app by the user).
 | `styles.list` | none |
 | `styles.copyFrom` | `{"path", "styles": [names]}` |
 | `insert.table` | `{"rows", "cols", "style"?}`. The caret lands in cell (0,0); `text.tab` moves to the next cell |
+| `insert.spreadsheet` | `{"values": [[cell…]…], "header"?, "style"?}` (or `"csv"`): a filled table in one command, max 1000 rows × 63 columns, default style GridTable1Light; the caret stays in cell (0,0) |
 
 ## Headers, footers and sections
 
