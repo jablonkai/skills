@@ -3,12 +3,12 @@ name: materialcraft
 description: 'Automate MaterialCraft, the Substance Designer-style procedural material app, headless with materialcraft-cli: .sbs packages from a template (empty, pbr, atomics) or a node graph built from a spec (primitive nodes, pixel-processor function graphs, filters, normal, outputs), exposed inputs and presets with --set/--preset variants, edits to existing graphs, tileable PBR map export as PNG/EXR/TGA/WebP at 8/16/32-bit with a name pattern or as MaterialX, .mcmat publishing for TextureCraft, 3D and 2D renders with a seam check, read back. Use when the user mentions MaterialCraft, materialcraft-cli, .sbs, .mcraft or .mcmat, or wants a procedural tileable material authored as a node graph: "make a tileable striped wood material", "expose a tint colour and export a red variant", "export the PBR maps as 16-bit PNG". Not for painting materials onto a mesh or baking (texturecraft), Blender shader nodes (blender), or editing 2D texture images (imagemagick, gimp, krita).'
 summary: "automate MaterialCraft headless with materialcraft-cli — procedural .sbs material graphs from a node spec or the pbr template, primitive nodes and pixel-processor function graphs, exposed inputs, graph edits, tileable PBR map export in any format and bit depth with a seam check, .mcmat hand-off to TextureCraft, 3D and 2D renders, info and cook read-back verified"
 category: 3d
-compatibility: "Built for MaterialCraft 0.5.0 and materialcraft-cli 0.5.0 (c913d46) on macOS (CPU renders, no GPU needed), Python 3.9+; .mcmat is now version 3, which TextureCraft 0.7.2 (49d74b4) accepts but cannot cook on macOS (its cook helper runs ulimit -v, which macOS refuses). Pre-1.0, so command and node ids may change."
+compatibility: "Built for MaterialCraft 0.5.0 and materialcraft-cli 0.5.0 (c913d46) on macOS (CPU renders, no GPU needed), Python 3.9+; .mcmat is now version 3, which TextureCraft 0.7.2 and 0.7.3 (ba45386) accept but cannot cook on macOS (its cook helper runs ulimit -v, which macOS refuses). Pre-1.0, so command and node ids may change."
 risk: low
 tags: [materialcraft, procedural, materials, pbr, node-graph, tileable, headless]
 license: GPL-3.0-only
 metadata:
-  version: "3.0.0"
+  version: "3.0.1"
   author: "Tamás Jablonkai"
 ---
 
@@ -38,7 +38,7 @@ materialcraft-cli --version     # materialcraft-cli 0.5.0 (c913d46 2026-12-07); 
 | What a package holds, and does it cook | `scripts/mc_inspect.py IN.sbs` (`--params` for values, `--graph N` for another graph) |
 | PBR maps, checked | `scripts/mc_export.py IN.sbs DIR --format png --depth 16 --pattern '$(graph)_$(identifier)' [--set id=v]` |
 | MaterialX (`material.mtlx` + baked maps) | `materialcraft-cli export IN.sbs DIR --profile materialx` ([export.md](references/export.md)) |
-| `.mcmat` for TextureCraft (version 3; **TextureCraft 0.7.2 cannot cook it on macOS**, [export.md](references/export.md)) | `scripts/mc_export.py IN DIR --mcmat OUT.mcmat --texturecraft-check` or `materialcraft-cli publish IN.sbs OUT.mcmat --graph 0` |
+| `.mcmat` for TextureCraft (version 3; **TextureCraft 0.7.3 still cannot cook it on macOS**, [export.md](references/export.md)) | `scripts/mc_export.py IN DIR --mcmat OUT.mcmat --texturecraft-check` or `materialcraft-cli publish IN.sbs OUT.mcmat --graph 0` |
 | Look at it / variants / tiling | `scripts/mc_render.py IN OUT.png --scene sphere --hq`, `--variants wear=0,0.5,1`, `--tile 3`, `--seam` |
 | One command, one-off | `materialcraft-cli run IN ID 'JSON' -o OUT.sbs` (no `-o`, nothing is saved) |
 | Find a node, its ports and params | `materialcraft-cli nodes --filter WORD` / `--category Noises` ([nodes.md](references/nodes.md)) |
@@ -126,7 +126,7 @@ library only, full `--help` each. They find the CLI (`MATERIALCRAFT_CLI`, then P
 - **The CLI appends `.sbs`** to any save path that is not `.sbs` or `.mcraft` (`t.foo` becomes
   `t.foo.sbs`). `.mcraft` is written again since 0.3.0, as a zip holding one `package.sbs`; since 0.5.0 it keeps
   bindings and presets too. Write `.sbs` unless the user wants a single file.
-- **`.mcmat` is version 3: the source graph and its interface, no baked maps.** TextureCraft 0.7.2 accepts
+- **`.mcmat` is version 3: the source graph and its interface, no baked maps.** TextureCraft 0.7.2 and 0.7.3 accept
   it but its cook helper runs `ulimit -v`, which macOS refuses, so `material.load` and `--texturecraft-check` fail.
 - **TIFF export is gone in 0.5.0** (`unknown format tif`); formats are png, jpg, tga, bmp, webp, exr, hdr.
 - **`render --view 2d --tiling N` does not repeat anything** in 0.5.0 (the PNG is identical to
@@ -151,6 +151,6 @@ live route only when the user wants their open document changed, and read
 - [references/nodes.md](references/nodes.md): node categories, the core nodes with ports and params, library lookup.
 - [references/recipes.md](references/recipes.md): graph from scratch, template tint insert, weathering, multi-output nodes, fixing tiling.
 - [references/exposed.md](references/exposed.md): exposed inputs, bindings, presets, `--set` variants, parameter functions.
-- [references/export.md](references/export.md): formats and depths, pattern tokens, MaterialX, `.mcmat` v3 and the TextureCraft hand-off (fails on macOS with TextureCraft 0.7.2).
+- [references/export.md](references/export.md): formats and depths, pattern tokens, MaterialX, `.mcmat` v3 and the TextureCraft hand-off (fails on macOS with TextureCraft 0.7.2 and 0.7.3).
 - [references/gotchas.md](references/gotchas.md): silent failures and surprises.
 - [references/security.md](references/security.md): file access, `serve`/`mcp` and the app's control channel.

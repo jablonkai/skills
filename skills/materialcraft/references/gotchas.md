@@ -24,7 +24,7 @@
 | `render --view 2d` of a node that cooks black | A black PNG, exit 0 | Read the PNG; `mc_render.py` reports flat images |
 | `cook` without `--full` | 0.4.1 showed nodes cooked at open time as `cached: true`, `ms: 0`; 0.5.0 re-cooks them (`cached: false`) | Keep `--full` when the cook report is your check |
 | `cook` with `--size`, `--preset` or `--input` | Prints `outputs` with means instead of the per-node report (no `nodes`, no per-node `error`) | Use `--full` for errors, `--size 64` for variant colours |
-| `.mcmat` into TextureCraft 0.7.2 on macOS | `MaterialCraft cook failed ... ulimit: virtual memory: cannot modify limit` | No fix on our side; hand over the `.sbs` or exported maps (export.md) |
+| `.mcmat` into TextureCraft 0.7.2-0.7.3 on macOS | `MaterialCraft cook failed ... ulimit: virtual memory: cannot modify limit` | No fix on our side; hand over the `.sbs` or exported maps (export.md) |
 
 ## Commands that need a selection
 

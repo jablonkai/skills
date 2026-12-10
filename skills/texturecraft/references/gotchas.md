@@ -1,6 +1,6 @@
-# Gotchas (TextureCraft 0.7.2)
+# Gotchas (TextureCraft 0.7.3)
 
-Each of these was reproduced against texturecraft-cli 0.7.2 unless marked fixed.
+Each of these was reproduced against texturecraft-cli 0.7.3 unless marked fixed.
 
 ## Silent failures
 
@@ -67,7 +67,7 @@ Each of these was reproduced against texturecraft-cli 0.7.2 unless marked fixed.
 - The normal format isn't in `info`, and `textureSet.settings` returns `null`. Read
   `normal_format` from `project.json` in the zip (`tc_inspect.py` does).
 - Export file names use `$mesh`, which is `mesh` for any imported file.
-- TGA exports are RLE-compressed (image type 10 for colour, 11 for greyscale maps, still in 0.7.2), which Pillow can't decode
+- TGA exports are RLE-compressed (image type 10 for colour, 11 for greyscale maps, still in 0.7.3), which Pillow can't decode
   ("buffer overrun", last seen in 0.6.1). Read them with ImageMagick (`magick in.tga out.png`)
   or `sips`.
 
@@ -99,11 +99,11 @@ Each of these was reproduced against texturecraft-cli 0.7.2 unless marked fixed.
 
 ## MaterialCraft
 
-- **TextureCraft 0.7.0 and 0.7.2 want `.mcmat` version 3.** MaterialCraft 0.4.1 wrote 2, and
+- **TextureCraft 0.7.0 to 0.7.3 want `.mcmat` version 3.** MaterialCraft 0.4.1 wrote 2, and
   `material.load` of it fails with `unsupported: unsupported .mcmat version 2 (expected 3).
   Republish from the original authoring project`. materialcraft-cli 0.5.0 `publish` writes
   version 3, the first release that matches (0.6.1 read up to 1).
-- **Every MaterialCraft cook fails on macOS in 0.7.0 and 0.7.2.** A version 3 `.mcmat` from
+- **Every MaterialCraft cook fails on macOS in 0.7.0 to 0.7.3.** A version 3 `.mcmat` from
   materialcraft-cli 0.5.0 (and, in 0.7.0, a `.mcraft` from 0.4.1) gets past the version
   check, but the cook helper runs `ulimit -v`, which macOS rejects: `MaterialCraft
   cook failed (exit status: 1, …): texturecraft-cook: line 0: ulimit: virtual memory: cannot

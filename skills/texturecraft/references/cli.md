@@ -1,4 +1,4 @@
-# texturecraft-cli reference (0.7.2)
+# texturecraft-cli reference (0.7.3)
 
 `texturecraft-cli` is a headless TextureCraft. It opens no window. It reads and writes
 `.tcraft` projects (zip archives holding `project.json`, the mesh, baked maps, layer
@@ -24,7 +24,7 @@ resolve against the current directory.
 
 | Command | What it does | Notes |
 |---|---|---|
-| `--version` | `texturecraft-cli 0.7.2 (49d74b4 2026-12-08)` | Subcommands, flags and help text unchanged from 0.7.0. |
+| `--version` | `texturecraft-cli 0.7.3 (ba45386 2026-12-10)` | Subcommands, flags and help text unchanged from 0.7.0 (re-checked on 0.7.3). |
 | `info F` | JSON for a project or a mesh | See below. Mesh files get a UV report; projects get `uv: null`. |
 | `commands [--filter T] [--json]` | One line per command: `id  label  {params}` | `--json` (0.7.0) gives `[{id, label, params, enabled, menu, shortcut}]`, `params` still the signature string. The filter matches the id and label. |
 | `run IN ID [JSON] [-o OUT] [--in-place]` | Runs one command and prints its JSON result | **Without `-o` nothing is saved.** `-o` overwrites another file without asking; onto IN it is refused (exit 2) without `--in-place` (0.7.0). |

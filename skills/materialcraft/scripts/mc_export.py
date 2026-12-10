@@ -66,7 +66,7 @@ def texturecraft_check(mcmat):
         layer = json.loads("\n".join(l for l in res.splitlines() if not l.startswith("saved "))).get("layer")
         layers = json.loads(tcrun(["run", out, "layer.list", "{}"]))
     except (m.McError, ValueError, subprocess.TimeoutExpired) as e:
-        # TextureCraft 0.7.2 on macOS: its MaterialCraft cook runs `ulimit -v`, which macOS refuses
+        # TextureCraft 0.7.2 and 0.7.3 on macOS: its MaterialCraft cook runs `ulimit -v`, which macOS refuses
         return {"ok": False, "error": str(e), "version": version}
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

@@ -83,7 +83,7 @@ consumer cooks the source at the size it wants. `info OUT.mcmat` shows the inter
   `~/Documents/TextureCraft/library`, where TextureCraft's shelf lists it. That writes into
   the user's library — do it only when asked.
 
-### Opening it in TextureCraft: fails on macOS with TextureCraft 0.7.2
+### Opening it in TextureCraft: fails on macOS with TextureCraft 0.7.2 and 0.7.3
 
 ```sh
 texturecraft-cli new builtin:sphere t.tcraft
@@ -91,14 +91,14 @@ texturecraft-cli run t.tcraft material.load '{"path": "/abs/oak.mcmat"}' -o t2.t
 texturecraft-cli run t2.tcraft layer.list            # a fill layer with fill.link.graph = the graph name
 ```
 
-TextureCraft 0.7.2 (49d74b4) reads version 3 (0.7.0 already wanted 3 and refused 0.4.1's
+TextureCraft 0.7.2 and 0.7.3 (ba45386) read version 3 (0.7.0 already wanted 3 and refused 0.4.1's
 version 2), but it cooks the material in a helper started as `/bin/bash -c 'ulimit -v N; ...'`,
 and macOS refuses `ulimit -v`. `material.load` fails with `MaterialCraft cook failed (exit status: 1,
 ... bytes of RAM available within the configured cap): texturecraft-cook: line 0: ulimit: virtual memory:
 cannot modify limit: Invalid argument`, inside or outside a sandbox, so `mc_export.py
 --texturecraft-check` reports `"ok": false` with that error. The `.mcmat` itself checks out
-(`info`, `cook`). No setting to lift the cap was found. Re-tested with MaterialCraft 0.5.0 and
-TextureCraft 0.7.2. History: 0.1.x files (version 1) loaded in TextureCraft up to 0.6.1; 0.4.1's
+(`info`, `cook`). No setting lifts the cap (TextureCraft `cook:false` and `--ram-percent 100` fail the same way). Re-tested with MaterialCraft 0.5.0 and
+TextureCraft 0.7.3. History: 0.1.x files (version 1) loaded in TextureCraft up to 0.6.1; 0.4.1's
 version 2 loaded in neither 0.6.1 (reads up to 1) nor 0.7.0 (expects 3).
 Where it does load, the linked layer keeps the material live:
 `material.link.set {id, value}`, `material.link.preset {name}`, `material.link.cook` and

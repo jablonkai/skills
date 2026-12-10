@@ -1,4 +1,4 @@
-# Gotchas (verified on 0.24.4)
+# Gotchas (verified on 0.24.5)
 
 Each of these was hit while building the skill. Most fail silently, so a read-back is the
 only way to notice them.
@@ -100,7 +100,11 @@ Use `"what": "position"` or `"appearance"` for those kinds of change. See
   `layer.setProps {"visible": false}` for an idempotent hide.
 - Data-set CSVs: the first column names the sets only when its header is exactly
   `dataSet`. With `name` or `Name` it is treated as a variable, and the sets come out as
-  "Data Set 1…" and `Data_Set_1.png…`.
+  "Data Set 1…" and the files as `Data Set 1.png…` (0.24.5 keeps the spaces, in `run`
+  and `serve` alike; older builds wrote `Data_Set_1.png`).
+- A layer style set with `"enabled": false` (0.24.5) stays in `info`'s `effects.items`
+  with `enabled: false` and doesn't render. Read the flag, not just the `kind`;
+  `pc_verify.py --effect` checks only enabled effects.
 
 ## Process
 
@@ -114,7 +118,7 @@ Use `"what": "position"` or `"appearance"` for those kinds of change. See
 - `photocraft-cli batch` does not recurse into subfolders unless given `--recursive`
   (0.21.0), and then every result lands flat in `--out`, so same-named files overwrite
   each other: add `--naming '{serial}-{name}.{ext}'`. `file.automate.batch` with
-  `"includeSubfolders": true` is flat too (on 0.24.4 a later same-named file silently
+  `"includeSubfolders": true` is flat too (on 0.24.5 a later same-named file silently
   replaces the earlier one); add `"namingComponents": [{"component":"name"},
   {"component":"extension"}]` to keep each result in its subfolder.
 - Export presets (`file.export.presets.save`) live in the process that saved them: a
