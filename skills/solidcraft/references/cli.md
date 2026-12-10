@@ -1,11 +1,11 @@
-# solidcraft-cli 0.59.0
+# solidcraft-cli 0.60.1
 
 Use the CLI inside the app (`/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli`).
 A separately installed standalone copy (`~/.local/bin/solidcraft-cli`, a link into
 `~/.local/share/artcraft-cli/solidcraft/current/`, itself a link to a version folder
-such as `0.59.0/`; there is no `artcraft-cli` command on PATH) can be
+such as `0.60.1/`; there is no `artcraft-cli` command on PATH) can be
 older: it was once 0.22.1, with 461 commands instead of 493, and at the 0.58.0 check it
-was still 0.57.0. At 0.59.0 both copies match again (same version, help text and
+was still 0.57.0. At 0.59.0 and again at 0.60.1 both copies match (same version, help text and
 registry), and without the app the standalone copy works on its own. When they differ,
 `sclib.cli()` warns and uses the app's copy.
 The files differ: the app's `solidcraft-cli` is a small launcher that runs the app binary
@@ -16,11 +16,11 @@ and shows as `solidcraft-cli …`.
 
 ```sh
 SC=/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli
-$SC --version          # solidcraft-cli 0.59.0
+$SC --version          # solidcraft-cli 0.60.1
 $SC --help             # the full usage text below
 ```
 
-Designs are `.sc` files in 0.59.0 (the help and the registry call them that). A
+Designs are `.sc` files in 0.60.1 (the help and the registry call them that). A
 `.solidcraft` design from an earlier release opens as before, and `--save` or `file.save`
 to a `.solidcraft` path still writes the same container, so either name works; the
 scripts accept both.
@@ -55,7 +55,7 @@ format. `eval` and `run` replay it.
 | `render SCRIPT\|DESIGN --out img.png [--samples N] [--transparent] …` | Path-traced render. It is slow; use it for presentation images, not for checks. |
 | `exec [--in DESIGN] [--save F] COMMAND [json]` | Runs one command on an empty headless design, or on `--in`; `--save` writes the resulting design. It refuses `--connect` (`exec doesn't take --connect`). |
 | `commands [FILTER] [--schemas] \| --id ID` | The registry as JSON: id, label, `params` signature, `enabled`, `disabled_reason`. Unfiltered it is about 900 KB, so filter it (`FILTER` matches ids, in any case) or use `sc_commands.py`. `--schemas` adds each command's input and output JSON Schemas. `--id` prints one command's docs and schemas. |
-| `mcp [--headless] [--in F] [--connect 127.0.0.1:PORT [--token T]] [--allow-path DIR]… [--allow-any-path] [--require-allow-path] [--param-check off\|warn\|strict] [--render-gpu] [--compact] [--structured] [--all-tools] [--http 127.0.0.1:PORT …]` | MCP server over stdio. See below. It runs until its stdin closes, so whoever starts it must stop it (the scripts do). `--render-gpu` is listed in 0.59.0 with no help text; the scripts do not pass it. The skill never passes `--allow-any-path`, nor `--http`, which serves the session on a loopback port behind a bearer token instead of stdio. `--structured` adds `structuredContent` to every tool result, for programs that call the tools. `--compact` (or `SOLIDCRAFT_MCP_COMPACT=1`) shortens tool output: `inspect_design` summarises sketches and takes `sketches`/`bodies` filters. |
+| `mcp [--headless] [--in F] [--connect 127.0.0.1:PORT [--token T]] [--allow-path DIR]… [--allow-any-path] [--require-allow-path] [--param-check off\|warn\|strict] [--render-gpu] [--compact] [--structured] [--all-tools] [--step-mode] [--http 127.0.0.1:PORT …]` | MCP server over stdio. See below. It runs until its stdin closes, so whoever starts it must stop it (the scripts do). `--render-gpu` is listed in 0.60.1 with no help text; the scripts do not pass it. The skill never passes `--allow-any-path`, nor `--http`, which serves the session on a loopback port behind a bearer token instead of stdio. `--structured` adds `structuredContent` to every tool result, for programs that call the tools. `--compact` (or `SOLIDCRAFT_MCP_COMPACT=1`) shortens tool output: `inspect_design` summarises sketches and takes `sketches`/`bodies` filters. `--step-mode` (new in 0.60.1, or `SOLIDCRAFT_MCP_STEP_MODE=1`) adds a `delta` (what each command did to the design) to `execute`, `call_command` and `batch` replies, unless a call passes `delta: false`; it is meant for local models and off by default, and the scripts do not pass it. |
 | `mcp setup [--dry-run] [--client …] [--live]` | Writes a `solidcraft` entry into AI-client configs. It changes the user's config files, so run it only when asked. |
 | `skill [NAME [FILE]]` | SolidCraft's own agent guides, offline and with no MCP session: alone it lists the six guides and their files, `skill solidcraft-modeling reference.md` prints one file. Same text as `sc_commands.py --doc`. |
 | `crashes [list\|show ID\|replay ID]`, `gpu`, `licences`, `bench-*`, `oracle`, `kernel-cases`, `fuzz`, `recipe`, `icon`, `plugin check\|test\|precompile` (`precompile` new in 0.53.0) | Diagnostics, benchmarks and plugin packaging checks; not needed for normal work. |
@@ -64,7 +64,7 @@ format. `eval` and `run` replay it.
 `--camera` takes `{target:[x,y,z], yaw, pitch, distance, fov?}` in mm and radians.
 `--section` takes `z=27` (keeps the smaller side), `z=27,flip`, `XY`, `XZ` or `YZ`.
 Two global flags work with any subcommand: `--max-file-size 2GB` reads STEP and design
-files above the 512 MB / 256 MB defaults, and `--debug` logs to stderr. The 0.59.0 help also
+files above the 512 MB / 256 MB defaults, and `--debug` logs to stderr. The 0.60.1 help also
 lists plugin-session flags (`--plugins-dir DIR`, `--keep-plugin-approvals`, `--plugin-limits F.json`) and
 `render --legacy-memory-admission`; the skill uses none of them. `run --timings`
 (with `--profile` for the kernel's share) prints per-step milliseconds for a slow script.
@@ -116,8 +116,9 @@ which:
   `--param-check strict` too;
 - file access is limited to the `--allow-path` folders, the open design's folder and a
   temp folder. `--allow-any-path` lifts the limit; don't use it;
-- `tools/list` names only the core tools in 0.59.0 (`find_commands`, `call_command`,
-  `batch`, `measure`, `inspect_design`, `body_topology`, `skill_reference`, `pending`);
+- `tools/list` names only the core tools in 0.60.1 (`find_commands`, `call_command`,
+  `batch`, `measure`, `inspect_design`, `body_topology`, `screenshot` (core since
+  0.60.1), `skill_reference`, `pending`);
   every other tool still answers by name, which is how the scripts call them, and
   `--all-tools` (or `SOLIDCRAFT_MCP_ALL_TOOLS=1`) lists all 35;
 - tools include `batch` (all-or-nothing: on failure it reports `failed: {index, command,

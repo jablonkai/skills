@@ -1,4 +1,4 @@
-# Baking mesh maps (0.7.2)
+# Baking mesh maps (0.7.3)
 
 ## Map ids
 
@@ -42,9 +42,9 @@ valid ones. The default `maps` setting holds all seven.
 ], "save": "low_baked.tcraft"}
 ```
 
-- **Since 0.7.0 (still in 0.7.2) `bake.cage.set` only loads the cage.** The bake keeps cage kind
+- **Since 0.7.0 (still in 0.7.3) `bake.cage.set` only loads the cage.** The bake keeps cage kind
   `DistanceBased` (from `maxFrontal`/`maxRear`) and ignores the loaded mesh until the
-  `patch` above sets `CustomFile`. Verified on 0.7.2: without it the normal map is
+  `patch` above sets `CustomFile`. Verified on 0.7.3: without it the normal map is
   byte-identical to a bake with no cage. The other kind is `Automatic`.
 
 - Adding a high poly turns `useLowAsHigh` off. Without a high poly, the low poly bakes onto

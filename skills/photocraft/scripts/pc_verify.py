@@ -81,8 +81,11 @@ def cmd_doc(args):
     for pair in args.effect:
         name, kind = split_pair(pair)
         layer = find_layer(doc, name)
-        kinds = [e.get("kind") for e in ((layer or {}).get("effects") or {}).get("items") or []]
-        rep.add("%r has effect %r" % (name, kind), kind in kinds, kinds)
+        fx = (layer or {}).get("effects") or {}
+        # a disabled effect (enabled: false, 0.24.5+) or a switched-off style doesn't render
+        kinds = [e.get("kind") for e in fx.get("items") or []
+                 if fx.get("enabled", True) and e.get("enabled", True)]
+        rep.add("%r has enabled effect %r" % (name, kind), kind in kinds, kinds)
     if args.order:
         names = [layer.get("name") for _, layer in walk(doc.get("layers") or [])]
         wanted = [n.strip() for n in args.order.split(",")]

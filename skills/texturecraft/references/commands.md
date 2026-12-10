@@ -1,6 +1,6 @@
-# Command ids by task (pinned to TextureCraft 0.7.2)
+# Command ids by task (pinned to TextureCraft 0.7.3)
 
-The registry holds 251 commands in 0.7.2, as in 0.7.0 (177 in 0.6.1; every id below is unchanged). These are the ones a headless texturing job needs. For
+The registry holds 251 commands in 0.7.3, as in 0.7.0 and 0.7.2 (177 in 0.6.1; every id below is unchanged). These are the ones a headless texturing job needs. For
 anything else, or when a pinned id fails after an update:
 
 ```sh
@@ -66,7 +66,7 @@ exactly (`tc_build.py` checks them).
 |---|---|
 | `material.list` | `{}`: 93 ids, such as `steel rust iron_rusted steel_painted_worn copper_patina wood_oak wood_weathered concrete_dirty plastic_scuffed leather_worn …` |
 | `material.apply` | `{material: id or label, above?, inside?, below?, top?, index?}`. Adds a group to the active set and returns `{"layer": id}`. The selection then sits **inside** the group, so a following `layer.add.*` lands in it (0.7.0). |
-| `material.save` / `material.load` | `.tcmat` files. `material.load {path, above?, inside?, below?, top?, index?}` also takes a MaterialCraft `.mcmat` or `.mcraft` (0.3.0; since 0.7.0 `.mcmat` must be version 3, and in 0.7.0 and 0.7.2 the cook fails on macOS, see [gotchas.md](gotchas.md#materialcraft)) and returns `{"layer": id}`: a fill layer linked to the graph, named after the material. |
+| `material.save` / `material.load` | `.tcmat` files. `material.load {path, above?, inside?, below?, top?, index?}` also takes a MaterialCraft `.mcmat` or `.mcraft` (0.3.0; since 0.7.0 `.mcmat` must be version 3, and from 0.7.0 to 0.7.3 the cook fails on macOS, see [gotchas.md](gotchas.md#materialcraft)) and returns `{"layer": id}`: a fill layer linked to the graph, named after the material. |
 | `material.link.set` | `{layer?, id, value, cook?: true}`: sets an exposed input of a linked MaterialCraft layer and re-cooks it. `value` is a number, a list, a bool, `"#rrggbb"` or `{t, v}`. |
 | `material.link.preset` / `material.link.cook` | `{layer?, name, cook?}` / `{layer?}`. A cook uses the set's resolution and baked mesh maps, so bake first. |
 | `material.link.saveSource` | `{layer?, path}`: writes the layer's `.mcmat`, `.mcraft` or `.sbs` source back out for MaterialCraft. |

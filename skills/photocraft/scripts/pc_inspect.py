@@ -49,7 +49,8 @@ def cmd_layers(args):
                 json.dumps(text.get("text"), ensure_ascii=False), text.get("font"), text.get("sizePt") or 0))
         effects = (layer.get("effects") or {}).get("items") or []
         if effects:
-            bits.append("fx=" + ",".join(e.get("kind", "?") for e in effects))
+            bits.append("fx=" + ",".join(
+                e.get("kind", "?") + ("" if e.get("enabled", True) else " (off)") for e in effects))
         if layer.get("opacity") not in (None, 1, 1.0):
             bits.append("opacity=%g" % layer["opacity"])
         print("  ".join(bits))
