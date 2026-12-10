@@ -47,7 +47,8 @@ route only when the user wants changes made in their open design, and asks befor
 
 ## Config the app writes
 
-*Settings › Assistant › Make SolidCraft available to AI apps*, and `solidcraft-cli mcp
+*Preferences › Assistant › Add SolidCraft to AI apps* (renamed in 0.60.2; unticking it
+removes the entries that run `solidcraft-cli mcp`), and `solidcraft-cli mcp
 setup`, add a `solidcraft` MCP entry to the AI clients the app finds: Claude Code, Claude
 Desktop, Cursor, OpenCode and others. They back up each file first. The skill never runs
 `mcp setup` unless asked, and it mentions this when it finds such an entry. (#22)
@@ -66,4 +67,5 @@ Each script starts one `solidcraft-cli mcp --headless` child (the app's copy sho
 exits, on success, on an error, on Ctrl-C, SIGTERM or SIGHUP, and at interpreter exit.
 The order is EOF on stdin, then terminate, then kill (`sclib.Session.close`). A script
 killed with SIGKILL cannot clean up, but its child gets EOF on stdin and exits on its
-own once its current call ends. Checked against 0.60.1: no headless server was left after any of those exits.
+own once its current call ends. Checked against 0.60.2:
+no headless server was left after success, an error, Ctrl-C, SIGTERM or SIGKILL.

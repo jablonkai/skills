@@ -1,4 +1,4 @@
-# Gotchas (SolidCraft 0.60.1)
+# Gotchas (SolidCraft 0.60.2)
 
 ## Silent failures
 
@@ -13,7 +13,8 @@
   `--param-check strict`, which refuses the key and names the right one.
 - **A cut, hole or fillet that misses can still report success.** Only a volume that
   matches your own calculation proves it worked. Work the expected volume out before
-  building, then compare (`--expect-volume`).
+  building, then compare (`--expect-volume`). Volume says nothing about position: check hole
+  centres with `inspect.holes {body}`.
 - **Extrude takes every closed region by default.** A loop inside another becomes a hole,
   which is how the plate's Ø4 holes work, and a loop inside that hole is solid again. An
   unintended region changes the volume, not the exit code.
@@ -35,7 +36,7 @@
   after the shell.
 - **A primitive cut against curved faces** (`solid.box`/`solid.cylinder` with
   `operation: cut`) can fail with `planar faces only`, according to the vendor's
-  modeling reference. In 0.60.1 a box through a cylinder, a cylinder through a sphere
+  modeling reference. In 0.60.2 a box through a cylinder, a cylinder through a sphere
   and a slot through a fillet all cut correctly, so try the primitive first; if that
   error appears, use a sketch profile and an extrude cut instead.
 - **A plain number in a sketch doesn't follow parameters.** Drive positions with
@@ -73,6 +74,6 @@
   `--in`, and refuses `--connect` (`exec doesn't take --connect`; earlier releases
   ignored the flag silently).
 - **The CLI on PATH may be older than the app** (0.22.1 against 0.25.0 once, 0.57.0
-  against 0.58.0 later; matching at 0.59.0 and 0.60.1). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
+  against 0.58.0 later; matching from 0.59.0 to 0.60.2). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
   designs saved by the newer app (`format 41; reads up to 36`). Use the app's copy,
   which `sclib.cli()` picks.
