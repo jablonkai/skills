@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.60.1)
+# Command ids by task (pinned to 0.60.2)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.60.1, which
-has 1141 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.60.2, which
+has 1143 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed schema, where there is one;
@@ -24,12 +24,34 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Booleans and bodies | `solid.combine`, `solid.split_body`, `solid.move`, `solid.scale`, `solid.remove`, `body.rename` | `combine {target, tools:[…], operation?: join\|cut\|intersect, keep_tools?}` |
 | Timeline | `timeline.inspect`, `timeline.edit`, `timeline.roll_to`, `timeline.suppress`, `timeline.delete`, `timeline.dependents`, `timeline.compute_all`, `timeline.export_script` | `edit {feature, set:{…}}`, using the field shapes `timeline.inspect` shows |
 | Undo and safety | `edit.undo`, `edit.redo`, `edit.checkpoint`, `edit.restore_checkpoint` | |
-| Measure and check | `inspect.measure`, `inspect.section`, `inspect.interference`, `inspect.clearance`, `inspect.center_of_mass`, `inspect.compare`, `inspect.parameter_sweep`, `inspect.minimum_radius`, `document.inspect` | `measure {bodies?}` or `{items:[1-2 selections]}`; `section {plane, at?\|offset?, flip?}` |
+| Measure and check | `inspect.measure`, `inspect.holes`, `inspect.section`, `inspect.interference`, `inspect.clearance`, `inspect.center_of_mass`, `inspect.compare`, `inspect.parameter_sweep`, `inspect.minimum_radius`, `document.inspect` | `measure {bodies?}` or `{items:[1-2 selections]}`; `holes {body}` (centre, axis, diameter, depth of each); `section {plane, at?\|offset?, flip?}` |
 | Materials | `material.assign`, `material.inspect`, `appearance.assign` | Mass uses the assigned material. The default density is 1.29 g/cm³ |
 | Files | `file.new`, `file.save`, `file.save_as`, `file.export` (or `file.export_step`/`_stl`/`_3mf`/`_obj`, new in 0.30.0, which fix the format whatever the extension; `file.export_sdf` writes a Gazebo model folder), `file.package` (new in 0.54.0: the design and every design it links as one `.sc`), `file.save_mesh`, `file.insert_step`, `file.insert_mesh`, `sketch.export_dxf`, `file.send_to_slicer`, `file.send_to_app` (new in 0.60.1; targets from `file.apps`) | `export {path, format?, bodies?, quality?}` |
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.60.2:** the registry grew from 1141 to 1143 ids (2 more, none removed). Every
+id this file and the scripts pin is still present. Signatures were diffed through the command
+bindings in the vendor's 0.60.1 and 0.60.2 Python wheels: 40 changed, and for the pinned ids
+the change only adds options:
+- `solid.rib`, `solid.web` `symmetric?` (default false) grows the wall to both sides: a 2 mm
+  rib of 36 mm between two plates 12 mm apart, sketched halfway, adds 864 mm³ instead of 432;
+- `solid.extrude` `to2` (second side) and `solid.revolve` `to` also take `{plane}` or
+  `{construct_point}` and follow it: a 10×10 profile up 5 and down to a plane at −8 gives
+  1300 mm³; `to2` refuses a slanted plane, `revolve` a plane that doesn't hold the axis;
+- `solid.thread` and `solid.hole` know the `camera_filter` series (lens filter threads);
+- `keep_removed` names the kept body with `body_name`.
+
+Added ids: `inspect.face_kernel_info {body, face}` (surface kind, edges, area and the feature
+that made one face) and `inspect.surface_types` (colours faces by surface kind, display only).
+Many sizes given as no number are now refused with the input's name, where earlier releases
+quietly built the default. Designs are saved in format 87, which older releases open only with
+a warning.
+
+Plate, bracket (and its `wall` edit and history replay), flange, the mesh exports,
+`solid.wedge`, `solid.vertex_chamfer` and the gotchas give the same numbers and errors as on
+0.60.1.
 
 **Changed in 0.60.1:** the registry grew from 1132 to 1141 ids (9 more, none removed),
 diffed against the 0.59.0 dump. Every id this file and the scripts pin is still present.
@@ -51,7 +73,7 @@ added in Send to App; it opens another app, so only when asked), `assemble.cance
 --step-mode` is new (see cli.md).
 
 Plate, bracket (and its `wall` edit and history replay), flange, the mesh exports,
-`solid.wedge` (1500 mm³), `component.mirror` (250 mm³) and the gotchas give the same
+`solid.wedge` (1500 mm³), `component.mirror` (250 mm³ per occurrence) and the gotchas give the same
 numbers and errors as on 0.59.0.
 
 **Changed in 0.59.0:** the registry grew from 1124 to 1132 ids (8 more, none removed),
@@ -66,7 +88,7 @@ diffed against the 0.58.0 dump. Every id this file and the scripts pin is still 
 Added ids (only `component.mirror` and `annotation.check` were exercised, so look the
 rest up with `sc_commands.py --id ID` first):
 - `component.mirror {components, plane, as?: instance|opposite_hand}`: a 10×5×5 box in a
-  new component mirrored on `YZ` gives a second `Part:2` occurrence (250 mm³ in all);
+  new component mirrored on `YZ` gives a second `Part:2` occurrence (250 mm³ each; `eval` counts both, 500 mm³ in total);
 - `annotation.check` (what the 3D annotations lack, with a fix per finding);
 - sheet-metal bend notes: `sheet.bend_notes.add`, `bend_note.list`, `.place`, `.delete`;
 - `assemble.begin`, `assemble.finish` (interactive drag mode in the app).
