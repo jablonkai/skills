@@ -1,4 +1,4 @@
-# Gotchas (SolidCraft 0.60.2)
+# Gotchas (SolidCraft 0.61.0)
 
 ## Silent failures
 
@@ -36,11 +36,17 @@
   after the shell.
 - **A primitive cut against curved faces** (`solid.box`/`solid.cylinder` with
   `operation: cut`) can fail with `planar faces only`, according to the vendor's
-  modeling reference. In 0.60.2 a box through a cylinder, a cylinder through a sphere
+  modeling reference. In 0.61.0 a box through a cylinder, a cylinder through a sphere
   and a slot through a fillet all cut correctly, so try the primitive first; if that
   error appears, use a sketch profile and an extrude cut instead.
 - **A plain number in a sketch doesn't follow parameters.** Drive positions with
   `sketch.dimension {value: "expr"}` or expression fields (`base: ["w/2-6", 0, 0]`).
+- **A slot's `width` given as a number (or `"10 mm"`) is not a dimension.** The sketch solves
+  with `dof: 1`, and when a parameter moves the slot's ends the width changes too: a 10 mm
+  slot from −L/2 to L/2 came out 22 mm wide after L went from 40 to 60, with exit 0. Give a
+  parameter (`"width": "W"`), or add `sketch.dimension {"entities": ["a1"], "type": "radius",
+  "value": 5}` on its end arc; then `eval` shows `dof: 0` and the width holds. A polygon's
+  `radius` drifts the same way, and `sketch.polygon.inscribed` takes only a number there.
 
 ## Files and runs
 
@@ -74,6 +80,6 @@
   `--in`, and refuses `--connect` (`exec doesn't take --connect`; earlier releases
   ignored the flag silently).
 - **The CLI on PATH may be older than the app** (0.22.1 against 0.25.0 once, 0.57.0
-  against 0.58.0 later; matching from 0.59.0 to 0.60.2). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
+  against 0.58.0 later; matching from 0.59.0 to 0.61.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
   designs saved by the newer app (`format 41; reads up to 36`). Use the app's copy,
   which `sclib.cli()` picks.

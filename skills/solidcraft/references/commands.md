@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.60.2)
+# Command ids by task (pinned to 0.61.0)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.60.2, which
-has 1143 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.61.0, which
+has 1144 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed schema, where there is one;
@@ -14,8 +14,8 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 |---|---|---|
 | Parameters | `parameters.add`, `parameters.change`, `parameters.list`, `parameters.rename`, `parameters.delete`, `parameters.export`, `parameters.import` | `add {name, expression, unit?}`. `change {changes: {name: expr}}` takes existing names only and applies all or none. `list {filter: all\|user\|sketch\|feature}` |
 | Sketch | `sketch.create`, `sketch.finish`, `sketch.edit`, `sketch.solve`, `sketch.inspect` | `create {plane: XY\|XZ\|YZ\|{origin,x_dir,y_dir}\|{face:[x,y,z]}, offset?, name?}` |
-| Sketch geometry | `sketch.line`, `sketch.rectangle.two_point`, `sketch.rectangle.center`, `sketch.rectangle.rounded`, `sketch.circle.center`, `sketch.arc.center_point`, `sketch.polygon.inscribed`, `sketch.slot.overall`, `sketch.point`, `sketch.draw.dimensioned`, `sketch.fit_curves_to_section` (new in 0.47.0: a mesh or solid body's section with the sketch plane as lines and arcs) | `rectangle.two_point {p0, p1}`, `circle.center {center, radius\|diameter}`. The reply lists the new ids in `created` (`l1`, `c1`, `c1.center`) |
-| Constraints and dimensions | `sketch.dimension`, `sketch.constraint.{horizontal_vertical,coincident,tangent,equal,parallel,perpendicular,fix,midpoint,concentric,collinear,symmetry}` | `dimension {entities, type?, value}`. `value: "w = 40"` adds the parameter `w` and drives the dimension with it |
+| Sketch geometry | `sketch.line`, `sketch.rectangle.two_point`, `sketch.rectangle.center`, `sketch.rectangle.rounded`, `sketch.circle.center`, `sketch.arc.center_point`, `sketch.polygon.inscribed`, `sketch.slot.overall` (give `width` as a parameter, see below), `sketch.point`, `sketch.draw.dimensioned`, `sketch.fit_curves_to_section` (new in 0.47.0: a mesh or solid body's section with the sketch plane as lines and arcs) | `rectangle.two_point {p0, p1}`, `circle.center {center, radius\|diameter}`. The reply lists the new ids in `created` (`l1`, `c1`, `c1.center`) |
+| Constraints and dimensions | `sketch.dimension`, `sketch.constraint.{horizontal_vertical,coincident,tangent,equal,parallel,perpendicular,fix,midpoint,concentric,collinear,symmetry}` | `dimension {entities, type?, value, far?}`. `value: "w = 40"` adds the parameter `w` and drives the dimension with it |
 | Primitives | `solid.box`, `solid.cylinder`, `solid.sphere`, `solid.torus`, `solid.cone`, `solid.wedge` (new in 0.58.0) | `box {length, width, height, corner?\|center?, operation?, body_name?}`. `wedge {length, width, height, top_x_min, top_x_max, top_z_min, top_z_max, corner?}`: the face at y = width spans those x and z ranges |
 | Sketch features | `solid.extrude`, `solid.revolve`, `solid.sweep`, `solid.loft`, `solid.rib`, `solid.web`, `solid.emboss`, `solid.coil`, `solid.pipe` | `extrude {distance\|through_all\|to_next, operation?: new\|join\|cut\|intersect, direction?: positive\|negative\|symmetric, profiles?, body_name?, name?}`. A cut (extrude, revolve, sweep, loft, pipe, coil, primitives) takes `keep_removed?` (new in 0.60.1): the removed material becomes a new body |
 | Holes | `solid.hole`, `solid.thread` | `hole {position:[x,y,z] on a face \| sketch (+points), diameter \| clearance:"M3", type?: simple\|counterbore\|countersink, depth?}` (through all by default) |
@@ -30,6 +30,27 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.61.0:** the registry grew from 1143 to 1144 ids (1 more, none removed), diffed
+against the 0.60.2 dump. Every id this file and the scripts pin is still present, and the help
+text is unchanged. 13 signatures changed; for the pinned ids the change only adds options:
+- `sketch.slot.overall`, `.center_to_center`, `.center_point`, `sketch.circle.two_point` and
+  `sketch.polygon.inscribed`/`.circumscribed` take expressions as point coordinates
+  (`"p0": ["-L/2", 0]`), and the points follow the parameters. A 10 mm wide, 5 mm thick slot
+  from −L/2 to L/2 gives 1892.7 mm³ at L = 40 and 2892.7 at L = 60, **if its `width` is a
+  parameter**; as a number the width drifts (see [gotchas.md](gotchas.md#picks-and-geometry));
+- `sketch.dimension` `far?: [ids]` measures to the far edge of those circles or arcs: two
+  circles, both named, `value: 50` gives an overall extent of 50;
+- `drawing.export` `new_file?` (true refuses an existing file); `route.check` `wall?`.
+
+Added id (not exercised, so look it up with `sc_commands.py --id ID` first):
+`form.prototype.make_symmetric` (mirrors one side of a Form onto the other). Designs are saved
+in format 88, which older releases open only with a warning. The app ID is now
+`io.tangencylabs.solidcraft`, so macOS asks again for the app's permissions (release notes).
+
+Plate, bracket (and its `wall` edit and history replay), flange, the mesh exports,
+`solid.wedge`, `solid.vertex_chamfer`, `component.mirror`, `keep_removed` and the gotchas give
+the same numbers and errors as on 0.60.2.
 
 **Changed in 0.60.2:** the registry grew from 1141 to 1143 ids (2 more, none removed). Every
 id this file and the scripts pin is still present. Signatures were diffed through the command

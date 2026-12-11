@@ -3,31 +3,31 @@ name: solidcraft
 description: 'Automate SolidCraft, the parametric solid-modeling CAD app, headless with solidcraft-cli: build parametric parts from sketch and feature scripts (extrude, holes, fillets, chamfers, shells, patterns, booleans) and save .solidcraft; change named parameters of an existing design and re-export; measure volume, bounding box and mass of designs and STEP/STL parts; export STEP, STL, 3MF and OBJ; render iso, orthographic and section snapshots, with every result read back by eval. Use when the user mentions SolidCraft, solidcraft-cli or a .sc or .solidcraft design file, or wants a part modeled, resized or measured with SolidCraft: "model a mounting plate with four corner holes in SolidCraft", "set wall to 5 mm in this .solidcraft and re-export the STEP", "what is the volume and bounding box of this STEP in SolidCraft", "render an iso and a section view". Not for FreeCAD (freecad), BRL-CAD (brl-cad), 2D drawings or DXF (cadcraft, qcad), PCBs (kicad), or mesh and art modeling (blender).'
 summary: "automate SolidCraft headless with solidcraft-cli — parametric parts from sketch and feature scripts (extrude, holes, fillets, patterns, booleans), named-parameter edits with re-evaluation, volume, bounding-box and mass read-back, STEP/STL/3MF export and import, iso and section snapshots, eval read-back verified"
 category: cad
-compatibility: "Built for SolidCraft 0.60.2 and its bundled solidcraft-cli 0.60.2 (the standalone copy under ~/.local/share/artcraft-cli, also 0.60.2, matches it) on macOS, Python 3.9+; pre-1.0, so command ids may change."
+compatibility: "Built for SolidCraft 0.61.0 and its bundled solidcraft-cli 0.61.0 (the standalone copy under ~/.local/share/artcraft-cli, also 0.61.0, matches it) on macOS, Python 3.9+; pre-1.0, so command ids may change."
 risk: medium
 tags: [solidcraft, cad, parametric, solid-modeling, step, stl, 3mf, headless]
 license: GPL-3.0-only
 metadata:
-  version: "1.9.0"
+  version: "1.10.0"
   author: "Tamás Jablonkai"
 ---
 
 # SolidCraft via solidcraft-cli
 
-SolidCraft is a parametric solid-modeling CAD app. A design (`.sc` in 0.60.2, or `.solidcraft`
+SolidCraft is a parametric solid-modeling CAD app. A design (`.sc` in 0.61.0, or `.solidcraft`
 from an earlier release; both open and save, same format) holds user
 parameters, sketches and a feature timeline (extrude, hole, fillet, pattern…) that
-rebuild when a parameter changes. Every tool is a command in one registry (1143 in
-0.60.2). The same commands run from a script (`solidcraft-cli run`), from a headless MCP
+rebuild when a parameter changes. Every tool is a command in one registry (1144 in
+0.61.0). The same commands run from a script (`solidcraft-cli run`), from a headless MCP
 session (`solidcraft-cli mcp`) and in the app. This skill drives them **headless**, with
 no window open, and checks each result with `solidcraft-cli eval`, a measurement that
-runs independently of the build. Verified against **SolidCraft 0.60.2** with the
-**solidcraft-cli 0.60.2** inside the app on macOS. The software is pre-1.0, so if a
+runs independently of the build. Verified against **SolidCraft 0.61.0** with the
+**solidcraft-cli 0.61.0** inside the app on macOS. The software is pre-1.0, so if a
 pinned id fails, look it up rather than guessing.
 
 ```sh
 SC=/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli   # the app's own copy
-$SC --version          # solidcraft-cli 0.60.2; a copy on PATH can lag behind, so prefer this one
+$SC --version          # solidcraft-cli 0.61.0; a copy on PATH can lag behind, so prefer this one
 ```
 
 ## Pick the route
@@ -117,7 +117,8 @@ error, Ctrl-C or SIGTERM.
 - **Extrude takes every closed region:** circles inside a rectangle become holes, and a
   stray loop changes the volume.
 - **Positions written as plain numbers don't follow parameters.** Use expressions such
-  as `"wall + (30 - wall)/2"` or sketch dimensions with expression values.
+  as `"wall + (30 - wall)/2"` or sketch dimensions with expression values. A slot's
+  plain-number `width` isn't even held: it changes when a parameter moves the slot's ends.
 - **STEP has no history.** It opens as one base feature, so edits go on top.
 - **Mass uses 1.29 g/cm³** until a material is assigned.
 - **The CLI on PATH can be older than the app**, which then reports commands it lacks
@@ -153,7 +154,7 @@ the default.
 ## References
 
 - [references/cli.md](references/cli.md): subcommands, script format, `eval` JSON, formats, MCP tools.
-- [references/commands.md](references/commands.md): command ids by task, pinned to 0.60.2.
+- [references/commands.md](references/commands.md): command ids by task, pinned to 0.61.0.
 - [references/recipes.md](references/recipes.md): the plate, the bracket and its parameter edit, STEP inspection, a flange with a bolt circle, mesh export, history scripts.
 - [references/gotchas.md](references/gotchas.md): silent failures and surprises.
 - [references/security.md](references/security.md): file access, the app's control channel, config the app writes.
