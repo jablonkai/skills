@@ -1,6 +1,6 @@
 # Godot 4 command line
 
-Verified on Godot **4.7.2.stable** (macOS). Run `bash scripts/godot.sh --help` to see the
+Verified on Godot **4.8.stable** (macOS). Run `bash scripts/godot.sh --help` to see the
 flags for other versions. Flags marked *editor* start the editor code path (import,
 export), and the others run the project.
 
@@ -25,7 +25,7 @@ export), and the others run the project.
 | `--log-file FILE` | write the log here too | the skill redirects stdout/stderr instead |
 | `--quiet` / `--no-header` | less stdout | errors are still printed |
 | `-- ARGS…` | user arguments, read with `OS.get_cmdline_user_args()` | everything after a bare `--` |
-| `--version` | `4.7.2.stable.official.ed1daf0bf` | `.mono.` in the string = .NET build |
+| `--version` | `4.8.stable.official.6b1d9928d` | `.mono.` in the string = .NET build; a release with no patch number has none in the string either (templates folder `4.8.stable`) |
 
 ## Exit codes and logs
 

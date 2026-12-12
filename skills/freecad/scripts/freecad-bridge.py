@@ -7,7 +7,7 @@
 # Each request runs synchronously and the HTTP response carries the script's
 # captured stdout plus any traceback, so the sender gets real feedback.
 #
-#   GET  /ping         -> {"ok": true, "bridge": "freecad", "version": "1.1.1"}
+#   GET  /ping         -> {"ok": true, "bridge": "freecad", "version": "26.3.0"}
 #   POST /run  {code}  -> exec inline code   ; {path} -> exec a .py file
 #                         optional {out} sets the OUT dir (env + a global var)
 #

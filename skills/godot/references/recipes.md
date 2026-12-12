@@ -1,6 +1,6 @@
 # Recipes
 
-Each recipe below was run end to end on Godot 4.7.2 with the skill's scripts. `B` is
+Each recipe below was run end to end on Godot 4.8 with the skill's scripts (the two export recipes on 4.7.2). `B` is
 the skill's `scripts/` folder.
 
 ## Contents

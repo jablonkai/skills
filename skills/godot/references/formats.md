@@ -1,6 +1,6 @@
 # Godot 4 text formats
 
-Everything below is how Godot **4.7.2** reads and writes these files. Text scenes and
+Everything below is how Godot **4.8** reads and writes these files. Text scenes and
 resources are the source of truth. The `.godot/` folder is a cache that `--import`
 rebuilds, so never edit it and don't commit it.
 
@@ -25,7 +25,7 @@ config_version=5
 
 config/name="Coin Hunt"
 run/main_scene="res://main.tscn"
-config/features=PackedStringArray("4.7")
+config/features=PackedStringArray("4.8")
 config/icon="res://icon.svg"
 
 [autoload]

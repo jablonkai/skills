@@ -1,6 +1,6 @@
-# Gotchas (Godot 4.7 headless)
+# Gotchas (Godot 4.8 headless)
 
-Each item below was hit or confirmed on Godot 4.7.2 on macOS.
+Each item below was hit or confirmed on Godot 4.7.2 or 4.8 on macOS.
 
 ## Silent failures
 
@@ -74,7 +74,7 @@ Each item below was hit or confirmed on Godot 4.7.2 on macOS.
   on raw calls.
 - **macOS export needs `import_etc2_astc=true`.** Without it:
   *Cannot export … ETC2 ASTC texture format is disabled*. `gd-new.sh` sets it.
-- **Export templates are per exact version.** Templates for 4.7.1 do not serve 4.7.2.
+- **Export templates are per exact version.** Templates for 4.7.2 do not serve 4.8; a release with no patch number uses the folder `4.8.stable`.
   `godot.sh --check` names the folder it expects.
 - The exported `.app` is named after `config/name`, not after the output file.
 

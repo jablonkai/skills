@@ -3,7 +3,7 @@ name: krita
 description: 'Remote-control a running Krita (the open-source digital painting app) by Python script through a small local bridge — build documents, paint real brush strokes with the current preset or push QPainter pixels, stack and blend layers, add vector/SVG text, run filters and masks, animate frames, and export PNG/JPEG/TIFF/.kra or batch-convert whole folders. Use whenever the user wants to create or edit a Krita document (.kra), composite or retouch a raster image, batch-export layers or files, script or automate Krita, render an animation frame sequence, or says "Krita", "paint layer", "krita script", "batch export from Krita", "open this .kra" — even if they don''t mention scripting. Not for natural-media painting simulation (use rebelle), vector/layout design (use affinity), or keyframed motion graphics (use cavalry).'
 summary: "remote-control a running Krita by Python through a local bridge — layer stacks, brush-engine strokes and QPainter pixels, SVG vector text, filters, masks, animation frames, and PNG/JPEG/.kra export or batch conversion in the running session"
 category: design-automation
-compatibility: "Built for Krita 5.3.4 (Python 3.13, PyQt5 5.15.11)."
+compatibility: "Built for Krita 5.3.5 (Python 3.13, PyQt5 5.15.11)."
 risk: medium
 tags:
     - krita
@@ -13,7 +13,7 @@ tags:
     - scripting
 license: GPL-3.0-only
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   author: "Tamás Jablonkai"
 ---
 
@@ -25,7 +25,7 @@ Drive it through the **Krita Bridge** — a pykrita plugin running inside a *liv
 executes whatever script is POSTed to `127.0.0.1:8737`. Because the script runs in the
 running session on the GUI thread, the canvas updates as you build, the user watches it
 happen, and the main-thread-only parts of the API are safe. Every call below was run
-against **Krita 5.3.4** (Python 3.13, PyQt5 5.15.11); the skill was first written on 5.3.3.
+against **Krita 5.3.5** (Python 3.13, PyQt5 5.15.11); the skill was first written on 5.3.3.
 
 - [scripts/krita-install-bridge.sh](scripts/krita-install-bridge.sh) — install the bridge
   plugin into the user's resource folder and enable it in `kritarc` (one-time).
@@ -44,7 +44,7 @@ against **Krita 5.3.4** (Python 3.13, PyQt5 5.15.11); the skill was first writte
 ## The control loop
 
 1. **Make sure the bridge is up**: `bash scripts/krita-send.sh --ping` →
-   `{"ok": true, "bridge": "krita", "version": "5.3.4 (git e7e52a7)", "documents": [...]}`.
+   `{"ok": true, "bridge": "krita", "version": "5.3.5 (git 1706bc8)", "documents": [...]}`.
    If nothing answers, either Krita isn't running (ask the user to start it — the bridge
    auto-starts with it once installed) or the plugin isn't installed yet:
 

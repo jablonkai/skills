@@ -1,6 +1,6 @@
 # GIMP 3 Python API reference
 
-Every call here was run against **GIMP 3.2.6** through the bridge described in
+Every call here was run against **GIMP 3.2.8** through the bridge described in
 [SKILL.md](../SKILL.md). GIMP 3 dropped the old `gimpfu` module: scripts now talk to
 libgimp through GObject Introspection, which means real classes and methods instead of
 `pdb.gimp_image_new(...)` strings.

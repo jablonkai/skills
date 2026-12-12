@@ -3,7 +3,7 @@ name: tiled
 description: 'Author, edit, validate and export Tiled maps headless from the CLI — build .tmx/.tmj maps and .tsx tilesets from a JSON spec through Tiled''s own JS API (ASCII tile rows, objects, typed and object-reference properties), bulk-set properties on objects by class or name, validate and debug maps (gid out of range, missing tilesets), and export to JSON, Lua, CSV, GameMaker or Godot 4 .tscn with a headless Godot import check, plus custom export formats as Tiled extensions. Use whenever the user wants a tilemap or level made, changed or converted in Tiled, says Tiled, .tmx, .tmj, .tsx, tilemap or level editor, wants a level exported for Godot, LÖVE, Phaser or the web, needs properties added across many map objects, or wants a Tiled extension or custom map format. Not for Godot work without a Tiled map (use godot); painting the tile art itself (krita, gimp); geographic maps (qgis); diagrams or floor plans (drawio); 3D levels (blender); LDtk, Unity or other level editors.'
 summary: "author, edit and export Tiled maps headless — maps and tilesets from a JSON spec via Tiled's JS API, bulk typed object properties, TMX/TMJ/TSX validation, JSON/Lua/Godot .tscn export with a Godot import check, and custom export formats as extensions"
 category: game-dev
-compatibility: "Built for Tiled 1.12.2, with Godot 4.7.2 for the import check, on macOS."
+compatibility: "Built for Tiled 1.12.2 on macOS."
 risk: low
 tags:
     - tiled
@@ -14,7 +14,7 @@ tags:
     - gamedev
 license: GPL-3.0-only
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   author: "Tamás Jablonkai"
 ---
 
@@ -26,7 +26,7 @@ Drive [Tiled](https://www.mapeditor.org/) **headless**:
   serialization details such as GIDs, encodings and ids are always right.
 - Exports go through Tiled's CLI (`--export-map`, `--export-tileset`).
 - No GUI, no bridge, no network listener: one short-lived Tiled process per step.
-- Verified on **Tiled 1.12.2** and **Godot 4.7.2**, macOS.
+- Verified on **Tiled 1.12.2**, macOS.
 
 `B=<this skill>/scripts`. Call each script as `bash "$B/<script>" …` (`python3` for
 the `.py` one); run any of them with `-h` for its options.

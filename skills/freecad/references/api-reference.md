@@ -1,6 +1,6 @@
 # FreeCAD Python API reference (condensed)
 
-Verified against **FreeCAD 1.1.4** on macOS. Units are **millimetres** and **degrees**
+Verified against **FreeCAD 26.3.0** on macOS. Units are **millimetres** and **degrees**
 by default. Scripts run inside a live FreeCAD GUI session via the bridge, so both the
 modelling API and the `FreeCADGui` view/screenshot calls work. For anything beyond this digest, the authoritative
 source is the FreeCAD Python wiki — <https://wiki.freecad.org/Python_scripting_tutorial>
@@ -155,10 +155,11 @@ doc.recompute()
 Feature types and the properties that actually drive them (verified):
 
 ```python
-pad.Length = 10; pad.Reversed = True; pad.Midplane = True
+pad.Length = 10; pad.Reversed = True; pad.Midplane = True   # Midplane=True ≡ SideType="Symmetric"
 pk = body.newObject("PartDesign::Pocket", "Pocket"); pk.Profile = sk2
-pk.Type = "ThroughAll"            # enum: Length, ThroughAll, UpToFirst, UpToFace, TwoLengths, UpToShape
+pk.Type = "ThroughAll"            # enum: Length, ThroughAll, UpToFirst, UpToFace, UpToShape (Pad: UpToLast instead of ThroughAll)
                                   # (there is no ThroughAll bool property)
+# two-sided: pk.SideType = "Two sides"; pk.Length2 = 5   — SideType: One side / Two sides / Symmetric — Type="TwoLengths" is obsolete since 26.x
 rev = body.newObject("PartDesign::Revolution", "Rev"); rev.Profile = sk
 rev.ReferenceAxis = (sk, ["V_Axis"]); rev.Angle = 360   # or (sk, ["H_Axis"]), or an origin axis
 fil = body.newObject("PartDesign::Fillet", "Fillet")
@@ -216,7 +217,7 @@ Mesh.export([obj], "/abs/out.stl")       # obj can be a solid feature; auto-tess
 
 ## Import / Export — verified format matrix
 
-| Call | Formats confirmed working (1.1.1) |
+| Call | Formats confirmed working (26.3.0) |
 |------|-----------------------------------|
 | `Part.export([objs], path)` | `.step` / `.stp`, `.iges` / `.igs`, `.brep` |
 | `Mesh.export([objs], path)` | `.stl`, `.obj`, `.ply`, `.3mf`, `.amf`, `.off` |
