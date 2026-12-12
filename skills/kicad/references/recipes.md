@@ -70,7 +70,7 @@ board.push_commit(c, "Grid R1-R8")
 
 ```bash
 python3 $K/kicad.py render board.kicad_pcb -o docs/top.png --quality high
-python3 $K/kicad.py render board.kicad_pcb -o docs/iso.png --rotate -45,0,45 --quality high
+python3 $K/kicad.py render board.kicad_pcb -o docs/iso.png --rotate=-45,0,45 --quality high
 ```
 
 ## 6. Title block before release

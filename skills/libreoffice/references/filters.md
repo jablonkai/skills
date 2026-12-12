@@ -2,7 +2,7 @@
 
 Checked against the LibreOffice 26.8 Help pages (*PDF export command line parameters*,
 *File conversion filter names*, *CSV filter options*, *Starting LibreOffice with
-parameters*) and run live on 26.8.2.2.
+parameters*) and run live on 26.8.3.1.
 
 ## Export filter per document kind
 
@@ -85,5 +85,5 @@ The scripts export with `44,34,76,1,,1033,false,true,false,false`: comma, UTF-8 
 raw values. `lo-convert.py --to csv --all-sheets` appends token 12 = `-1`.
 
 **The decimal mark on export follows the profile's locale setting, not token 6.** Under
-a hu-HU profile, every option combination wrote `"1,5"`. The skill pins its profile to
+a comma-decimal profile locale, every option combination wrote `"1,5"`. The skill pins its profile to
 en-US (`LO_LOCALE`), which gives `1.5`.

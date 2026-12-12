@@ -1,4 +1,4 @@
-# qgis_process reference (QGIS 4.2)
+# qgis_process reference (QGIS 4.4)
 
 Run everything through `bash scripts/qgis.sh process …`. It sets the environment
 (PROJ, GDAL, a skill-owned profile). Don't add `--skip-loading-plugins`: it also
@@ -55,8 +55,9 @@ $Q process run script.py -- …                     # a Processing script (QgsPr
 - **`OUTPUT=x.gpkg` replaces the whole file.** To write a named layer into a new or
   existing GeoPackage and keep its other layers:
   `OUTPUT="ogr:dbname='x.gpkg' table=\"roads_eov\" (geom)"`.
-- **Don't read and write the same GPKG in one run.** The output layer comes out with 0
-  features. Write to a temporary file, then run `native:savefeatures` with
+- **Don't read and write the same GPKG in one run.** A plain `OUTPUT=` on the input
+  file replaces it first, so the output layer comes out with 0 features (the table
+  syntax into the source file worked in 4.4.0, but don't rely on it). Write to a temporary file, then run `native:savefeatures` with
   `ACTION_ON_EXISTING_FILE=1` (create or overwrite the layer) into the target.
 - GPKG adds an `fid` column. When a source attribute is named `fid` and isn't a unique
   integer, the write fails. Rename it first with `native:renametablefield`.

@@ -691,7 +691,7 @@ def main(argv=None):
     s.add_argument("--width", type=int, default=1600)
     s.add_argument("--height", type=int, default=900)
     s.add_argument("--quality", default="basic", choices=["basic", "high"])
-    s.add_argument("--rotate", help="e.g. '-45,0,45' for an isometric view")
+    s.add_argument("--rotate", help="e.g. --rotate=-45,0,45 for an isometric view (use '=' with a leading minus)")
     s.add_argument("--background", choices=["default", "transparent", "opaque"])
     s.add_argument("--min-coverage", type=float, default=0.01)
     s.set_defaults(func=cmd_render)

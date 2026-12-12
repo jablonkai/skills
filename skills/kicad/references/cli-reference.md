@@ -1,7 +1,7 @@
 # kicad-cli 10 reference (subset used by this skill)
 
 Binary: `/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli`. Run any subcommand
-with `--help` for the full list. All flags below were checked with `--help` on 10.0.7.
+with `--help` for the full list. All flags below were checked with `--help` on 10.0.8.
 
 Top level: `fp`, `jobset`, `pcb`, `sch`, `sym`, `version`.
 
@@ -32,7 +32,7 @@ kicad-cli pcb export pos  -o pos.csv --format csv --units mm --side both [--smd-
 kicad-cli pcb export step -f -o board.step [--subst-models] [--board-only] [--no-dnp] board.kicad_pcb
 kicad-cli pcb export svg|pdf|dxf -l F.Cu,Edge.Cuts -o out board.kicad_pcb
 kicad-cli pcb render -o top.png --side top|bottom|left|right|front|back -w 1600 -h 900 \
-          [--quality basic|high] [--rotate -45,0,45] [--background transparent|opaque] board.kicad_pcb
+          [--quality basic|high|user|job_settings] [--rotate=-45,0,45] [--background default|transparent|opaque] board.kicad_pcb
 ```
 
 Other `pcb export` targets: `3dpdf brep gencad glb ipc2581 ipcd356 odb ply ps stats stl stpz u3d vrml xao`.

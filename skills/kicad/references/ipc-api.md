@@ -1,7 +1,8 @@
 # KiCad IPC API (kicad-python / kipy) and the SWIG fallback
 
 KiCad 9 introduced a protobuf API over a local nng socket; KiCad 10 extends it. The
-Python client is `kicad-python` (import `kipy`), 0.8.0 at the time of writing, Python ≥ 3.9.
+Python client is `kicad-python` (import `kipy`), verified with 0.8.0, Python ≥ 3.9. 0.9.3 is on PyPI (Dec 2026) but not yet
+verified here; pin `kicad-python==0.8.0` for the behaviour described below.
 It talks to a **running KiCad GUI**. There is no headless mode.
 
 ## Setup

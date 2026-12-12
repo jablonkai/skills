@@ -1,8 +1,11 @@
-# Gotchas (QGIS 4.2.3, macOS)
+# Gotchas (QGIS 4.4.0, macOS)
 
 ## Environment
-- **Bare `qgis_process` gives `Cannot find proj.db`.** Its EPSG registry is then empty
-  and CRS lookups fail silently. **The bundled python3.12 dies with `No module named
+- **Bare `qgis_process` gives `Cannot find proj.db`** (and `GDAL_DATA is not defined`),
+  and `--version` shows an empty EPSG registry. In 4.2 every CRS lookup then failed
+  silently. In 4.4.0 plain EPSG reprojections (EPSG:23700, UTM) still came out right
+  through QGIS's own CRS database, but PROJ-only features (grids, transform pipelines
+  from proj.db) are still missing, so never rely on it. **The bundled python3.12 dies with `No module named
   'encodings'`** unless `PYTHONHOME=Contents/Frameworks` (what the bundle's own
   `MacOS/python` wrapper sets). `qgis.sh` sets `PROJ_DATA`, `GDAL_DATA`, `PYTHONHOME`,
   `PYTHONPATH`, `QGIS_PREFIX_PATH` and `QT_QPA_PLATFORM=offscreen`. For a shell of your own, run
@@ -55,8 +58,10 @@
 - **`OUTPUT=x.gpkg` deletes every other layer in `x.gpkg`.** Use the table syntax
   `OUTPUT="ogr:dbname='x.gpkg' table=\"name\" (geom)"`. In PyQGIS use
   `actionOnExistingFile = CreateOrOverwriteLayer`.
-- **Reading and writing the same GPKG in one run gives an empty layer.** Go through a
-  temporary file.
+- **A plain `OUTPUT=x.gpkg` while reading from `x.gpkg` gives an empty layer**: the
+  file is replaced before it is read. Writing a *new table* into the source GPKG with the
+  table syntax came out complete in 4.4.0 (it was empty in 4.2), but a temporary file is
+  still the safe route.
 - **Memory layers aren't saved in a `.qgz`.** Persist them to a GPKG first and repoint
   them with `setDataSource`.
 - Shapefile truncates field names to 10 characters and needs sidecar files. Prefer GPKG
@@ -65,9 +70,9 @@
   because a failed export can still leave a 0-byte file behind.
 
 ## Rendering
-- **Locale:** scale bars and legends follow `QLocale`. On a Hungarian system they show
-  "2,5 km". `qgis_boot.start()` defaults to en_US; set `QGIS_LOCALE=hu_HU` for
-  Hungarian output.
+- **Locale:** scale bars and legends follow `QLocale`. On a comma-decimal system they show
+  "2,5 km". `qgis_boot.start()` defaults to en_US; set `QGIS_LOCALE` (e.g. `de_DE`)
+  for localized output.
 - Fonts: the default "Open Sans"/"Sans Serif" are not on macOS. `qgis_boot` uses
   Helvetica. Name an installed font explicitly in custom layouts.
 - After `addLayoutItem`, call `map.zoomToExtent()` **after** setting the size, or the

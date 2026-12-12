@@ -2,7 +2,7 @@
 
 This is the subset of the LibreOffice API (https://api.libreoffice.org/) that
 `lo_ops.py` and the recipes use, with the details that matter for headless work. Every
-call was run on 26.8.2.2. Lengths are in 1/100 mm.
+call was run on 26.8.3.1. Lengths are in 1/100 mm.
 
 ## Loading and storing
 
@@ -79,8 +79,9 @@ call was run on 26.8.2.2. Lengths are in 1/100 mm.
 - Search: `doc.createSearchDescriptor()` / `createReplaceDescriptor()` with
   `SearchString`, `ReplaceString`, `SearchRegularExpression` and `SearchCaseSensitive`,
   then `doc.replaceAll(rd)`. It covers the body, tables, headers, footers and frames.
-  **`doc.findAll()` with no match aborts soffice (SIGABRT in `SwXTextRanges::Create`)**;
-  loop `findFirst`/`findNext(found.getEnd(), sd)` instead.
+  **`doc.findAll()` with no match aborted soffice on 26.8.2.2 (SIGABRT in
+  `SwXTextRanges::Create`)**; 26.8.3.1 returns an empty collection. Loop
+  `findFirst`/`findNext(found.getEnd(), sd)` to be safe on both.
 - User fields: `doc.TextFieldMasters.getByName("com.sun.star.text.fieldmaster.User.<name>").Content = "…"`.
   They are document-global, so every instance shows the same value.
 - Bookmarks: `doc.Bookmarks.getByName(n).getAnchor().setString(s)` inserts at a
