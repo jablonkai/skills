@@ -276,6 +276,14 @@ sections and failing on any difference), and broken relative Markdown links (lin
 inside fenced code blocks are examples, not targets, and are skipped). It also
 warns — without failing — on a `SKILL.md` over the progressive-disclosure line budget.
 
+There is no test suite — `validate.sh` and `lint.sh` are the whole check set, and
+neither takes arguments (they always cover every published skill).
+
+The version-bump check compares against the merge base with `origin/main` (CI uses
+`origin/$GITHUB_BASE_REF`) and counts uncommitted changes too. Locally it uses
+whatever `origin/main` was last fetched, so run `git fetch origin main` first; when
+the ref is missing it prints `Skipping version bump check` and passes silently.
+
 ### Linting the shipped scripts
 
 Whenever a `scripts/` file changes, also run:
@@ -315,3 +323,23 @@ conventions on top:
    [README.md](README.md) and this file
 3. Run `bash .github/scripts/validate.sh`, plus `bash .github/scripts/lint.sh` if the
    skill ships anything under `scripts/`
+
+skill-creator eval runs leave `skills/<name>-workspace/` directories behind; they
+are gitignored (`*-workspace/`), so `skill_dirs()` skips them. Don't commit them.
+
+## Re-verifying a skill against a new app version
+
+This is the most common change in the history. In one commit per skill (or group of
+skills): update `compatibility:` and the body's *Verified against* line to the
+newly installed versions, fix whatever the new release broke, and bump
+`metadata.version` (PATCH for a version-only re-verification, MINOR or MAJOR when the
+skill's capabilities or contract change).
+
+## Git workflow
+
+- Never commit to `main`: branch, then land the change through a pull request (CI
+  runs `validate` and `lint` on every PR).
+- Conventional Commits, scoped to the skill or skill group, e.g.
+  `chore(comfyui): verify against 0.48.2`,
+  `chore(craft-skills): verify photocraft and solidcraft against installed versions`,
+  `fix(scripts): …` for `.github/scripts/` changes.
