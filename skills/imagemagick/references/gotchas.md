@@ -1,7 +1,7 @@
 # Gotchas
 
 Each of these produces output that looks fine in a quick check and is still wrong.
-Behaviour verified on ImageMagick 7.1.2-36 Q16-HDRI (Homebrew).
+Behaviour verified on ImageMagick 7.1.2-37 Q16-HDRI (Homebrew).
 
 ## Syntax and versions
 
@@ -78,26 +78,29 @@ Behaviour verified on ImageMagick 7.1.2-36 Q16-HDRI (Homebrew).
 
 ## compare
 
-- **AE is channel-averaged in 7.1.2.** A pixel that changed only in R and B counts as
-  0.67. A 121-pixel change reported AE 80.67. For a true count, threshold the
-  difference image and take the max across channels (what `im_compare.py` does).
+- **AE is not a pixel count in 7.1.2.** Each pixel adds the size of its difference,
+  averaged over the channels: black vs `#010101` over 10000 pixels reports AE 39.2, and
+  only a full-scale change in every channel counts as 1. For a true count use
+  `-metric PDC`, or threshold the difference image and take the max across channels
+  (what `im_compare.py` does, with `--fuzz`).
 - **SSIM is a distortion.** `-metric SSIM` prints 0 for identical images, the same as
-  DSSIM. Similarity = 1 − value. Since 7.1.2-36 SSIM is treated as higher-is-better for
-  the exit code, so it exits **1 even for identical images**. Use `-metric DSSIM` when
-  the exit code matters.
+  DSSIM. Similarity = 1 − value. Exit code: 0 for identical, 1 for different (7.1.2-36
+  exited 1 even for identical images; fixed in -37).
 - **Grayscale vs colour.** PNG and JPEG writers store neutral images as Gray, and when
   the *first* image of `compare`, `-compose difference` or a composite is Gray, only its
   one channel is used: white vs red (255,0,0) gives AE 0 and RMSE 0, and a red logo
   composited onto it comes out grey. Convert each image with `-colorspace sRGB` first.
 - **PSNR** prints dB with 120 for identical. The parenthesised value is dB/120.
-- **Exit code 1 means "different", not an error** (see SSIM above for the exception). Only 2 is an error. Don't wrap
+- **Exit code 1 means "different", not an error**. Only 2 is an error. Don't wrap
   `compare` in `set -e` scripts without allowing 1.
-- **Different sizes** are an error (`image widths or heights differ`). Resize one first,
-  or use `-subimage-search` on purpose.
+- **Different sizes are not an error.** `compare` silently uses only the overlapping
+  area: 100x100 white vs 80x60 white reports 0 and exits 0. Check sizes first (as
+  `im_compare.py` does), resize one, or use `-subimage-search` on purpose.
 
 ## Formats
 
-- **`%Q` on PNG** is the zlib compression level, not a quality.
+- **`%Q` on PNG** is the zlib compression level, not a quality. On WebP, AVIF and HEIC
+  it always reads 92, whatever quality the file was written at.
 - **HEIC/AVIF** go through libheif. `-quality` maps to each encoder's own scale, so AVIF
   at 60 is not JPEG at 60. Compare the file sizes.
 - **JPEG drops alpha.** Flatten with `-background white -alpha remove -alpha off` first,

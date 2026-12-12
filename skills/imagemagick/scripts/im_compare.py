@@ -5,10 +5,10 @@
   python3 im_compare.py ref.jpg out.jpg --metric RMSE --threshold 0.01
 
 `differing_pixels` counts pixels where ANY channel differs by more than --fuzz. Don't
-use `compare -metric AE` for this: ImageMagick 7.1.2 averages AE over the channels, so a
-pixel that changed in two of three channels counts as 0.67. Other 7.1.2 quirks handled
+use `compare -metric AE` for this: ImageMagick 7.1.2 adds each pixel's difference size averaged
+over the channels, so a small change counts as a fraction of a pixel. Other 7.1.2 quirks handled
 here: `-metric SSIM` returns a distortion (0 = identical, same as DSSIM), and PSNR is
-reported in dB with 120 meaning identical. Both images are compared as sRGB: in 7.1.2-36
+reported in dB with 120 meaning identical. Both images are compared as sRGB: in 7.1.2
 a Grayscale first image makes `compare` and `-compose difference` look at its one channel
 only, so a colour change against a grey image reads as no change. Exit 0 when the chosen metric passes
 --threshold (default: no differing pixels). Images of different sizes are reported, not
@@ -93,7 +93,9 @@ def report(a, rep, A, B, W, H):
     count = round(float(im.run(mask_args(A, B, fuzz) + ["-format", "%[fx:mean*w*h]", "info:"]).stdout))
     rep.update(differing_pixels=count, differing_fraction=round(count / (W * H), 6), fuzz=a.fuzz)
     if count:
-        rep["changed_bbox"] = im.run(mask_args(A, B, fuzz) + ["-format", "%@", "info:"]).stdout.strip()
+        bbox = im.run(mask_args(A, B, fuzz) + ["-format", "%@", "info:"]).stdout.strip()
+        # %@ of an all-white mask (every pixel changed) is "0x0+W+H": report the whole image
+        rep["changed_bbox"] = f"{W}x{H}+0+0" if bbox.startswith("0x0") else bbox
 
     rmse = compare(A, B, "RMSE")[1]
     mae = compare(A, B, "MAE")[1]

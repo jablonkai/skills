@@ -1,6 +1,6 @@
 # yt-dlp CLI reference
 
-Checked against `yt-dlp --help` of 2026.11.23. Only the options this skill relies
+Checked against `yt-dlp --help` of 2026.12.06. Only the options this skill relies
 on; `yt-dlp --help` and the README's "FORMAT SELECTION" and "OUTPUT TEMPLATE"
 sections have the rest.
 
@@ -53,7 +53,7 @@ excludes: `-S vcodec:h264` still returns AV1 when no H.264 exists.
 
 `-t mp4` is a preset alias for `--merge-output-format mp4 --remux-video mp4
 -S vcodec:h264,lang,quality,res,fps,hdr:12,acodec:aac`; `-t mkv`, `-t mp3`,
-`-t aac` exist too. Handy for "something that plays", not a guarantee.
+`-t aac` and `-t sleep` exist too. Handy for "something that plays", not a guarantee.
 
 ## Output template (`-o`)
 
