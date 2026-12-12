@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.61.0)
+# Command ids by task (pinned to 0.62.0)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.61.0, which
-has 1144 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.62.0, which
+has 1160 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed schema, where there is one;
@@ -19,7 +19,7 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Primitives | `solid.box`, `solid.cylinder`, `solid.sphere`, `solid.torus`, `solid.cone`, `solid.wedge` (new in 0.58.0) | `box {length, width, height, corner?\|center?, operation?, body_name?}`. `wedge {length, width, height, top_x_min, top_x_max, top_z_min, top_z_max, corner?}`: the face at y = width spans those x and z ranges |
 | Sketch features | `solid.extrude`, `solid.revolve`, `solid.sweep`, `solid.loft`, `solid.rib`, `solid.web`, `solid.emboss`, `solid.coil`, `solid.pipe` | `extrude {distance\|through_all\|to_next, operation?: new\|join\|cut\|intersect, direction?: positive\|negative\|symmetric, profiles?, body_name?, name?}`. A cut (extrude, revolve, sweep, loft, pipe, coil, primitives) takes `keep_removed?` (new in 0.60.1): the removed material becomes a new body |
 | Holes | `solid.hole`, `solid.thread` | `hole {position:[x,y,z] on a face \| sketch (+points), diameter \| clearance:"M3", type?: simple\|counterbore\|countersink, depth?}` (through all by default) |
-| Edges and faces | `solid.fillet`, `solid.chamfer`, `solid.vertex_chamfer` (new in 0.54.0), `solid.shell`, `solid.draft`, `solid.offset_face`, `solid.press_pull`, `solid.replace_face` | `fillet {edges:[[x,y,z] on the edge], radius}`; `shell {faces:[[x,y,z]], thickness}` |
+| Edges and faces | `solid.fillet`, `solid.chamfer`, `solid.vertex_chamfer` (new in 0.54.0), `solid.shell`, `solid.draft`, `solid.offset_face`, `solid.press_pull`, `solid.replace_face` | `fillet {edges:[[x,y,z] on the edge], radius, overflow?: keep_edges\|roll_past}` (see [gotchas.md](gotchas.md#picks-and-geometry)); `shell {faces:[[x,y,z]], thickness}` |
 | Repeats | `solid.pattern.rectangular`, `solid.pattern.circular`, `solid.pattern.path`, `solid.mirror` | `rectangular {features\|bodies, dir1, count1, spacing1, dir2?, count2?, spacing2?}`. `circular {features, axis, count, angle?}` |
 | Booleans and bodies | `solid.combine`, `solid.split_body`, `solid.move`, `solid.scale`, `solid.remove`, `body.rename` | `combine {target, tools:[…], operation?: join\|cut\|intersect, keep_tools?}` |
 | Timeline | `timeline.inspect`, `timeline.edit`, `timeline.roll_to`, `timeline.suppress`, `timeline.delete`, `timeline.dependents`, `timeline.compute_all`, `timeline.export_script` | `edit {feature, set:{…}}`, using the field shapes `timeline.inspect` shows |
@@ -30,6 +30,39 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.62.0:** the registry grew from 1144 to 1160 ids (16 more, none removed),
+diffed through the command bindings in the vendor's 0.61.0 and 0.62.0 Python wheels. Every id
+this file and the scripts pin is still present. 16 signatures changed, and for the pinned ids
+the change only adds options:
+- `solid.fillet` `overflow?: keep_edges|roll_past`. A round bigger than the face beside its
+  edge now ends on that face's far edge (`keep_edges`, the default for a new fillet) instead of
+  rolling past and swallowing it (`roll_past`, as before and as fillets in older designs
+  rebuild). An r4 round on a top edge of a 40×20×2 box gives 1519.4 mm³ by default and 1476.5
+  with `roll_past`; a round smaller than the side face, as in the recipes, is unchanged;
+- `file.save`, `file.save_as` `also_export?: [stl|3mf|step]` also writes the design beside
+  the saved file with the same base name (`part.sc` → `part.stl`, `part.step`); a failed
+  export is listed in `also_exported` and does not fail the save. The skill still exports
+  with `--out`, which it reads back;
+- `solid.thread` `clearance?` (radial, moves the modelled profile off the material for
+  printed fits); `solid.split_body` `keep_name_at?: [x,y,z]` (the piece that keeps the name);
+- `inspect.interference` `exclude_pairs` takes `[a, b, reason]` (declares the overlap
+  intended for the session) and `against: "*"`; each overlap now carries an `intent`;
+- `view.save` warns when the name is a standard view (`top`, `iso`, …), which `view.apply`
+  turns to first; `config.activate`/`.preview` `refuse_failures?`; drawing `text_height`.
+
+Added ids (not exercised, so look them up with `sc_commands.py --id ID` first): `view.level`,
+`weld.edit`, `frame.end_plate.split`, `config.rebuild_all`, `plugin.last_failure`,
+`library.create` and `library.entry.*`/`library.places.*` (part libraries). Designs are saved
+in format 89, which older releases open only with a warning; a design from 0.61 rebuilds the
+features whose kernel results changed once on its first open (release notes). `mcp` gains
+`--step-log FILE` (see [cli.md](cli.md)), and the Python package's `connect()` takes
+`allow_paths`.
+
+Plate, bracket (its `wall` edit and the `eval --param` preview), flange, the slot-width and
+polygon-radius checks and the gotchas give the numbers and errors documented for 0.61.0;
+the mesh exports, `solid.wedge`, `solid.vertex_chamfer`, `component.mirror` and
+`keep_removed` still build.
 
 **Changed in 0.61.0:** the registry grew from 1143 to 1144 ids (1 more, none removed), diffed
 against the 0.60.2 dump. Every id this file and the scripts pin is still present, and the help
