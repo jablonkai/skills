@@ -90,7 +90,7 @@ def main():
             lw, lh = int(dims[0]), int(dims[1])
         overlay += ["-alpha", "set", "-channel", "A", "-evaluate", "multiply", str(a.opacity), "+channel", ")"]
         dst = im.out_name(srcf, a.out, ext, a.suffix)
-        # a Grayscale base would drop the mark's colour in 7.1.2-36 (composite keeps one channel)
+        # a Grayscale base would drop the mark's colour in 7.1.2 (composite keeps one channel)
         srgb = ["-colorspace", "sRGB"] if info.get("colorspace") in ("Gray", "Grey") else []
         args = [srcf, "-auto-orient", *srgb, *overlay, "-gravity", a.gravity, "-geometry", f"+{m}+{m}",
                 "-compose", "over", "-composite", *im.quality_args(dst.rsplit(".", 1)[-1].lower(), a.quality), dst]

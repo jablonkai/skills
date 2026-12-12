@@ -31,6 +31,8 @@ Each of these produces a wrong result while yt-dlp exits 0, or wastes a retry.
 - **Scope films report odd heights.** A 2.39:1 "4K" film is 3840x1608 and its
   "1080p" is 1920x804. `height<=1080` is still the right cap; `res:1080` in `-S`
   compares the smaller dimension.
+- `WARNING: Unknown codec iamf.001.001.Opus` on every YouTube run (even with
+  `--no-warnings`) is harmless: YouTube lists IAMF audio formats yt-dlp can't rank.
 - `b` (single file) is often only 360p on YouTube. Without ffmpeg, `bv*+ba` can't
   merge and yt-dlp falls back to it. Check ffmpeg is installed.
 - Live streams: `--live-from-start` or `--wait-for-video`; without them a running

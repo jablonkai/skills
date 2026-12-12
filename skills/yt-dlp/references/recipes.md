@@ -6,7 +6,7 @@ Beyond what `ytdl_get.py` options cover. Quote every URL.
 
 ```bash
 # every video of a channel (uploads tab) as TSV, no downloads
-yt-dlp --flat-playlist --print '%(playlist_index)s\t%(id)s\t%(duration_string)s\t%(title)s' \
+yt-dlp --flat-playlist --print $'%(playlist_index)s\t%(id)s\t%(duration_string)s\t%(title)s' \
   'https://www.youtube.com/@Channel/videos' > channel.tsv
 
 # the same as CSV with formats per video (slow: one full read per entry)
