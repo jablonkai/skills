@@ -1,6 +1,6 @@
 # Shading — materials, shader nodes, world, lights, cameras
 
-Verified on Blender 5.3.0.
+Verified on Blender 5.3.1.
 
 ## Principled BSDF
 

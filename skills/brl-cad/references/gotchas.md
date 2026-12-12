@@ -83,10 +83,12 @@ observations win.
   - `gqa -f FILE` reads a density file; `brl.py mass --density FILE` uses it.
   - `-d` is a debug flag, not density.
   - A region's `material_id` (default 1) picks the row.
-- **`mater -d import` needs an absolute path.** A relative one silently imports nothing.
+- **`mater -d import` resolves a relative path against the current directory.** Use an
+  absolute path. `mater -d get --all` prints nothing; list with `mater -d get --name 'X*'`
+  or `mater -d export /abs/out.density`.
 - **`bb` ignores cuts.** It reports primitive bounds, so a half-space trim or a
   subtraction does not shrink it. For the true extent, use the exported STL bbox.
-- **nirt** rays at exactly `el ±90` miss everything. Use `89.99`.
+- **nirt** needs `; q` and `< /dev/null` in scripts, or it waits on stdin.
 
 ## Export traps
 
@@ -107,6 +109,10 @@ observations win.
   in a scratch copy, with `tol abs` defaulting to 0.05 mm.
 - One STL of several regions that **overlap** has non-manifold edges. Fix the overlaps,
   or export `--per-region`.
+- **`half` cannot be tessellated** (`ERROR(h.half): tessellation failure`). `u A + H`
+  exports nothing; `u A - H` exports the **uncut** `A`. rt and gqa handle it fine. If the
+  part must be exported, trim with a large `rpp`/`arb8` instead. `brl.py export` fails on
+  the error, so don't ignore it.
 
 ## rt
 

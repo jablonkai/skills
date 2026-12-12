@@ -42,6 +42,14 @@
 - `ebook-convert` leaves the EPUB's author file-as empty, so `ebook-meta` and calibre
   read the author sort back as **"Unknown"**. Pass `--author-sort` (the scripts do).
 - Unset dates read back as `0101-01-01`. Treat them as empty.
+- `ebook-meta -d 1995-03-01` and `ebook-convert --pubdate 1995-03-01` store local
+  midnight, which reads back as **1995-02-28T23:00Z** east of UTC. Pass the noon-UTC form.
+- **Ratings are stars on input, tenths on output.** `ebook-meta -r`, `ebook-convert
+  --rating` and `calibredb set_metadata -f rating:` take 0–5 stars (`rating:8` is
+  clamped to 5 stars); `calibredb list` reports 0–10. An empty `rating:` fails; send
+  `rating:0` to clear.
+- `calibredb --with-library L catalog out.csv` fails ("Must specify the catalog output
+  filename before any options"). Put `--with-library` after the file name.
 - `identifiers:` replaces **all** identifiers. Read them first and send the full set.
 - `calibredb set_metadata` changes the database only. The files keep their old
   embedded metadata until `calibredb embed_metadata IDS` (or an export).
@@ -52,18 +60,19 @@
 - calibre's frozen Python has no Markdown extension entry points. `markdown.Markdown(
   extensions=["extra"])` fails with `No module named 'fenced_code'`. Use dotted names
   (`markdown.extensions.footnotes` …) in custom scripts.
-- PDF input:
-  - With `--enable-heuristics` the lines are unwrapped, but words split by a hyphen
-    stay split ("con-tinued"). calibre only rejoins words it also finds unhyphenated
-    in the book.
-  - The TOC comes out as a single "Start" entry even when the chapter headings were
-    detected (as `<h2>`).
+- PDF input (9.20):
+  - With `--enable-heuristics`, calibre now rejoins most words split at a line end
+    (spell-check dictionary) and builds the TOC from detected headings. Without
+    heuristics the splits stay ("con-tinued"), and some layouts still come out with a
+    single "Start" TOC entry.
+  - Lines broken mid-sentence can still come out as separate paragraphs.
   - Document titles are the PDF's file path.
   - `pdf_to_epub.py` fixes all of these.
 - PDF input with the default engine strips running headers and page numbers in most
   layouts, but not all. Look for them (`ebook_check.py` reports them).
 - A scanned PDF converts "successfully" into an empty or image-only book. Check for a
-  text layer first (`bash $C pdftotext -l 3 f.pdf - | wc -c`).
+  text layer first (`bash $C pdftotext -l 3 f.pdf - | wc -c`). An OCR'd PDF has one.
+  `--pdf-engine images` deliberately makes a page-image book (no reflow, no search).
 - `--max-toc-links 0` *disables* the extra link entries; it does not mean unlimited.
 - calibre draws a generated cover when none is given. Pass `--cover`, or
   `--no-default-epub-cover` for none.

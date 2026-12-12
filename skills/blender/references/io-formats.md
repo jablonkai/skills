@@ -1,6 +1,6 @@
 # Import / export
 
-Verified on Blender 5.3.0 — every export below was run and produced a non-empty file.
+Verified on Blender 5.3.1 — every export below was run and produced a non-empty file.
 
 ## Where each operator lives
 

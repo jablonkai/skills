@@ -1,4 +1,4 @@
-# calibre CLI reference (checked against 9.17.0)
+# calibre CLI reference (checked against 9.20.0)
 
 Run every tool as `bash scripts/calibre.sh <tool> …`. Full option lists:
 `bash scripts/calibre.sh ebook-convert in.<ext> out.<ext> -h` (the list depends on the
@@ -24,7 +24,7 @@ two extensions), `bash scripts/calibre.sh calibredb <command> -h`.
 | Option | Effect |
 |---|---|
 | `--title`, `--authors "A & B"`, `--author-sort`, `--title-sort` | Metadata. A comma does not separate authors. |
-| `--series`, `--series-index`, `--tags "a,b"`, `--publisher`, `--pubdate`, `--isbn`, `--comments`, `--rating` | Metadata |
+| `--series`, `--series-index`, `--tags "a,b"`, `--publisher`, `--pubdate`, `--isbn`, `--comments`, `--rating` | Metadata. `--rating` is stars, 0.5–5. Give `--pubdate` as `1995-03-01T12:00:00+00:00`; a bare date can shift a day. |
 | `--language en` | Book language. **Always pass it**, because the default is the UI locale. |
 | `--cover FILE`, `--preserve-cover-aspect-ratio` | Cover image |
 | `--read-metadata-from-opf FILE` | Take all metadata from an OPF |
@@ -50,10 +50,13 @@ two extensions), `bash scripts/calibre.sh calibredb <command> -h`.
 
 ### Input-specific
 - **PDF:**
-  - `--pdf-engine calibre|pdftohtml` (default `calibre`; it removes headers and footers itself)
+  - `--pdf-engine calibre|pdftohtml|images` (default `calibre`; it removes headers and
+    footers itself). `images` makes every page an image (`--pdf-image-size PX`, 0 = 150 dpi):
+    for scanned books, or when the layout must not change.
+  - OCR'd PDFs (hidden text layer) convert from their text.
   - `--pdf-header-skip N`, `--pdf-footer-skip N` (pixels; `-1` = auto), `--pdf-header-regex`, `--pdf-footer-regex`
   - `--unwrap-factor 0.45`, `--no-images`
-  - Scanned PDFs (no text layer) give empty books, so run OCR first.
+  - Scanned PDFs (no text layer) give empty books with the default engine: run OCR first, or use `--pdf-engine images`.
 - **TXT / Markdown:**
   - `--formatting-type auto|plain|heuristic|textile|markdown`
   - `--paragraph-type auto|block|single|print|unformatted|off`
@@ -85,6 +88,7 @@ two extensions), `bash scripts/calibre.sh calibredb <command> -h`.
 `ebook-meta FILE` prints the metadata. With options it writes into the file, in place:
 - `-t TITLE`, `-a "A & B"`, `--author-sort`, `--title-sort`
 - `-s SERIES`, `-i INDEX`, `--tags "a,b"`, `-p PUBLISHER`, `-l LANG`, `-d DATE`, `--isbn`, `--identifier type:value`, `-c COMMENTS`, `-r RATING`
+  (`-r` is stars, 0.5–5; give `-d` as `1995-03-01T12:00:00+00:00`, a bare date can land on the day before)
 - `--cover FILE`, `--get-cover OUT.jpg`, `--to-opf OUT.opf`, `--from-opf IN.opf`
 
 It works for EPUB, AZW3, MOBI, PDF, DOCX, ODT, RTF, FB2, CBZ and others.
@@ -99,6 +103,8 @@ It works for EPUB, AZW3, MOBI, PDF, DOCX, ODT, RTF, FB2, CBZ and others.
 - `-i` compresses images losslessly.
 - `-H` / `--remove-soft-hyphens` adds or removes soft hyphens.
 - `-U` upgrades EPUB 2 → 3; `-d` downloads external resources.
+- `--cleanup` fixes HTML markup, removes unreferenced images (the cover stays), auto-fixes
+  Check book errors and beautifies the files.
 
 ## calibredb
 
@@ -116,9 +122,13 @@ takes `--username/--password` when the server requires them.
 | `set_metadata ID -f field:value [-f …]` or `set_metadata ID file.opf` | Edit (prefer `bulk_metadata.py`) |
 | `set_custom COLUMN ID VALUE`, `custom_columns`, `add_custom_column LABEL NAME TYPE` | Custom columns |
 | `export IDS\|--all --to-dir D [--formats epub,pdf] [--single-dir] [--template '{author_sort}/{title}']` | Copy books out |
-| `catalog OUT.csv\|.xml\|.bib\|.epub\|.azw3 [--fields …] [--search Q] [--ids …]` | Catalogue of the library |
+| `catalog OUT.csv\|.xml\|.bib\|.epub\|.azw3 [--with-library L] [--fields …] [--search Q] [--ids …]` | Catalogue of the library. Here `--with-library` must come **after** OUT: `calibredb --with-library L catalog OUT` fails with "Must specify the catalog output filename before any options". |
 | `list_categories [-r authors,series,tags]` | Every author/series/tag with counts |
 | `remove IDS [--permanent]` | **Destructive**, so ask first. Without `--permanent` the books go to calibre's trash. |
+| `trash list\|restore IDS\|delete IDS\|empty` | The trash bin; `restore` undoes a `remove`. `delete`/`empty` are permanent, so ask first. |
+| `items rename FIELD OLD NEW`, `items remove FIELD ITEM…` | Rename (merging into an existing NEW) or remove a tag, series, publisher or author across **all** books. Library-wide, so show the affected books first. |
+| `notes list\|search\|show\|set\|remove`, `annotations list\|search\|export\|import\|remove` | Item notes; viewer highlights and bookmarks |
+| `virtual_libraries list\|add NAME SEARCH\|rename\|remove`, `data_files list\|add\|get\|rename\|remove ID` | Virtual libraries (`search 'vl:"name"'`); a book's extra data files |
 | `check_library`, `backup_metadata`, `embed_metadata IDS\|all`, `restore_database` | Maintenance |
 | `fts_index enable`, `fts_search "text"` | Full-text search, once it is indexed |
 
@@ -126,7 +136,7 @@ takes `--username/--password` when the server requires them.
 - `title:salt`: contains, case-insensitive. `title:"=Salt Road"`: exact. `title:"~^The\s"`: regex.
 - `authors:"=Jane Doe"`, `series:"=Harbor Lights"`, `tags:"=to read"`, `publisher:`, `languages:eng`
 - `series:false`: no series. `cover:false`: no cover. `formats:pdf`, `formats:false`.
-- `pubdate:<2000`, `pubdate:>=1995-01-01`, `date:` (= added), `rating:>3`, `size:>5M`
+- `pubdate:<2000`, `pubdate:>=1995-01-01`, `date:` (= added), `date:thisyear`, `date:lastmonth`, `rating:>3` (stars), `size:>5M`
 - `identifiers:isbn:978…`, `#mycol:value`, `id:=12`
 - Combine with `and`, `or`, `not`, `( )`. Quote values with spaces. In the shell, wrap the
   whole expression in single quotes.
@@ -140,7 +150,7 @@ takes `--username/--password` when the server requires them.
 | `identifiers` | `isbn:978…,goodreads:123` (replaces them all) |
 | `series` / `series_index` | `Harbor Lights` / `2` (empty `series:` clears it; don't send an empty index) |
 | `pubdate`, `timestamp` | `1995-03-01T12:00:00+00:00`. A bare date can shift a day. |
-| `rating` | 0–10 (stars × 2) |
+| `rating` | stars, 0–5 (`3.5` allowed; `0` clears it). `list` and searches report 0–10 (stars × 2). |
 | `comments` | HTML or plain text |
 | `#custom` | depends on the column type |
 

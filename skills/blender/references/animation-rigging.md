@@ -1,6 +1,6 @@
 # Animation & rigging — keyframes, slotted actions, drivers, NLA, armatures
 
-Verified on Blender 5.3.0. **Read the first section before writing any animation code** —
+Verified on Blender 5.3.1. **Read the first section before writing any animation code** —
 `Action.fcurves` no longer exists and almost every example online still uses it.
 
 ## Keyframes

@@ -17,7 +17,8 @@ on this machine automatically (exit 6 if there is none it can write through).
 
 Edits: --set FIELD=VALUE (repeatable; title, authors, author_sort, series,
 series_index, tags, publisher, languages, pubdate, rating, comments, identifiers,
-#custom). Setting authors also sets author_sort (calibredb leaves the old sort).
+#custom). rating is in stars (0-5, halves allowed), as calibredb takes it.
+Setting authors also sets author_sort (calibredb leaves the old sort).
 --rename-author OLD=NEW replaces one author in multi-author books. --series-order
 pubdate|title|id|timestamp numbers the selected books 1..n (--series-start).
 """
@@ -157,6 +158,8 @@ def current_value(book, field):
         return float(v) if v is not None and book.get("series") else None
     if field == "pubdate":
         return (v or "")[:10] if v and not v.startswith("0101") else ""
+    if field == "rating":  # calibredb lists 0-10 but set_metadata takes stars
+        return f"{v / 2:g}" if v else ""
     return "" if v is None else v
 
 
@@ -165,6 +168,11 @@ def same(field, old, new):
         return old is not None and new not in ("", None) and float(old) == float(new)
     if field == "pubdate":
         return str(old)[:10] == str(new)[:10]
+    if field == "rating":
+        try:
+            return float(old or 0) == float(new or 0)
+        except ValueError:
+            return False
     if field in ("tags", "languages"):
         return sorted(x.strip() for x in str(old).split(",") if x.strip()) == \
             sorted(x.strip() for x in str(new).split(",") if x.strip())
@@ -238,6 +246,8 @@ def field_args(changes):
         v = changes[f][1]
         if f == "series_index" and v in ("", None):
             continue  # no series: calibredb rejects an empty index, clearing series is enough
+        if f == "rating" and v in ("", None):
+            v = 0  # an empty rating: fails to parse; 0 clears it
         args += ["-f", f"{f}:{'' if v is None else v}"]
     return args
 

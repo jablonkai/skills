@@ -14,7 +14,7 @@ tags:
     - stl
 license: GPL-3.0-only
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   author: "Tamás Jablonkai"
 ---
 
@@ -71,6 +71,8 @@ python3 $BRL export part.g obj -o part.stl [-b] [--merge] [--abs-tol 0.05]   # a
   - It reports triangle count, size and **watertightness** (open or non-manifold edges).
   - STEP is written from a facetized copy, because g-step crashes on any CSG subtraction
     in 7.44. See [references/gotchas.md](references/gotchas.md).
+  - `half` primitives cannot be tessellated: a model you will export must be trimmed
+    with `rpp`/`arb8` cutters instead.
 
 ## Workflow
 

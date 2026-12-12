@@ -33,6 +33,8 @@ database's `units` (set `units mm` first). Vectors are three numbers. Run script
 
 - `half` is unbounded. Only use it inside an intersection (`+`) or a subtraction (`-`),
   never as the first `u` term of a region.
+- `half` raytraces and measures correctly but **cannot be exported** to STL/OBJ/STEP in
+  7.44 (tessellation failure). For a part you will export, cut with a big `rpp`/`arb8`.
 - Arb point order: go round the bottom face, then the top face in the same order. Faces
   must be planar and the solid convex, or rt shows holes.
 - `pipe` input mistakes are errors, but a malformed pipe once segfaulted mged in testing.
@@ -86,8 +88,9 @@ attr set model description "Rev B bracket"
   - `texture`: needs image files.
 - **Don't use `edcodes` or `red` in scripts.** With arguments, they open `$EDITOR` (nano)
   and block until the timeout. Use `attr set` instead.
-- Density table inside the `.g`: `mater -d import /ABS/path/file.density`. A relative
-  path silently fails. Not needed for `brl.py mass`, which passes the file to gqa.
+- Density table inside the `.g`: `mater -d import /ABS/path/file.density` (a relative
+  path resolves against the current directory). Not needed for `brl.py mass`, which
+  passes the file to gqa.
 
 ## Inspect
 

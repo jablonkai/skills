@@ -64,6 +64,8 @@ lock_state() {
   # reads it still exits 0 after printing the warning, so look at the message.
   local lib=$1 out
   if [[ "$lib" == http* ]]; then echo "server"; return; fi
+  # calibredb would create an empty library at a mistyped path
+  if [[ ! -f "$lib/metadata.db" ]]; then echo "missing"; return; fi
   out=$("$BIN/calibredb" --with-library "$lib" list --limit 1 -f title 2>&1 || true)
   if grep -q 'Another calibre program' <<<"$out"; then echo "locked"; else echo "free"; fi
 }
