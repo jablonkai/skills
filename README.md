@@ -181,8 +181,9 @@ evaluate whether it triggers reliably. It ships with Claude Code as the `skill-c
 skill. Then apply this repo's conventions:
 
 1. Create `skills/<kebab-name>/SKILL.md` with `name`, `description`, `summary`,
-   `category`, `compatibility` (the app versions the skill is built for) and
-   `metadata.version` (`"1.0.0"`) plus `metadata.author` frontmatter. The `name` must match the directory name.
+   `category`, `compatibility` (the app versions the skill is built for),
+   `license` (`GPL-3.0-only`) and `metadata.version` (`"1.0.0"`) plus
+   `metadata.author` frontmatter. The `name` must match the directory name.
 2. Write the description so it triggers reliably — say what the skill does *and* when to
    use it, with concrete trigger phrases, in English only. Keep `summary` to the one line that should
    appear in the catalog.
@@ -197,7 +198,7 @@ skill. Then apply this repo's conventions:
 
    A `category` that no theme covers yet is an error; add it to `CATALOG_SECTIONS` in
    the script.
-5. Run the validator.
+5. Run the validator, and the linter if the skill ships `scripts/`.
 
 See [AGENTS.md](AGENTS.md) for the full conventions, and
 [agentskills.io](https://agentskills.io/) for the format spec
@@ -212,8 +213,10 @@ bash .github/scripts/validate.sh
 
 The validator checks:
 
-- required frontmatter fields (`name`, `description`, `summary`, `category`, `compatibility`)
+- frontmatter parses as strict YAML and has the required fields (`name`, `description`,
+  `summary`, `category`, `compatibility`, `license`)
 - frontmatter `name` matches the directory name
+- length caps: `name` 64, `description` 1024, `compatibility` 500 characters
 - `metadata.author` is set
 - `metadata.version` is `MAJOR.MINOR.PATCH`, and every skill changed since the base
   branch has a higher version than there
@@ -225,7 +228,18 @@ The validator checks:
   regenerates them and fails on any difference
 - broken relative Markdown links, ignoring links inside fenced code blocks
 
-The same script runs in CI on every push and pull request
+It also warns, without failing, when a `SKILL.md` runs past 250 lines with no
+`references/` directory. The version check compares against the last-fetched
+`origin/main`, so run `git fetch origin main` first.
+
+Shipped scripts are checked statically (`shellcheck`, `python3 -m py_compile`,
+`node --check`):
+
+```bash
+bash .github/scripts/lint.sh
+```
+
+Both scripts run in CI on every push and pull request
 (see [.github/workflows/validate.yml](.github/workflows/validate.yml)).
 
 ## License
