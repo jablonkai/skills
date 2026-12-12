@@ -14,7 +14,7 @@ that can reach the port can queue work, read outputs and upload files.
 | `POST /prompt` | queue a workflow | body below; `GET /prompt` = queue size |
 | `GET /queue` | `{queue_running, queue_pending}` | items: `[number, prompt_id, prompt, extra_data, outputs]` |
 | `POST /queue` | `{"delete": [prompt_id…]}` or `{"clear": true}` | `clear` wipes **everyone's** pending prompts |
-| `POST /interrupt` | stop the running prompt | `{"prompt_id": id}` interrupts only if that one runs; `{}` = global |
+| `POST /interrupt` | stop the running prompt | `{"prompt_id": id}` interrupts only that prompt if it runs; `{}` = global. One prompt runs at a time unless the server was started with `--max-concurrent-workflows N` (0.48+), then `queue_running` can hold several |
 | `GET /history[/{prompt_id}]` | finished prompts with outputs and status | `?max_items=N`; `POST /history {"delete": […]}` / `{"clear": true}` |
 | `GET /view?filename=&subfolder=&type=` | download an output/input/temp file | `type` = `output` / `input` / `temp` |
 | `POST /upload/image` | multipart: `image` (file), `type`=`input`, `subfolder`, `overwrite` | returns `{name, subfolder, type}`; the LoadImage value is `subfolder/name` |
