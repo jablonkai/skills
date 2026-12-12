@@ -1,6 +1,6 @@
 # Krita (libkis) Python API reference
 
-Every member listed here was checked by introspection against a running **Krita 5.3.4**
+Every member listed here was checked by introspection against a running **Krita 5.3.5**
 (Python 3.13, PyQt5 5.15.11; first written on 5.3.3); signatures are the PyQt ones, which differ from the C++ docs
 in places (`paintLine` is the loud example). The upstream C++ reference is at
 <https://api.kde.org/legacy/krita/html/annotated.html> — treat anything it lists that
@@ -39,7 +39,7 @@ app = Krita.instance()                 # the singleton application
 
 | Call | Returns / effect |
 |---|---|
-| `app.version()` | `"5.3.4 (git e7e52a7)"` |
+| `app.version()` | `"5.3.5 (git 1706bc8)"` |
 | `app.createDocument(w, h, name, colorModel, colorDepth, profile, resolution)` | new `Document` with one **opaque white** paint layer; `profile=""` means the default |
 | `app.openDocument(filename)` | loads a file into a new `Document` (no view attached) |
 | `app.activeDocument()` / `app.setActiveDocument(doc)` | the document of the active view |
@@ -55,7 +55,7 @@ app = Krita.instance()                 # the singleton application
 | `app.recentDocuments()`, `app.icon(name)`, `app.notifier()` | misc |
 | `app.addExtension(ext)`, `app.addDockWidgetFactory(f)` | plugin registration (startup only) |
 
-Verified vocabulary on 5.3.4 — colour models `RGBA`, `XYZA`, `LABA`, `CMYKA`, `GRAYA`,
+Verified vocabulary on 5.3.5 — colour models `RGBA`, `XYZA`, `LABA`, `CMYKA`, `GRAYA`,
 `YCbCrA`, `A`; depths `U8`, `U16`, `F16`, `F32`; scaling strategies `Bicubic`, `Bilinear`,
 `BSpline`, `Bell`, `Hermite`, `Lanczos3`, `Mitchell`, `NearestNeighbor`.
 
@@ -274,7 +274,7 @@ looks innocent. Bind the filter to a name and keep it alive as long as you use i
 
 Filter ids are **not** identifier-shaped: it is `"gaussian blur"` with a space, and
 `app.filter("gaussianblur")` silently returns `None` (then `AttributeError` on the next
-call). The 52 ids in 5.3.4 include `blur`, `gaussian blur`, `motion blur`, `lens blur`,
+call). The 52 ids in 5.3.5 include `blur`, `gaussian blur`, `motion blur`, `lens blur`,
 `unsharp`, `sharpen`, `levels`, `perchannel`, `hsvadjustment`, `colorbalance`, `invert`,
 `desaturate`, `posterize`, `threshold`, `pixelize`, `oilpaint`, `raindrops`, `noise`,
 `edge detection`, `emboss`, `gradientmap`, `halftone`, `dodge`, `burn`, `roundcorners`,
@@ -378,7 +378,7 @@ lists them.
 ## Resources and brush presets
 
 ```python
-presets = app.resources("preset")            # {name: Resource} — 144 on a default 5.3.4
+presets = app.resources("preset")            # {name: Resource} — 144 on a default 5.3.5
 view.setCurrentBrushPreset(presets["b) Basic-5 Size"])
 view.setBrushSize(40); view.setPaintingOpacity(0.8); view.setPaintingFlow(1.0)
 view.setCurrentBlendingMode("multiply"); view.setEraserMode(False)
@@ -388,7 +388,7 @@ Preset names are exactly what the Brush Presets docker shows, prefixes and all
 (`"a) Eraser Circle"`, `"b) Airbrush Soft"`, `"b) Basic-5 Size"`) — misspell one and the
 `KeyError` is the only warning you get, so match against
 `sorted(app.resources("preset"))` rather than typing a remembered name. The other resource
-types that answer on 5.3.4: `pattern`, `gradient`, `brush`, `palette`, `workspace`.
+types that answer on 5.3.5: `pattern`, `gradient`, `brush`, `palette`, `workspace`.
 
 ## Views, windows, actions
 

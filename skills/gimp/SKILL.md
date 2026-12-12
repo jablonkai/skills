@@ -3,7 +3,7 @@ name: gimp
 description: 'Remote-control a running GIMP (the open-source image editor) by Python script through its built-in Script-Fu server — build documents and layer stacks, fill, gradient and brush-stroke drawables, add text layers, attach non-destructive GEGL filters, cut out with masks and selections, retouch photos, and export PNG/JPEG/TIFF/GIF/.xcf or batch-convert whole folders in the session the user is looking at. Use whenever the user wants to create or edit a GIMP document (.xcf), composite, retouch or resize a raster image, batch-process a folder of images, script or automate GIMP, export layers separately, or says "GIMP", "xcf", "gimp script", "batch resize these photos", "open this in GIMP" — even if they do not mention scripting. Not for natural-media painting (use krita or rebelle), vector and layout design (use affinity), or keyframed motion graphics (use cavalry).'
 summary: "remote-control a running GIMP by Python through its built-in Script-Fu server — layer stacks, selections and masks, brush and gradient drawing, text layers, non-destructive GEGL filters, and PNG/JPEG/.xcf export or batch conversion in the live session"
 category: design-automation
-compatibility: "Built for GIMP 3.2.6 (Script-Fu server, Python 3 plug-ins)."
+compatibility: "Built for GIMP 3.2.8 (Script-Fu server, Python 3 plug-ins)."
 risk: medium
 tags:
     - gimp
@@ -13,7 +13,7 @@ tags:
     - scripting
 license: GPL-3.0-only
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   author: "Tamás Jablonkai"
 ---
 
@@ -25,7 +25,7 @@ pixels and filters. Drive it through GIMP's own **Script-Fu server** — a TCP e
 GIMP ships with, so there is nothing to install — which hands each script to GIMP's
 `python-fu-eval`. The script runs against the *live* GIMP: the canvas updates, the layer
 stack is the one the user is looking at, and nothing happens headless. Every call in
-this skill was run against **GIMP 3.2.6**.
+this skill was run against **GIMP 3.2.8**.
 
 - [scripts/gimp-send.sh](scripts/gimp-send.sh) — send a `.py` file (or `-c 'inline code'`)
   and print its captured output; `--ping` checks the connection, `--scheme` evaluates
@@ -44,7 +44,7 @@ this skill was run against **GIMP 3.2.6**.
 ## The control loop
 
 1. **Check the connection**: `bash scripts/gimp-send.sh --ping` →
-   `{"ok": true, "bridge": "gimp", "port": 10008, "reply": "3.2.6 | open images: 2"}`.
+   `{"ok": true, "bridge": "gimp", "host": "127.0.0.1", "port": 10008, "reply": "3.2.8 | open images: 2"}`.
 
    If nothing answers, there are two different situations and they need different moves:
 
