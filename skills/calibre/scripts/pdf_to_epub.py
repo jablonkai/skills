@@ -228,7 +228,8 @@ def main():
         fail(2, "output must be .epub; convert the EPUB onward with ebook-convert afterwards")
     src = pdf_report(args.pdf)
     if not src["text_layer"] and not args.force:
-        fail(3, "the PDF has no text layer (scanned); run OCR first (e.g. ocrmypdf) or pass --force",
+        fail(3, "the PDF has no text layer (scanned); run OCR first (e.g. ocrmypdf), or for a "
+                "page-image book run ebook-convert with --pdf-engine images",
              pdf=src)
 
     # the PDF's own Title/Author fill what was not given; author sort is always set,

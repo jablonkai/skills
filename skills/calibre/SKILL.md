@@ -3,7 +3,7 @@ name: calibre
 description: 'Manage e-books and calibre libraries from the CLI on macOS: convert between EPUB, AZW3, KEPUB, MOBI, PDF, DOCX, Markdown and HTML with cover, TOC and metadata; build an EPUB from a folder of Markdown or HTML chapters; turn a text PDF into a clean EPUB and report what the conversion broke; read and write e-book metadata; query, add, export and bulk-edit calibre library records (authors, series, tags) with a dry run, backup and read-back, even while the calibre GUI is open; validate EPUBs. Use for "turn these Markdown chapters into an EPUB with a cover", "convert this PDF to EPUB and tell me what is wrong with it", "fix the author spelling across this series in my calibre library", "convert my EPUBs to AZW3 for Kindle", "which books have no cover", "ebook-convert", "calibredb". Not for pulling text out of a document to read or summarise (markitdown), typeset print PDFs (scribus, libreoffice), Pages export (pages), or reference libraries and citations (zotero).'
 summary: "manage e-books and calibre libraries from the CLI — EPUB/AZW3/KEPUB/PDF/DOCX/Markdown conversion with cover, TOC and metadata, EPUB builds from Markdown chapters, PDF-to-EPUB repair with a quality report, and bulk library metadata edits with dry run, backup and read-back"
 category: publishing
-compatibility: "Built for calibre 9.17.0 on macOS 27."
+compatibility: "Built for calibre 9.20.0 on macOS 27."
 risk: medium
 tags:
   - calibre
@@ -16,7 +16,7 @@ tags:
   - metadata
 license: GPL-3.0-only
 metadata:
-  version: "1.0.4"
+  version: "1.1.0"
   author: "Tamás Jablonkai"
 ---
 
@@ -26,7 +26,7 @@ Every call is **one short process** on calibre's own CLI tools (`ebook-convert`,
 `calibredb`, `ebook-meta`, `ebook-polish`). The helper scripts run on calibre's
 bundled Python, so they need nothing else installed. The skill never starts a server
 and never edits `metadata.db` directly; library writes go through `calibredb`.
-Verified against **calibre 9.17.0** on macOS 27.
+Verified against **calibre 9.20.0** on macOS 27.
 
 Always go through `scripts/calibre.sh`. It finds the app, applies a timeout
 (`CALIBRE_TIMEOUT`, default 600 s) and forces English output. calibre localizes its
@@ -97,7 +97,8 @@ bash $C py scripts/md_to_epub.py chapters/ -o book.epub --title "The Salt Road" 
 bash $C py scripts/pdf_to_epub.py book.pdf -o book.epub --language en [--title T --authors A] [--cover c.jpg]
 ```
 
-- It refuses scanned PDFs (no text layer, exit 3), because they need OCR first.
+- It refuses scanned PDFs (no text layer, exit 3), because they need OCR first. For a
+  page-image book instead, use `bash $C ebook-convert in.pdf out.epub --pdf-engine images`.
 - It runs `ebook-convert` with heuristics, then repairs the result:
   - rejoins words split at line ends (`con-tinued` → `continued`; real compounds like
     `well-known` stay)
@@ -156,13 +157,13 @@ bash $C py $B --restore before.json --apply                  # undo
 ```
 
 - **Find the books first.** `--variants` lists each author spelling with its books,
-  including `Doe, Jane` and `J. Doe`. Initials-only matches and look-alikes such as
-  `John Doe` or `Jane Doe-Smith` are flagged rather than merged. Decide with the
+  including `Doe, Jane` and `J. Doe`. Initials-only matches are flagged to verify;
+  look-alikes such as `John Doe` or `Jane Doe-Smith` are left out. Decide with the
   titles and series, and ask the user when a book's identity is unclear.
 - Then dry-run and read every `old → new` pair, then `--apply`. Setting `authors` also
   sets `author_sort` (calibredb alone keeps the stale one). `--series-order pubdate`
-  numbers the selection 1…n. Dates are stored at noon UTC, because a bare
-  `1995-03-01` lands on March 2.
+  numbers the selection 1…n. `rating` is in stars (0–5, halves allowed). Dates are
+  stored at noon UTC, because a bare `1995-03-01` lands on March 2.
 - **Report the applied changes and the backup path**, so the user can undo.
 - **Library open in calibre:** while the GUI or `calibre-server` runs, `calibredb`
   refuses writes and even reads on *every* local library. The script then writes through that program's

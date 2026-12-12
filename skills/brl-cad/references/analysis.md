@@ -22,8 +22,11 @@ rt -s512 -W -a 35 -e 25 -o iso.png model.g obj1 obj2
 | `-o file.png` | output; `.png` writes PNG, `.pix` raw |
 
 - The view auto-frames the objects' bounding box, so the model fills the image.
-- rt prints `OVERLAP1:`/`OVERLAP2:` blocks for every overlapping ray. `brl.py render`
-  counts them and warns.
+- rt 7.44 printed **no** overlap report on a model with a 10 mm interference, even
+  with `-r`, so a clean render proves nothing about overlaps. `brl.py render` still
+  warns if rt ever prints `OVERLAP1:` blocks; use `brl.py overlaps` for the real check.
+- rt reads an existing output file as a partial frame (`Reading existing pix data`).
+  `brl.py render` deletes the target PNG first; do the same with raw `rt -o`.
 - `rt` exits 1 with `No primitives remaining` when no object name matched. This is the one
   tool whose exit code is honest.
 
@@ -118,9 +121,11 @@ gqa -Avw -f /abs/materials.density -g 1mm,0.25mm model.g asm
 - `gqa -f /abs/path.density` (or `brl.py mass --density`) reads the file without touching
   the `.g`.
 - To store the table inside the `.g`, run `mater -d import /abs/path.density`. A relative
-  path silently imports nothing.
-- `mater -d get --all` lists the stored table. Stored values are printed in g/mm³ (7.85 →
-  0.00785).
+  path resolves against the current directory; an absolute one is safest. After import,
+  `gqa -Aw` without `-f` uses the stored table.
+- `mater -d get 3` or `mater -d get --name 'Alum*'` prints stored rows, in g/mm³ (2.70 →
+  0.0027). `mater -d get --all` and `--name '*'` print nothing in 7.44; to see the whole
+  table, `mater -d export /abs/out.density`.
 - Samples: [assets/example.density](../assets/example.density), and
   `share/data/GQA_SAMPLE_DENSITIES` in the install.
 
@@ -138,10 +143,9 @@ segments), or locate an overlap reported by gqa. Quirks:
   you end with `; q` and redirect `< /dev/null`.
 - In the bracket example the ray from +X gave segments `100→90`, `80→54`, `46→20` and
   `10→0`, so the holes and bore show up as gaps.
-- **Rays at exactly `el 90` or `-90` miss everything in 7.44.** For vertical shots use
-  `ae 0 89.99`, and check the result.
-- Vertical shots at 89.99 report only the part of the ray above the `xyz` point. Put
-  `xyz` below the object, i.e. at `zmin − 1`, to get the whole depth.
+- Vertical shots work at exactly `ae 0 90` (from above) and `ae 0 -90` (from below). The
+  ray is fired from outside the model through `xyz`, so it reports the full depth wherever
+  `xyz` lies on that line: in the bracket boss, `xyz 55 30 5` gave one segment 25→0.
 
 ## Converters
 

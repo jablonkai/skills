@@ -208,6 +208,8 @@ def build(args):
         if not os.path.isfile(args.cover):
             fail(3, f"cover not found: {args.cover}")
         cmd += ["--cover", os.path.abspath(args.cover), "--preserve-cover-aspect-ratio"]
+    if args.pubdate and re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.pubdate):
+        args.pubdate += "T12:00:00+00:00"  # a bare date is local midnight: the day before in UTC
     for flag in ("series", "series_index", "publisher", "tags", "comments", "pubdate", "isbn",
                  "author_sort", "title_sort"):
         val = getattr(args, flag)

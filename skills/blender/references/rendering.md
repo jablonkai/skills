@@ -1,6 +1,6 @@
 # Rendering — engines, passes, compositor, output
 
-Verified on Blender 5.3.0.
+Verified on Blender 5.3.1.
 
 ## Engines
 
