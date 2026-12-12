@@ -2,7 +2,7 @@
 
 The binary is at `/Applications/MuseScore 4.app/Contents/MacOS/mscore` (`mscore-run.sh --which`).
 Run `mscore --help` for the authoritative list on the installed version. Everything
-below was exercised on 4.7.5 and rechecked on 4.7.6 unless marked *untested*.
+below was exercised on 4.7.5 and rechecked on 4.7.8 unless marked *untested*.
 
 ## Contents
 - [Export](#export-o)
@@ -25,7 +25,7 @@ below was exercised on 4.7.5 and rechecked on 4.7.6 unless marked *untested*.
 | `.musicxml` `.xml` | uncompressed MusicXML 4.0 |
 | `.mxl` | compressed MusicXML |
 | `.mscz` `.mscx` | native; `.mscz` is a zip (`score.mscx`, `score_style.mss`, thumbnail…) |
-| `.brf` | Braille. Wrote nothing on 4.7.5–4.7.6 (rc 30) |
+| `.brf` | Braille. Wrote nothing on 4.7.5–4.7.8 (rc 30) |
 
 Inputs are anything MuseScore imports: `.mscz .mscx .musicxml .mxl .xml .mid .midi .kar
 .gp .gp3–5 .gpx .gtp .ptb .cap .capx .mei .md .bww .ove .scw` and a few others.
@@ -41,7 +41,7 @@ Modifiers for `-o`:
 | `--unroll-repeats` | expand repeats (useful for audio/MIDI) |
 | `-M ops.xml` | MIDI import operations: quantisation, voices (*untested*; see the handbook) |
 | `-f` | ignore "corrupted / newer version" warnings |
-| `-P` | score + parts in one PDF. **Wrote nothing on 4.7.5–4.7.6**: use `--score-parts-pdf` |
+| `-P` | score + parts in one PDF. **Wrote nothing on 4.7.5–4.7.8**: use `--score-parts-pdf` |
 
 ## Job files (`-j`)
 
@@ -52,7 +52,7 @@ Modifiers for `-o`:
 
 - Use one launch for many conversions; that is where the speed of a batch comes from.
 - `"out"` is a string or a list of strings. PNG/SVG get page-numbered as with `-o`.
-  The `[prefix, suffix]` pair form some docs mention **writes nothing** on 4.7.5.
+  The `[prefix, suffix]` pair form some docs mention **writes nothing** on 4.7.5–4.7.8.
 - **Don't mix audio with score/image outputs in one entry.** It segfaults mid-job,
   so `batch-convert.py` runs them as two jobs.
 - `--sound-profile` applies to the whole job.
@@ -83,7 +83,7 @@ The output can be preceded by log lines. Parse from the first `{` (`ms_lib.json_
 - `mode`: `by_key` | `by_interval` | `diatonically` (*untested*)
 - `targetKey`: the concert key in fifths (−7 Cb … 0 C … 7 C#). Minor keys use the relative major's number.
 - `direction`: `up` | `down` | `closest`
-- `transposeInterval`: an index into MuseScore's interval list. Verified on 4.7.5: 4 = M2,
+- `transposeInterval`: an index into MuseScore's interval list. Verified on 4.7.5 and 4.7.8: 4 = M2,
   7 = m3, 11 = P4, 14 = P5, 21 = m7.
 
 | # | Ivl | # | Ivl | # | Ivl | # | Ivl |

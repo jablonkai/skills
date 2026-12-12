@@ -1,7 +1,7 @@
 # PyQGIS 4.x reference for headless scripts
 
 QGIS 4 is built on Qt 6 and PyQt6. The scoped enums (`Qgis.GeometryType.Line`,
-`QgsLayoutExporter.ExportResult.Success`) are the 4.x spelling. In 4.2 most 3.x
+`QgsLayoutExporter.ExportResult.Success`) are the 4.x spelling. In 4.4 most 3.x
 spellings (`QgsWkbTypes.LineGeometry`, `QgsUnitTypes.DistanceKilometers`,
 `QgsLayoutExporter.Success`) still work, so both appear in older code. `QgsField`
 accepts both `QVariant.Int` and `QMetaType.Type.Int`.

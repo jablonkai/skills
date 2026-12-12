@@ -5,7 +5,7 @@
   python3 lo-verify.py out.pdf --verapdf                 # full PDF/A validation
   python3 lo-verify.py out.xlsx --expect Summary!B4=1935 --formula Summary!B4 --no-errors
   python3 lo-verify.py out.ods --expect Summary.B4=1935 --no-errors   # through Calc
-  python3 lo-verify.py letter.docx --contains "Kovács Ágnes" --not-contains "{{"
+  python3 lo-verify.py letter.docx --contains "Jane Doe" --not-contains "{{"
 
 PDF: page count and PDF/A claim from the file; fonts with poppler's pdffonts, text with
 pdftotext, validation with veraPDF when installed.

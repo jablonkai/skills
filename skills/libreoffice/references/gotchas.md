@@ -1,30 +1,34 @@
 # Gotchas
 
-Every item was reproduced on LibreOffice 26.8.2.2 (macOS 27, system locale hu-HU)
-unless noted. Each one says what the scripts do about it.
+Every item was reproduced on LibreOffice 26.8.2.2 and re-checked on 26.8.3.1 (macOS 27,
+comma-decimal system locale) unless noted; *(26.8.2.2)* marks items not re-run on 26.8.3.1.
+Each one says what the scripts do about it.
 
 ## Process and profile
 
-- **`--convert-to` exit codes are meaningless.** `soffice --convert-to pdf missing.docx
-  bad.docx` exits 0: it prints `Error: source file could not be loaded` for the missing
-  file and imports the corrupt `.docx` **as plain text**, producing a PDF of its bytes.
+- **`--convert-to` exit codes are meaningless.** `soffice --convert-to pdf bad.docx`
+  exits 0: it imports the corrupt `.docx` **as plain text**, producing a PDF of its
+  bytes. A missing input prints `Error: source file could not be loaded`; 26.8.2.2 still
+  exited 0 for it, 26.8.3.1 exits 1, but the other files of the same call are converted
+  either way, so the code says nothing about which ones succeeded.
   → lo-convert checks each file's container against its extension first. It reports the
   import filter, and fails a document LO could only read as `Text`.
 - **One profile = one process.** A second `soffice` started on a profile that is in use
   hands its command line to the running instance and exits. A stray instance then
   swallows every later call. → Each call locks the profile, and refuses to start while a
   leftover runs (`lo.sh --stop`).
-- **soffice stays alive while a document is open.** After a macro returns, headless
+- *(26.8.2.2)* **soffice stays alive while a document is open.** After a macro returns, headless
   soffice exits only if no component is open. A macro that raised with a document open
   hung until killed. → `lo_ops.main` closes everything left open; the driver's timeout
   kills the process group.
-- **The user's LibreOffice window is safe.** With the GUI open on a document, skill
+- *(26.8.2.2)* **The user's LibreOffice window is safe.** With the GUI open on a document, skill
   calls ran on their own profile, and `lo.sh --stop` left the GUI process alone.
-- **The locale follows the system unless pinned.** Under hu-HU:
-  - shown values read `1370,5` and errors `#ZÉRÓOSZTÓ!`
+- **The locale follows the system unless pinned.** Under a comma-decimal locale:
+  - shown values read `1370,5`
   - CSV export wrote `"1,5"` whatever the CSV language token said
-  - a new table of contents was titled "Tartalomjegyzék", and style display names were
-    Hungarian
+  - with the matching language pack installed, error names, a new table of contents'
+    title and style display names were localized. Without the pack the UI language
+    stays English, so errors read `#DIV/0!` while numbers still follow the system locale
 
   → The skill profile pins `UILocale` and `ooSetupSystemLocale` to `LO_LOCALE`
   (default en-US). Writing `ooLocale` alone doesn't work, because LO rewrites it at
@@ -48,14 +52,14 @@ unless noted. Each one says what the scripts do about it.
   computed on load. → Every read and fill recalculates; `read --no-recalc` shows the
   cache.
 - **`setFormula` needs Calc grammar.** `=SUM(Data!B2,Data!B3)` → Err:508;
-  `=SUM($Data.B2;$Data.B3)` works, and localized names (`=ÖSSZEG(…)`) give `#NAME?`.
+  `=SUM($Data.B2;$Data.B3)` works, and localized names (e.g. German `=SUMME(…)`) give `#NAME?`.
   → Formulas go through `FormulaParser` with the OOXML op-code map, so Excel syntax
   works (`--native-formulas` for Calc's).
 - **Error cells read as 0.** `getValue()` of `=1/0` is 0.0; only `getError()` (532)
   shows the error. → Every result carries `e`, and fill/read exit 1 on errors.
 - **Formulas read back in Calc grammar**, e.g.
-  `=IFERROR(VLOOKUP("Dél";$Data.A2:C100;3;FALSE());0)`. The xlsx gets Excel syntax
-  (`VLOOKUP("Dél",Data!A2:C100,3,FALSE())`).
+  `=IFERROR(VLOOKUP("South";$Data.A2:C100;3;FALSE());0)`. The xlsx gets Excel syntax
+  (`VLOOKUP("South",Data!A2:C100,3,FALSE())`).
 - **A ReadOnly load drops formatting.** Number formats, weights and colours set on a
   document loaded with `ReadOnly=True` read back unchanged and don't reach the export;
   value writes do. → Fill and the recipes load with `AsTemplate=True`, which also leaves
@@ -67,13 +71,15 @@ unless noted. Each one says what the scripts do about it.
 
 ## Writer
 
-- **`findAll()` with no match aborts soffice**, with SIGABRT in
+- **`findAll()` with no match aborted soffice** on 26.8.2.2, with SIGABRT in
   `SwXTextRanges::Create` (called from `SwXTextDocument::findAll`). It happened as soon
-  as every placeholder had been replaced. → A `findFirst`/`findNext` loop.
-- **User fields are document-global.** In a document concatenated from records, every
+  as every placeholder had been replaced. On 26.8.3.1 the same calls (plain and regex,
+  before and after `replaceAll`) returned an empty collection. → The scripts keep a
+  `findFirst`/`findNext` loop, which is safe on both.
+- *(26.8.2.2)* **User fields are document-global.** In a document concatenated from records, every
   record showed the last record's amount. → Before concatenating, each part's user
   fields are flattened to text.
-- **Headers belong to page styles.** Inserted documents take the base document's page
+- **Headers belong to page styles.** *(Re-checked on 26.8.3.1 through lo-merge only.)* Inserted documents take the base document's page
   styles, so a per-record header (`Ref: {{ref}}`) showed record 1's value on every page.
   → When a header or footer holds a fill target, the combined PDF is joined from
   per-record PDFs with `pdfunite`. That output isn't PDF/A (pdfunite drops the XMP and
@@ -81,7 +87,7 @@ unless noted. Each one says what the scripts do about it.
 - `replaceAll` reaches the body, tables, headers, footers and text frames; checked.
 - Style names over UNO are programmatic: `Text body` (not "Body Text"), `Standard`
   (not "Default Page Style"). The UI names raise `NoSuchElementException`.
-- `insertDocumentFromURL` renames clashing bookmarks in the inserted part.
+- *(26.8.2.2)* `insertDocumentFromURL` renames clashing bookmarks in the inserted part.
 - A tracked change made through the API has the author "Unknown Author" (the skill
   profile has no user name).
 
@@ -99,7 +105,8 @@ unless noted. Each one says what the scripts do about it.
 - Missing fonts are substituted and embedded: PDF/A stays valid, but the metrics
   differ. `pdffonts` names the substitute.
 - `--pdf-ua` sets the flags; the content decides compliance. A document with an image
-  that had no alt text failed `verapdf --flavour ua1`.
+  that had no alt text failed `verapdf --flavour ua1`, and so did one with no document
+  title (rule 7.1-9: no `dc:title` in the XMP; 26.8.3.1).
 - Encryption and PDF/A exclude each other.
 
 ## Tools

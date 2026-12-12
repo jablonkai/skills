@@ -53,8 +53,8 @@ def start(processing=False):
     if _app is None:
         _app = QgsApplication([], False)
         _app.initQgis()
-        # Scale bars and legends follow the system locale (e.g. "2,5 km" on a Hungarian
-        # Mac); QGIS_LOCALE=hu_HU (or any) overrides the English default.
+        # Scale bars and legends follow the system locale (e.g. "2,5 km" under a comma-decimal
+        # locale); QGIS_LOCALE (e.g. de_DE) overrides the English default.
         from qgis.PyQt.QtCore import QLocale
 
         QLocale.setDefault(QLocale(os.environ.get("QGIS_LOCALE", "en_US")))
@@ -113,7 +113,7 @@ def load_vector(source, name=None, prefer=None):
 
 
 def band_stats(provider, band=1):
-    """Full band statistics. QGIS 4.2's binding flags every call as deprecated, even
+    """Full band statistics. QGIS 4.2/4.4's binding flags every call as deprecated, even
     with the enum it asks for, so the warning is silenced here."""
     import warnings
 

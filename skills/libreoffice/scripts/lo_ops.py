@@ -514,8 +514,8 @@ def find_placeholders(doc, open_, close_):
     sd = doc.createSearchDescriptor()
     sd.SearchRegularExpression = True
     sd.SearchString = placeholder_regex(open_, close_)
-    # findFirst/findNext, not findAll: findAll crashes soffice (SIGABRT in
-    # SwXTextRanges::Create) when nothing matches (26.8).
+    # findFirst/findNext, not findAll: findAll crashed soffice (SIGABRT in
+    # SwXTextRanges::Create) on 26.8.2.2 when nothing matched; fixed by 26.8.3.
     names = []
     found = doc.findFirst(sd)
     while found is not None:

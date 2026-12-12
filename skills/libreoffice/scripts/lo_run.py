@@ -210,9 +210,9 @@ XCU_HEAD = ('<?xml version="1.0" encoding="UTF-8"?>\n<oor:items '
 
 def pin_locale():
     """Pin the profile's UI language and locale setting (LO_LOCALE, default en-US).
-    Otherwise they follow the system: under hu-HU, CSV export writes "1,5", shown
-    values read "1370,5", errors "#ZÉRÓOSZTÓ!", and a new TOC is titled
-    "Tartalomjegyzék"."""
+    Otherwise they follow the system: under a comma-decimal locale CSV export writes
+    "1,5" and shown values read "1370,5"; with a matching language pack, error names
+    and a new TOC's title are localized too."""
     import re
     path = os.path.join(PROFILE, "user", "registrymodifications.xcu")
     os.makedirs(os.path.dirname(path), exist_ok=True)

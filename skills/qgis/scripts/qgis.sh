@@ -8,7 +8,8 @@
 #   bash qgis.sh env                       print the exports (eval "$(bash qgis.sh env)")
 #   bash qgis.sh open FILE                 open a .qgz/.gpkg/... in the QGIS GUI
 #
-# QGIS_APP     override the bundle (default: newest /Applications/QGIS*.app)
+# QGIS_APP     override the bundle (default: the highest-versioned QGIS*.app in
+#              /Applications or ~/Applications, by CFBundleShortVersionString)
 # QGIS_TIMEOUT seconds before the process is killed (default 300)
 # QGIS_PROFILE_DIR  config dir for the headless runs (default: a skill-owned dir, so
 #              the user's plugins and settings are never loaded or modified)
@@ -26,8 +27,18 @@ find_app() {
     printf '%s' "${QGIS_APP%/}"
     return
   fi
-  local app
-  app=$(find /Applications "$HOME/Applications" -maxdepth 1 -name 'QGIS*.app' 2>/dev/null | sort -V | tail -n 1)
+  # Bundle names vary (QGIS.app, QGIS-LTR.app, QGIS-final-4_4_0.app), so pick the
+  # newest by CFBundleShortVersionString rather than by name.
+  local app="" cand ver
+  app=$(
+    find /Applications "$HOME/Applications" -maxdepth 1 -name 'QGIS*.app' 2>/dev/null |
+      while IFS= read -r cand; do
+        [[ -x "$cand/Contents/MacOS/qgis_process" ]] || continue
+        ver=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' \
+          "$cand/Contents/Info.plist" 2>/dev/null || echo 0)
+        printf '%s\t%s\n' "$ver" "$cand"
+      done | sort -V -k1,1 | tail -n 1 | cut -f2-
+  )
   if [[ -z "$app" ]]; then
     echo "QGIS not found in /Applications. Install it (brew install --cask qgis, or the" >&2
     echo "installer from qgis.org) or set QGIS_APP=/path/to/QGIS.app" >&2
@@ -125,7 +136,7 @@ case "$cmd" in
     open -a "$APP" "$@"
     ;;
   *)
-    sed -n '2,15p' "$0" >&2
+    sed -n '2,16p' "$0" >&2
     exit 2
     ;;
 esac
