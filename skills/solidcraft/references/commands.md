@@ -1,6 +1,6 @@
-# Command ids by task (pinned to 0.62.0)
+# Command ids by task (pinned to 0.63.0)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.62.0, which
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.63.0, which
 has 1160 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
@@ -30,6 +30,24 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.63.0:** the registry still has 1160 ids (none added or removed), diffed
+through the command bindings in the vendor's 0.62.0 and 0.63.0 Python wheels. Every id this
+file and the scripts pin is still present. 29 commands changed their help text, and the only
+new parameters are options:
+- `file.export_step` `persistent_face_names?: bool` names every face that `face_names` leaves
+  out by its persistent name (the one `model.faces` lists);
+- `solid.align` and `occurrence.align` `coaxial?`; `weld.create` `face2?`;
+- the MCP `screenshot` tool takes `labels: "bodies"`, as `snapshot --labels bodies` does;
+- `solid.hole`: a `thread_depth` past the wall it reaches threads that whole wall with a
+  warning instead of being refused; `inspect.minimum_radius` leaves hidden bodies out by default;
+  `inspect.hole_stacks` lists mesh bodies under `unchecked`;
+  `sketch.constraint.symmetry` without `mode` tries `lines` for two lines whose ends cannot
+  mirror; `sketch.dimension` measures a point or circle to a circle along x or y.
+
+Recipes 1 to 6, the fillet `overflow` volumes (1519.4 and 1476.5 mm³), the `wall = 4`
+preview (13042.9 mm³) and the other gotcha checks give the numbers and errors documented
+for 0.62.0.
 
 **Changed in 0.62.0:** the registry grew from 1144 to 1160 ids (16 more, none removed),
 diffed through the command bindings in the vendor's 0.61.0 and 0.62.0 Python wheels. Every id
