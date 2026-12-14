@@ -111,6 +111,7 @@ portable beyond a single tool.
 - `test-generator`: write unit, integration and UI tests for existing code to at least 80% coverage — framework detection from the build files, case selection for boundaries and error paths, correct source-set placement, and measured coverage gap analysis across Kotlin/KMP, Compose, Flutter/Dart, Swift, Rust and C++
 
 ### Research
+- `gramps`: work with Gramps family trees headless — GEDCOM/Gramps XML import, export and backup, every Gramps report as PDF/ODT/HTML/SVG/PNG, ancestor, descendant and relationship queries, data-quality audits, people and family edits with dry run and read-back, duplicate merges, and privacy-filtered exports without living people
 - `zotero`: search, export and grow a Zotero library via its local API — topic and collection searches with metadata summaries, BibTeX/BibLaTeX/CSL-JSON export for LaTeX and Typst, CSL-styled citations and bibliographies, adding papers by DOI and books by ISBN with undo
 
 ### Game development
