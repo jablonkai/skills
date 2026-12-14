@@ -1,4 +1,4 @@
-# lightcraft-cli reference (0.22.0)
+# lightcraft-cli reference (0.23.0)
 
 `lightcraft-cli --help` is the authoritative usage, and it is cheap to read. This page
 records what the help leaves out, verified by running it.
@@ -58,7 +58,8 @@ lightcraft-cli render IN -o OUT.jpg [--set CONTROL=VALUE]… [--settings FILE] \
 - `--settings FILE` merges a partial develop-settings JSON, or applies the one preset of
   a `.lcpreset`/XMP preset.
 - `--opt` passes any `app.export` option: `--opt colorSpace=displayP3 --opt metadata=none`.
-- It prints `lightcraft-cli: wrote OUT (W×H)` and exits 0 on success. Verified: `--set
+- It prints `lightcraft-cli: wrote OUT (W×H)` on stderr, a JSON line `{path, width, height,
+  sidecars, ms}` on stdout, and exits 0 on success. Verified: `--set
   light.exposure=0.5 --size 1200 --quality 80` on a 3000 px JPEG wrote a 1200 px WebP.
 
 ## Other subcommands
@@ -70,7 +71,7 @@ lightcraft-cli render IN -o OUT.jpg [--set CONTROL=VALUE]… [--settings FILE] \
 | `merge hdr\|panorama\|hdr-panorama\|hdr-batch FILES…` | Photo Merge. It writes `<first>-HDR.dng` etc. **next to the first input**, so copy the inputs to a work folder first, or use `--preview OUT.png` |
 | `synth-merge hdr\|panorama -o DIR` | synthetic bracketed DNGs or panorama PNGs, useful as raw test files |
 | `snapshot [--library DIR] [--script FILE] -o OUT.png` | the full UI rendered headless to PNG, to show the user a library or develop view |
-| `mcp [--compact] [--library DIR]` | the same registry as an MCP server over stdio. It isn't needed when the CLI is available |
+| `mcp [--headless] [--library DIR] [--when-closed launch\|headless\|error]` | the same registry as an MCP server over stdio; by default it routes to the open app window (Settings › AI Agents), `--headless` runs its own engine. It isn't needed when the CLI is available |
 | `calibrate`, `denoise-serve`, `bench-cull` | camera profile fitting, a remote AI-denoise server and a culling-speed benchmark; out of scope unless asked |
 
 ## Libraries
@@ -81,7 +82,7 @@ lightcraft-cli render IN -o OUT.jpg [--set CONTROL=VALUE]… [--settings FILE] \
   in the folder after a run; that alone does not mean the library is open.
 - `catalog.lock` allows **one process per library**. A second `run`, or the desktop
   app, on the same library fails at once with exit 1: "This library is already open in
-  another LightCraft program. Close it there first." Run the commands for one library one after
+  lightcraft-cli 0.23.0 (process N). Close it there first." (plus a hint about `mcp --library`) Run the commands for one library one after
   another, never in parallel (background jobs, `xargs -P`). If the app has it open, ask
   the user to close the library, or work on a copy.
 - Back up an existing library before bulk edits by copying the folder while nothing

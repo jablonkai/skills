@@ -1,4 +1,4 @@
-# LightCraft gotchas (verified on lightcraft-cli 0.22.0)
+# LightCraft gotchas (verified on lightcraft-cli 0.23.0)
 
 Everything here was reproduced against the real CLI. Most of these fail **silently**:
 the command replies `"ok": true` and exits 0, and the result is still wrong. That is
@@ -21,7 +21,7 @@ why the workflow reads every result back.
 
 Some commands take `ids` (`develop.set`, `develop.quickAdjust`, `develop.paste`,
 `develop.reset`, `preset.apply`, `photo.rate`, `photo.flag`, `photo.label`,
-`photo.setMeta`, `app.export`). Others act on the **active photo only**: `develop.auto`,
+`photo.setMeta`, `app.export`). Others act on the **active photo only**:
 `develop.adjust`, `develop.wb`, `develop.profile`, `develop.treatment`, `develop.curve`
 and most `crop.*`, `mask.*` and `spot.*` commands.
 
@@ -29,10 +29,10 @@ and most `crop.*`, `mask.*` and `spot.*` commands.
   `develop.wb mode=daylight ids=[2]` changed photo 1, the active one.
 - A multi-selection does not help either for `develop.wb`, `develop.adjust`,
   `develop.treatment` and the like: they change only the active photo (re-checked on
-  0.22.0 with three photos selected). The exception is `develop.auto`, which since
+  0.23.0 with three photos selected). The exception is `develop.auto`, which since
   0.21.1 tones **every selected photo** from its own content (it toned only the active
-  photo up to 0.20.0; 0.22.0 still tones all). Do not rely on that: `forEach` works on
-  every version.
+  photo up to 0.20.0) and since 0.23.0 also honours `ids`. Do not rely on that on older
+  versions: `forEach` works on every version.
 - Fix: one `library.select {ids:[n], active:n}` per photo, followed by the command.
   `lc_run.py`'s `forEach` writes that loop for you.
 - Check the signature in the registry (`lc_query.py commands <id>`). If `ids?` isn't
@@ -44,7 +44,7 @@ and most `crop.*`, `mask.*` and `spot.*` commands.
   images it gave exposures of −1.04, −1.09, −0.84, −1.16 and +0.53.
 - Up to 0.20.0, `develop.autoSync on=true` followed by `develop.auto` copied the active
   photo's auto result to every selected photo (all five got −0.54). Since 0.21.1
-  (re-checked on 0.22.0) it no longer does; each selected photo gets its own auto
+  (re-checked on 0.23.0) it no longer does; each selected photo gets its own auto
   values, with the mode on or off. Keep it off and use `forEach` so the result does not depend on the version.
 - `develop.autoSync` is a mode switch (`{on}`, toggles when omitted), not an action.
   Leave it off.
@@ -78,17 +78,17 @@ and most `crop.*`, `mask.*` and `spot.*` commands.
   and several ids, LightCraft wrote `IMG_0001.png`, `IMG_0002.png`… (the originals'
   names) into the **current directory**, as PNG, with `ok: true`, and left `/x/out`
   empty. For a folder use `dir=<folder>`, and always pass `format`.
-  Re-checked on 0.22.0 with `format=jpeg`: one id writes a file named exactly the stem
+  Re-checked on 0.23.0 with `format=jpeg`: one id writes a file named exactly the stem
   (no extension); several ids write `IMG_0001.jpg`, … into the cwd. Releases before
   0.21 named the stray files `p1.png`, `p2.png`.
-- Use absolute paths. 0.22.0 creates a missing `dir` (parents included); creating it
+- Use absolute paths. 0.23.0 creates a missing `dir` (parents included); creating it
   yourself first still keeps a typo from becoming a new folder tree.
 - `conflict` defaults to `unique`. Exporting again into the same folder adds
   `IMG_0001-2.jpg`, `-3`… silently. That doubles the file count on a retry. Export into
   a fresh folder, or pass `conflict=overwrite` when re-running into a folder you own.
 - `longEdge` defaults to **3000**, not full size (`longEdge=0` is full size). Exports
   are not upscaled by default: `longEdge=5000` on a 3000 px source gave 3000 px. Only an
-  explicit `dontEnlarge=false` enlarges (5000×3333 in 0.22.0). The reply's `width`/`height` show the real size, so report them, not
+  explicit `dontEnlarge=false` enlarges (5000×3333 in 0.23.0). The reply's `width`/`height` show the real size, so report them, not
   the requested one.
 - `quality` is 1..100 (default 92).
 - `metadata` defaults to `all`. Pass `metadata=allExceptCamera` or `removeLocation=true`
@@ -96,7 +96,9 @@ and most `crop.*`, `mask.*` and `spot.*` commands.
 - `format=dng` works for raw photos only; a JPEG among the ids fails the command with
   "DNG export needs a raw photo".
 - `addToPhotos=true` / `photosAlbum=NAME` add the exported files to the user's **Apple
-  Photos** library (per the 0.22.0 help; not run here). Use them only on request.
+  Photos** library (per the 0.23.0 help; not run here). Use them only on request.
+- `app.export destinationMode=sameAsOriginal` writes **beside the originals**. Use it only on
+  request; otherwise pass an explicit `dir` outside the source folder.
 
 ## Import
 
@@ -134,7 +136,7 @@ and most `crop.*`, `mask.*` and `spot.*` commands.
   originals (XMP, or into DNG/JPEG metadata). Use them only on request.
 - `photo.delete` moves photos to the library's *Recently Deleted*.
   `photo.deletePermanently` and `library.emptyRecentlyDeleted` remove the photos from
-  the library for good, with their edits, ratings and keywords. In 0.22.0 the image
+  the library for good, with their edits, ratings and keywords. In 0.23.0 the image
   files stay on disk, both referenced ones and copies under `<library>/Originals/`,
   but do not count on that in other versions. Never call them without an explicit
   request.
@@ -146,8 +148,9 @@ and most `crop.*`, `mask.*` and `spot.*` commands.
 
 - `run` exits **1** when any command fails, and stops at the failed command unless
   `--keep-going` is set. The failing reply is `{"ok": false, "error": "..."}`.
-- An unknown control id fails (``unknown control `light.nope` ``). An unknown photo id fails
-  (`no such photo 99`). An unknown **param** on a command that does not take it
+- An unknown control id fails (``unknown control `light.nope` ``). An unknown photo id usually fails
+  (`no such photo 99`, or `no such photo PhotoId(99)` from `photo.rate`), but
+  `develop.set` with an unknown id in `ids` replies `ok` and does nothing. An unknown **param** on a command that does not take it
   is often **ignored** (see `ids` above), while `app.export` rejects unknown params.
 - Piping `run` into `grep`/`head` hides the exit status. Keep the replies, or use
   `lc_run.py`, which reports `failed` and exits 1.
@@ -155,7 +158,7 @@ and most `crop.*`, `mask.*` and `spot.*` commands.
 ## Live app port
 
 - `LightCraft --control PORT` (and `lightcraft-cli run --connect`) is a JSON-lines
-  channel on 127.0.0.1 **with no authentication** in 0.16.0 (not re-checked in 0.22.0: that needs the GUI app). Any local process can
+  channel on 127.0.0.1 **with no authentication** in 0.16.0 (not re-checked in 0.23.0: that needs the GUI app). Any local process can
   drive the app and read the library through it.
 - This skill does not start it or connect to it. If the user insists on watching the
   edits live, say this plainly, let them start the app with `--control` themselves, and
