@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.63.0)
+# Command ids by task (pinned to 0.64.0)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.63.0, which
-has 1160 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.64.0, which
+has 1167 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed schema, where there is one;
@@ -30,6 +30,23 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.64.0:** the registry grew from 1160 to 1167 ids (none removed), among them
+`drawing.center_circle.{add,edit,inspect,remove}`, `drawing.center_marks.from_holes` and
+`file.export_face_dxf` (`{body, point, path?}`: one planar face as DXF, returned as text
+without `path`). Every id this file and the scripts pin is still present. The only new
+parameters are options:
+- `curved_faces?: shaped|chord` on `file.export`, `file.export_stl`, `file.export_3mf`,
+  `file.export_obj` and `file.save_mesh` (`chord` gives a lighter mesh of the same volume);
+- `file.export` `model_threads?: none|all|[names]` writes real threads into the exported
+  file only; the STEP/STL/SDF export replies add `modelled_threads`;
+- `inspect.interference` and `inspect.clearance` replies add `thread_hand_mismatches`;
+- `document.close` `discard?` throws away unsaved work: never pass it unasked;
+- `reply: full|short` on `drawing.create`, `drawing.open`, `config.activate` and
+  `config.table`; `sketch.insert_dxf` `layers`, `by_layer`, `three_d`, `flatten`.
+
+Recipes 1 to 6 and the gotcha checks give the numbers documented for 0.63.0, and `run`
+and `eval` now print import warnings on stderr.
 
 **Changed in 0.63.0:** the registry still has 1160 ids (none added or removed), diffed
 through the command bindings in the vendor's 0.62.0 and 0.63.0 Python wheels. Every id this

@@ -12,13 +12,14 @@ import subprocess
 import sys
 import tempfile
 
-# Filter keys catalog.query / library.filter understand in 0.22.0 (library.state's
-# `filter` object, plus `flags`, which only the command's params text lists). Unknown keys are ignored silently by LightCraft, which turns a
+# Filter keys catalog.query / library.filter understand in 0.23.0 (library.state's
+# `filter` object, plus `flags`, `labels`, `unlabeled` and `virtualCopy`, which only the command's params text lists). Unknown keys are ignored silently by LightCraft, which turns a
 # typo into "every photo", so the scripts refuse them instead.
 FILTER_KEYS = {
     "album", "camera", "date", "dateFrom", "dateTo", "deleted", "edited", "flag",
-    "flags", "folder", "imported", "importedFrom", "keyword", "kind", "label", "lens",
-    "libraryFolder", "merged", "person", "rating", "ratingOp", "subfolders", "text",
+    "flags", "folder", "imported", "importedFrom", "keyword", "kind", "label", "labels",
+    "lens", "libraryFolder", "merged", "person", "rating", "ratingOp", "subfolders", "text",
+    "unlabeled", "virtualCopy",
 }
 
 PAGE = 500

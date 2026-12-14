@@ -1,13 +1,13 @@
-# Pinned command ids (lightcraft-cli 0.22.0)
+# Pinned command ids (lightcraft-cli 0.23.0)
 
-The registry has 407 commands in 0.22.0. This page pins the ones the common jobs need.
+The registry has 434 commands in 0.23.0. This page pins the ones the common jobs need.
 For anything else, or when a pinned id fails after an upgrade, look it up instead of
 guessing. Unknown params are often ignored silently.
 
 ```sh
 python3 $S/lc_query.py commands export preset   # ids/labels matching every word, with params
 lightcraft-cli commands | grep -A1 '^develop.wb '  # one command's signature
-lightcraft-cli commands --json                    # [{id, label, params, enabled, menu}]
+lightcraft-cli commands --json                    # [{id, label, params, enabled, menu, shortcut, read_only}]
 lightcraft-cli controls                           # develop control ids, ranges, defaults
 ```
 
@@ -44,7 +44,9 @@ documentation of a command. **A** in the table below marks a command that acts o
 | `photo.delete` | `{ids?}` → Recently Deleted. Ask before using; never use `deletePermanently` unasked |
 
 **Filter keys:** `text`, `rating`, `ratingOp` (`atLeast`\|`exactly`\|`atMost`), `flag`
-(`pick`\|`reject`\|`none`), `flags` (a list, any of them: `["pick", "reject"]`), `label`, `kind` (`image`\|`raw`\|…), `merged`, `edited`, `date`
+(`pick`\|`reject`\|`none`), `flags` (a list, any of them: `["pick", "reject"]`), `label`,
+`labels` (a list, any of them), `unlabeled` (bool), `virtualCopy` (bool: only virtual
+copies, or `false` for only originals), `kind` (`image`\|`raw`\|…), `merged`, `edited`, `date`
 (`YYYY[-MM[-DD]]`), `dateFrom`, `dateTo`, `keyword`, `person`, `camera`, `lens`, `album`,
 `folder`, `libraryFolder`, `subfolders`, `imported`, `importedFrom`, `deleted`.
 
@@ -72,11 +74,11 @@ Keywording a photo is `photo.setMeta addKeywords=[..]`. There is no `keyword.add
 | `develop.set` | `{control, value}` or `{values: {control: value}}`, `ids?`. **Absolute** |
 | `develop.quickAdjust` | `{control, delta, ids?}`. **Relative**, each photo from its own value |
 | `develop.adjust` **A** | `{control, delta}`. Relative, active photo |
-| `develop.auto` **A** | `{}` → the auto values it applied |
+| `develop.auto` | `{ids?}` → the auto values it applied (the first photo's); honours `ids` since 0.23.0, each photo toned from its own content |
 | `develop.wb` **A** | `{mode: asShot\|auto\|daylight\|cloudy\|shade\|tungsten\|fluorescent\|flash\|custom, temp?, tint?}` |
 | `develop.treatment` **A** | `{bw?: bool}`; toggles when omitted |
 | `develop.profile` **A** | `{id, amount?: 0..200}` (ids from `profiles.list`) |
-| `develop.copy` **A** | `{groups?: [settingsGroup]}` (default: all but crop, masks, remove) |
+| `develop.copy` **A** | `{groups?: [settingsGroup]}` (default: all but crop, masks, remove, red eye, lens blur) |
 | `develop.paste` | `{ids?, groups?}`; needs a `develop.copy` **in the same process** |
 | `develop.sync` | `{groups?}`: the active photo's settings → all selected photos |
 | `develop.autoSync` | `{on?}`: a **mode** where edits to the active photo copy to the selection |
@@ -88,14 +90,14 @@ Keywording a photo is `photo.setMeta addKeywords=[..]`. There is no `keyword.add
 
 **Settings groups** (`develop.copy`'s reply): `profile`, `treatment`, `whiteBalance`, `light`,
 `toneCurve`, `color`, `colorMixer`, `colorGrading`, `effects`, `vignette`, `grain`,
-`detail`, `optics`, `geometry`, `lensBlur`, `calibration` (plus `crop`, `masks`, `remove`
-when named).
+`detail`, `optics`, `geometry`, `channelMixer`, `calibration`, `negative` (plus `crop`,
+`masks`, `remove`, red eye and `lensBlur` when named).
 
 ## Presets and profiles
 
 | Id | Params |
 |---|---|
-| `presets.list` | `{}` → 41 built-ins in 0.22.0 (`lc.warm-glow`, `lc.teal-orange`, `lc.bw-high-contrast`, `lc.crisp-landscape`, …) plus user presets |
+| `presets.list` | `{}` → 41 built-ins in 0.23.0 (`lc.warm-glow`, `lc.teal-orange`, `lc.bw-high-contrast`, `lc.crisp-landscape`, …) plus user presets |
 | `preset.apply` | `{id, amount?: 0..200, ids?}` |
 | `preset.create` | `{name, group?, groups?}`: from the active photo |
 | `preset.import` | `{paths, group?, dryRun?}`: .lcpreset, XMP, .lrtemplate, DNG presets, .zip |
@@ -118,7 +120,7 @@ among the ids the command fails ("DNG export needs a raw photo").
 
 ## Develop control ids
 
-`lightcraft-cli controls` lists 126 of them in 0.22.0. The common ones (range, default):
+`lightcraft-cli controls` lists 148 of them in 0.23.0. The common ones (range, default):
 
 | Control | Range |
 |---|---|
@@ -130,7 +132,8 @@ among the ids the command fails ("DNG export needs a raw photo").
 
 Other prefixes: `effects.*` (clarity, dehaze, texture), `detail.*` (sharpening, noise
 reduction), `vignette.*`, `grain.*`, `curve.*`, `mixer.*`, `grading.*`, `bw.*`, `optics.*`,
-`geometry.*`, `calibration.*`, `hdr.*`, `lensBlur.*`, `enhance.*`, `profile.amount`,
+`geometry.*`, `calibration.*`, `hdr.*`, `lensBlur.*`, `enhance.*`, `channelMixer.*`, `negative.*` (film-negative
+conversion), `profile.amount`,
 `crop.angle`. Values outside a range are
 **clamped silently**: `light.exposure value=9` stored 5.0 with `ok: true`. Read them back
 with `develop.get`.
