@@ -3,7 +3,7 @@
 Job scripts for `bash scripts/resolve-run.sh job.py`. The names they use without defining —
 `resolve`, `project`, `mp`, `OUT`, `ARGS`, `need`, `import_media`, `place`, `render`, … — are
 injected by the runner (see the table in [SKILL.md](../SKILL.md#injected-namespace)).
-Recipes marked *verified* were run against Resolve Studio 21.1.0 and rechecked on 21.1.2, 21.2.0 and 21.2.1; the rest follow the 21.1+
+Recipes marked *verified* were run against Resolve Studio 21.1.0 and rechecked on 21.1.2 and 21.2.0–21.2.2; the rest follow the 21.1+
 stub and are unverified — check return values.
 
 ## Contents

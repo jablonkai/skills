@@ -3,7 +3,7 @@ name: cavalry
 description: 'Remote-control Cavalry (Scene Group''s 2D motion-design app) by script: build scenes procedurally, animate with keyframes and magic easing, do per-letter text animation, load image/JSON assets, and render PNG frames or full videos. Use whenever the user wants to create or edit a Cavalry scene (.cv file), a motion-graphics sting, logo animation, animated title, countdown, lower third, or particle-style burst in Cavalry — or says ''Cavalry'', ''logo sting'', ''make an animation in Cavalry'', ''intro animation'', ''render from Cavalry'' — even if they don''t mention scripting. Also use when a video project needs an animated overlay that DaVinci Resolve or ffmpeg alone can''t produce.'
 summary: "remote-control Cavalry (Scene Group's 2D motion-design app) via a scriptable bridge — build scenes procedurally, animate with keyframes and per-letter text effects, then render PNG frames or alpha overlay videos"
 category: motion-design
-compatibility: "Built for Cavalry 2.8.1 (V8 JavaScript API) on macOS."
+compatibility: "Built for Cavalry 2.8.2 (V8 JavaScript API) on macOS."
 risk: medium
 tags:
     - cavalry
@@ -12,7 +12,7 @@ tags:
     - rendering
 license: GPL-3.0-only
 metadata:
-  version: "1.1.1"
+  version: "1.2.0"
   author: "Tamás Jablonkai"
 ---
 
@@ -22,7 +22,7 @@ Cavalry (`/Applications/Cavalry.app`) is scriptable in JavaScript (V8 12.4 since
 ES2024 — `let`/`const`, arrow functions, `Set` methods all work; `api.*` / `ui.*` / `cavalry.*`
 modules). Drive it through the **Cavalry Bridge** — a small script UI running inside Cavalry
 that executes whatever is POSTed to `127.0.0.1:8731`. Everything below was proven against
-**Cavalry 2.8.0** on real projects and rechecked on **2.8.1**; the reference file covers
+**Cavalry 2.8.0** on real projects and rechecked on **2.8.1** and **2.8.2**; the reference file covers
 the rest of the API surface.
 
 Since 2.7 Cavalry belongs to Canva: sign-in uses a Canva account and the former *Professional*
@@ -168,8 +168,8 @@ font before using it: `cavalry.fontExists(family, style)` (**both** arguments ar
 substitute silently.
 
 **Per-letter animation** (each glyph drops with a stagger) — keep one text layer and wire a
-**Sub-Mesh deformer + Stagger driving its time offset**. Sub-Mesh defaults to Level Mode
-*Text (Characters)* (`levelMode` 3), so each glyph gets its own copy of the Sub-Mesh keyframes,
+**Sub-Mesh deformer + Stagger driving its time offset**. Connecting a Sub-Mesh to a text layer
+switches it to Level Mode *Text (Characters)* (`levelMode` 0 → 3), so each glyph gets its own copy of the Sub-Mesh keyframes,
 shifted by the stagger:
 
 ```js
@@ -209,6 +209,20 @@ letters.forEach(function (id, i) {
     api.magicEasing(id, "position.y", f0, "BounceOut");
 });
 ```
+
+### Subtitles from an .srt/.vtt file (2.8.2+)
+
+The `subtitle` node feeds the caption for the current comp time into any text layer, and the
+text is empty between captions:
+
+```js
+var subs = api.create("subtitle", "Subs");
+api.connect(api.loadAsset("/abs/path/captions.srt", false), "id", subs, "asset");
+api.connect(subs, "id", t, "text");                       // t = a textShape; style it as usual
+setAttrs(subs, {"timeOffset": 0});                        // shift the captions
+```
+
+Unlike an attribute you set, this only shows in frames rendered from a later send.
 
 ### Images and other assets
 
@@ -260,10 +274,10 @@ or `api.renderAll()`. Useful for native mp4/ProRes/GIF output and for batching s
 scenes (`api.openScene(path, true)` per file). Render Queue Items can carry Setup/Pre/Post
 **render scripts** (e.g. swap assets or text per render) — see the reference.
 
-**Cavalry CLI — not available in 2.7.x or 2.8.x.** Scene Group's release notes for 2.7.0–2.8.0 say the
+**Cavalry CLI — not available in 2.7.x or 2.8.x.** Scene Group's release notes for 2.7.0–2.8.2 say the
 CLI is missing ("please remain on your current version… working towards reinstating this"),
 and before 2.7 its `render`/`list` commands needed an Enterprise licence. A `CavalryCLI.app`
-still sits inside the 2.8.0 and 2.8.1 bundles, but its `Contents/MacOS/` is empty — there is no binary
+still sits inside the 2.8.0–2.8.2 bundles, but its `Contents/MacOS/` is empty — there is no binary
 to call. For headless-style batch renders, drive
 the running app through the bridge instead (open each scene, render, ffmpeg); see the
 reference for the pre-2.7 CLI flags if the user is pinned to an older version.
@@ -276,7 +290,7 @@ reference for the pre-2.7 CLI flags if the user is pinned to an older version.
   nothing persists between sends. Persist state in the scene or on disk.
 - **Silent `api.set`/`api.keyframe`**: unknown names are ignored without an error, and
   `keyframe` also drops arrays and bare numbers on vectors — use `setAttrs`/`keyAttrs`.
-  The names in this file are the ones 2.7.2–2.8.1 use (`fps`, `endFrame`, `text`,
+  The names in this file are the ones 2.7.2–2.8.2 use (`fps`, `endFrame`, `text`,
   `backgroundColor`); earlier notes about `frameRate`/`string`/`frameRangeEnd` are wrong for
   2.7. Branch on `api.getCavalryVersion()` if a script must also run on older releases.
 - **Colour**: 2.6 removed *Linear Gamma* (comp settings) and the *Color Filter* shader — use
@@ -288,7 +302,7 @@ reference for the pre-2.7 CLI flags if the user is pinned to an older version.
 - **Stacking and grouping**: a layer created later draws on top — create backgrounds and
   plates before the text on them. To move several layers as one (a lower-third plate, bar and
   text), `api.parent` them under `api.create("null", "Group")` and animate the null.
-- **Vector attributes read back as objects**: `api.get(id, "position")` is `{x, y}` (likewise
+- **Vector attributes read back as objects**: `api.get(id, "position")` is `{x, y, z}` (likewise
   `resolution`, `generator.radius`, `backgroundColor` → `{r,g,b,a}`), while `api.set` takes
   `[x, y]`. Read `position.x`/`position.y` when you need numbers.
 - **Preview cheaply**: render check frames at 50% scale at a handful of story beats, not every

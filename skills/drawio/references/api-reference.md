@@ -1,6 +1,6 @@
 # draw.io live API reference
 
-Everything here was run against **draw.io desktop 31.5.2** (rechecked on 32.8.0) through
+Everything here was run against **draw.io desktop 31.5.2** (rechecked on 32.8.8) through
 [drawio-eval.mjs](../scripts/drawio-eval.mjs). Scripts run in the editor window's
 renderer, so the whole draw.io JavaScript runtime (mxGraph plus draw.io's `EditorUi`,
 `Graph`, `Editor`) is available — the `D` helpers are a thin layer over it.
@@ -112,7 +112,7 @@ created the cells, or it silently does nothing.
 ## Menu actions
 
 `ui.actions.get(name).funct()` runs a menu command on the current selection. Present in
-31.5.2–32.8.0: `fitWindow`, `fitPage`, `resetView`, `zoomIn`, `zoomOut`, `selectAll`,
+31.5.2–32.8.8: `fitWindow`, `fitPage`, `resetView`, `zoomIn`, `zoomOut`, `selectAll`,
 `selectVertices`, `selectEdges`, `autosize`, `toFront`, `toBack`, `group`, `ungroup`,
 `duplicate`, `delete`, `deleteAll`, `lockUnlock`, `alignCellsLeft`, `undo`, `redo`.
 Avoid actions and `ui` methods that open dialogs (`editStyle`, `editData`, `save` on Untitled, `ui.renamePage`) — a modal
@@ -162,8 +162,10 @@ keep 40–60px gaps.
   open or write arbitrary paths — `ui.loadArgs` with a new path fails with
   *path not authorised*. Do not try to work around this; open the file through
   `drawio-start.sh <file>` or ask the user to open it.
-- **A running draw.io ignores files passed from outside** (`open -a draw.io f`, or a
-  second launch) in this version — the file never shows up. Use the window that is open.
+- **A running draw.io opens files passed from outside in a new window** (`open -a draw.io f`,
+  or a second launch, which `drawio-start.sh f` does) and can save them — checked on 32.8.8.
+  32.8.0 and older ignored them: the file never shows up. With several windows open, pass
+  `--window <file name>`, since the newest window is the default target.
 - `ui.editor.modified` and `file.isModified()` are both set after edits; quitting with
   either set prompts the user. Save, or leave it for the user to decide.
 - Saving leaves a backup `.$<name>.drawio.bkp` next to the file (draw.io's own
