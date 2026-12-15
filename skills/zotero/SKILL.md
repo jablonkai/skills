@@ -3,7 +3,7 @@ name: zotero
 description: 'Search, export, cite and add to a Zotero library from the command line through the running Zotero app''s local API: find items by topic, tag, author or collection and summarise their metadata, export a collection to BibTeX, BibLaTeX, CSL-JSON or RIS for LaTeX, Typst or Pandoc with validated citation keys, render bibliographies and in-text citations in any CSL style (APA, Chicago, IEEE, MLA …), and add papers by DOI or books by ISBN to a collection without duplicates, with undo. Uses Better BibTeX when installed. Use for "export my Thesis collection to refs.bib", "what do I have in Zotero on transformer pruning", "APA bibliography of my sleep papers", "add these three DOIs to my Reading collection", "cite these in IEEE style", "make a .bib from my reference manager for Typst". Not for Mendeley, EndNote or JabRef, fixing a .bib with no Zotero library involved, searching arXiv or Google Scholar for new papers, converting PDFs (markitdown), or writing the paper itself.'
 summary: "search, export and grow a Zotero library via its local API — topic and collection searches with metadata summaries, BibTeX/BibLaTeX/CSL-JSON export for LaTeX and Typst, CSL-styled citations and bibliographies, adding papers by DOI and books by ISBN with undo"
 category: research
-compatibility: "Built for Zotero 10.0.6 with Better BibTeX 9.0.71 on macOS."
+compatibility: "Built for Zotero 10.0.10 with Better BibTeX 9.0.81 on macOS."
 risk: medium
 tags:
     - zotero
@@ -14,7 +14,7 @@ tags:
     - research
 license: GPL-3.0-only
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
   author: "Tamás Jablonkai"
 ---
 
@@ -24,7 +24,7 @@ Zotero (free, AGPL) is a reference manager. Since Zotero 7 the desktop app serve
 the user's library on `http://127.0.0.1:23119/api/` in the same shape as the
 zotero.org web API, and from Zotero 10 that local API also accepts writes. This
 skill drives that API through one helper. There's no account, no web API key and no
-sync involved. Verified against **Zotero 10.0.6** with **Better BibTeX 9.0.71** on
+sync involved. Verified against **Zotero 10.0.10** with **Better BibTeX 9.0.81** on
 macOS.
 
 - [scripts/zotero.py](scripts/zotero.py): the helper (stdlib Python 3.9+). It prints
@@ -44,15 +44,15 @@ macOS.
 ## 1. Check first
 
 ```bash
-Z="python3 scripts/zotero.py"   # paths are relative to this skill's directory
-$Z check
+Z() { python3 scripts/zotero.py "$@"; }   # relative to this skill's directory; a Z="…" variable fails in zsh
+Z check
 ```
 
 | `check` says | Do |
 |---|---|
 | `running: false` | `open -a Zotero` (or `brew install --cask zotero`), wait a few seconds, re-check |
 | `localApi: false` | **Ask the user** to tick *Settings › Advanced › Allow other applications on this computer to communicate with Zotero*. It's their privacy decision (any local program can then read the library), so don't edit `prefs.js` behind their back |
-| `writeKey: false` | Reads work. Before `add`, `pin-keys` or `undo`, run `$Z authorize`. It opens a dialog in Zotero that the **user** must approve, so tell them to look at Zotero. The key is stored in `~/.config/zotero-skill/key` (0600) |
+| `writeKey: false` | Reads work. Before `add`, `pin-keys` or `undo`, run `Z authorize`. It opens a dialog in Zotero that the **user** must approve, so tell them to look at Zotero. The key is stored in `~/.config/zotero-skill/key` (0600) |
 | `betterBibtex: true` | `export --bbt` is available (see below) |
 
 Never write to `~/Zotero/zotero.sqlite`: Zotero holds it open, and editing it behind
@@ -61,10 +61,10 @@ the app's back corrupts the library. The local API is the only write path.
 ## 2. Find things
 
 ```bash
-$Z collections --table                     # tree with keys and item counts
-$Z search pruning sparsity --everything --table
-$Z search --tag sleep --tag ultrarunning   # repeated --tag = AND
-$Z search -c Thesis -r                     # a collection incl. subcollections
+Z collections --table                     # tree with keys and item counts
+Z search pruning sparsity --everything --table
+Z search --tag sleep --tag ultrarunning   # repeated --tag = AND
+Z search -c Thesis -r                     # a collection incl. subcollections
 ```
 
 - Collections can be named by name, path (`skill-eval/Thesis`) or key. An ambiguous
@@ -87,9 +87,9 @@ creator and year by default. It does **not** match tags or abstracts. So:
 ## 3. Export for LaTeX, Typst or Pandoc
 
 ```bash
-$Z export -c Thesis -f biblatex -o refs.bib        # bibtex | biblatex | csljson | ris
-$Z export --tag sleep -f csljson -o refs.json      # Pandoc / citeproc
-$Z export -c Thesis -r --bbt -f biblatex -o refs.bib
+Z export -c Thesis -f biblatex -o refs.bib        # bibtex | biblatex | csljson | ris
+Z export --tag sleep -f csljson -o refs.json      # Pandoc / citeproc
+Z export -c Thesis -r --bbt -f biblatex -o refs.bib
 ```
 
 - The export comes from Zotero's own translators. Notes are excluded, and the entry
@@ -100,7 +100,7 @@ $Z export -c Thesis -r --bbt -f biblatex -o refs.bib
   it (`hanLearningBothWeights2015`). Without BBT it stays empty, and the exporter
   generates `han_learning_2015` on the fly. That key is deterministic but **changes
   if the title, first author or year is edited**. When the user is about to cite from
-  the file, offer `$Z pin-keys -c Thesis` (needs the write key, undoable). It stores
+  the file, offer `Z pin-keys -c Thesis` (needs the write key, undoable). It stores
   the current keys so they never drift. Give the user the key list from the result.
 - Typst reads both BibTeX and BibLaTeX: `#bibliography("refs.bib")`, then `@key`.
   For biber or Typst prefer `biblatex`; for classic `bibtex` + natbib use `bibtex`.
@@ -111,9 +111,9 @@ $Z export -c Thesis -r --bbt -f biblatex -o refs.bib
 ## 4. Citations and bibliographies
 
 ```bash
-$Z bib -c Thesis -s apa                                 # plain text, one entry per paragraph
-$Z bib --tag sleep -s chicago-author-date --output-format markdown
-$Z cite -k 2XNBDVKL,73WG8K9C -s ieee                    # in-text citation per item
+Z bib -c Thesis -s apa                                 # plain text, one entry per paragraph
+Z bib --tag sleep -s chicago-author-date --output-format markdown
+Z cite -k 2XNBDVKL,73WG8K9C -s ieee                    # in-text citation per item
 ```
 
 Zotero renders the citations itself, with the same citeproc-js engine its
@@ -125,10 +125,10 @@ zotero.org on first use. A bad id exits 2 with `Invalid style`. `--locale`
 ## 5. Add papers and books
 
 ```bash
-$Z add --doi 10.1038/nature14539 --doi 10.1145/3065386 -c Reading --create-collection
-$Z add --isbn 9780262046305 -c "Thesis/Background" --tag to-read
-$Z add --doi … --dry-run          # resolve and show the metadata, write nothing
-$Z undo                           # trash what the last add created, unlink what it linked
+Z add --doi 10.1038/nature14539 --doi 10.1145/3065386 -c Reading --create-collection
+Z add --isbn 9780262046305 -c "Thesis/Background" --tag to-read
+Z add --doi … --dry-run          # resolve and show the metadata, write nothing
+Z undo                           # trash what the last add created, unlink what it linked
 ```
 
 - DOIs are resolved via doi.org (Crossref/DataCite CSL-JSON), and ISBNs via Open

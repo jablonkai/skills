@@ -1,12 +1,12 @@
 # Recipes
 
-`Z="python3 scripts/zotero.py"` throughout. Every recipe starts with `$Z check`.
+`Z() { python3 scripts/zotero.py "$@"; }` throughout. Every recipe starts with `Z check`.
 
 ## Export a collection for a paper
 
 ```bash
-$Z collections --table                       # find the exact collection
-$Z export -c Thesis -f biblatex -o paper/refs.bib
+Z collections --table                       # find the exact collection
+Z export -c Thesis -f biblatex -o paper/refs.bib
 ```
 
 - Hand back the file path, the entry count and the citation keys from the result. A
@@ -29,8 +29,8 @@ $Z export -c Thesis -f biblatex -o paper/refs.bib
 ## Summarise what the library has on a topic
 
 ```bash
-$Z search pruning prune sparsity sparse "lottery ticket" --everything
-$Z search --tag pruning
+Z search pruning prune sparsity sparse "lottery ticket" --everything
+Z search --tag pruning
 ```
 
 1. Union the results by `key`.
@@ -48,9 +48,9 @@ $Z search --tag pruning
 ## Reading list from DOIs
 
 ```bash
-$Z add --doi 10.1038/nature14539 --doi 10.1145/3065386 --doi 10.1038/s41586-021-03819-2 \
+Z add --doi 10.1038/nature14539 --doi 10.1145/3065386 --doi 10.1038/s41586-021-03819-2 \
        -c Reading --create-collection
-$Z search -c Reading --table          # read back what's really there
+Z search -c Reading --table          # read back what's really there
 ```
 
 - Report each DOI's `status`: `added`, `exists`, `exists, added to collection`, or
@@ -59,15 +59,15 @@ $Z search -c Reading --table          # read back what's really there
   period. Don't invent metadata.
 - If the user wants them under a parent, use `-c "Thesis/Reading"`. The parent must
   exist; only the last level is created.
-- If something went wrong, run `$Z undo` (or `--run <id>` from the `add` result).
+- If something went wrong, run `Z undo` (or `--run <id>` from the `add` result).
 
 ## Bibliography for a document
 
 ```bash
-$Z bib -c Thesis -s apa --output-format markdown > references.md
-$Z bib -k KEY1,KEY2 -s ieee                          # numbered, sorted by the style
-$Z cite -k KEY1 -s chicago-author-date               # (Han et al. 2015)
-$Z bib --tag sleep -s modern-language-association --output-format html
+Z bib -c Thesis -s apa --output-format markdown > references.md
+Z bib -k KEY1,KEY2 -s ieee                          # numbered, sorted by the style
+Z cite -k KEY1 -s chicago-author-date               # (Han et al. 2015)
+Z bib --tag sleep -s modern-language-association --output-format html
 ```
 
 For a non-English document pass `--locale de-DE`, `hu-HU`, …; it changes terms
@@ -76,8 +76,8 @@ For a non-English document pass `--locale de-DE`, `hu-HU`, …; it changes terms
 ## Books by ISBN
 
 ```bash
-$Z add --isbn 978-0-262-04630-5 -c "Thesis/Background" --dry-run   # look first
-$Z add --isbn 9780262046305 -c "Thesis/Background"
+Z add --isbn 978-0-262-04630-5 -c "Thesis/Background" --dry-run   # look first
+Z add --isbn 9780262046305 -c "Thesis/Background"
 ```
 
 Open Library data is thinner than Crossref's: no editors and sometimes no place, and
@@ -87,8 +87,8 @@ user fix the item in Zotero if they need a perfect entry.
 ## Pin, fix or set citation keys
 
 ```bash
-$Z pin-keys -c Thesis --dry-run     # which items have no stored key, and what they'd get
-$Z pin-keys -c Thesis               # store them; `undo` clears them again
+Z pin-keys -c Thesis --dry-run     # which items have no stored key, and what they'd get
+Z pin-keys -c Thesis               # store them; `undo` clears them again
 ```
 
 To give one item a specific key:
