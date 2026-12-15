@@ -2,7 +2,8 @@
 
 Complete TypeScript definitions for Cavalry's scripting API, vendored from
 [`@scenery/cavalry-types`](https://www.npmjs.com/package/@scenery/cavalry-types) 1.1.0
-(github.com/scenery-io/cavalry-types, MIT — see [LICENSE](LICENSE); last published 2026-10-02; covers the 2.8 additions).
+(github.com/scenery-io/cavalry-types, MIT — see [LICENSE](LICENSE); last published 2026-10-02; covers the 2.8 additions, but not the two 2.8.2 ones:
+`getKeyframeVelocity` and `getPaletteFromFile` are in [../api-reference.md](../api-reference.md)).
 
 This is the authoritative, machine-readable API surface — grep it when a function isn't in
 [../api-reference.md](../api-reference.md):

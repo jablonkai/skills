@@ -1,6 +1,7 @@
 # Gotchas
 
-All reproduced on Photos 12.0 and osxphotos 0.77.2 unless noted.
+All reproduced on Photos 12.0 and osxphotos 0.77.2, with the read and export notes
+rechecked on 0.78.3, unless noted.
 
 ## Library and permissions
 
@@ -15,7 +16,9 @@ All reproduced on Photos 12.0 and osxphotos 0.77.2 unless noted.
   Error -1743 means it was denied.
 - `open -a Photos some-folder` doesn't open a library: Photos shows it as an **import
   source**. Only a real `.photoslibrary` bundle switches libraries.
-- Shared albums can't be read by osxphotos on macOS 26 and later.
+- Shared albums on macOS 26 and later need osxphotos 0.77.2+, and libraries touched by
+  macOS 27.3 need 0.78.1+ (older versions fail with `no such table: Z_34ASSETS`). Fix
+  both with `uv tool upgrade osxphotos`.
 
 ## Querying
 
@@ -48,6 +51,8 @@ All reproduced on Photos 12.0 and osxphotos 0.77.2 unless noted.
   Choose explicitly with `--skip-edited` (originals) or `--skip-original-if-edited`.
 - Sidecars are `NAME.jpg.xmp` unless `--sidecar-drop-ext`. Lightroom, Capture One
   and darktable expect `NAME.xmp`.
+- A RAW+JPEG pair or a Live Photo gets **one** sidecar, named after the main file
+  (`IMG_1.JPG.xmp`, nothing for `IMG_1.cr2`).
 - `--update` only knows about files recorded in `DEST/.osxphotos_export.db`. Exporting
   to a new folder starts from scratch.
 - `--cleanup` deletes every file in DEST that this run didn't export, including the

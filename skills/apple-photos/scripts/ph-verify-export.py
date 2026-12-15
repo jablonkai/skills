@@ -106,6 +106,12 @@ def main():
                 problems.append(f"{e['name']}: {p.name} size differs from the export record")
             elif a.sidecar:
                 err = sidecar_problem(p, a.sidecar, e["date"], e["gps"])
+                # RAW+JPEG pairs and Live Photos share one sidecar, named after the main file
+                if err == "no sidecar" and any(
+                        q != p and q.parent == p.parent and q.stem == p.stem
+                        and sidecar_problem(q, a.sidecar, e["date"], e["gps"]) != "no sidecar"
+                        for q, _ in got):
+                    err = None
                 if err:
                     problems.append(f"{e['name']}: {p.name}: {err}")
         if a.edited and e["edited"] and not any("_edited" in p.stem for p, _ in got):

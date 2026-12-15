@@ -1,6 +1,6 @@
-# DaVinci Resolve Python API — 21.2.1 reference
+# DaVinci Resolve Python API — 21.2.2 reference
 
-Generated from `DaVinciResolveScript.pyi` shipped with **DaVinci Resolve Studio 21.2.1**. Every
+Generated from `DaVinciResolveScript.pyi` shipped with **DaVinci Resolve Studio 21.2.2**. Every
 signature below is the canonical 21.1+ form; overloaded calling conventions are deprecated (see
 [gotchas.md](gotchas.md)). The stub on disk is authoritative for the installed version —
 `bash scripts/resolve-api.sh <Name>` greps it for anything missing here, including the full
@@ -12,7 +12,7 @@ A failed call returns `False` or `None` — it does not raise.
 
 ## Contents
 
-- [Classes](#classes): Resolve, ProjectManager, Project, MediaPool, MediaPoolItem, Timeline, TimelineItem, ColorGroup, Effect, Folder, Gallery, GalleryStillAlbum, Graph, MediaStorage, PhotoAlbum, PhotoAlbumItem
+- [Classes](#classes): Resolve, ProjectManager, Project, MediaPool, MediaPoolItem, Timeline, TimelineItem, CompoundClip, ColorGroup, Effect, Folder, Gallery, GalleryStillAlbum, Graph, MediaStorage, PhotoAlbum, PhotoAlbumItem
 - [Parameter dicts](#parameter-dicts)
 - [Constants](#constants)
 - [Literal types](#literal-types)
@@ -418,6 +418,8 @@ SetName(name: str) -> bool
     Sets the clip's name to name(string).
 GetTimeline() -> Timeline
     Returns the timeline object if the mpItem is a timeline clip
+GetCompoundClip() -> CompoundClip | None
+    Returns the CompoundClip object exposing the inner tracks and items if the mpItem is a compound clip
 GetPhotoAlbum() -> PhotoAlbum | None
     Returns the photo album object if the mpItem is a photo album clip
 GetParentFolder() -> Folder
@@ -718,6 +720,8 @@ DeleteEffects(effects: list[Effect]) -> bool
     Removes the given effects from this timeline item
 GetMediaPoolItem() -> MediaPoolItem | None
     Returns the media pool item corresponding to the timeline item if one exists
+GetCompoundClip() -> CompoundClip | None
+    Returns the CompoundClip object exposing the inner tracks and items if this item is a compound clip, otherwise nil
 AddMarker(frameId: int, color: MarkerColor, name: str, note: str, duration: int, customData: str | None=None) -> bool
     Creates a new marker at given frameId position and with given marker information. 'customData' is optional and helps to attach user specific data to the marker
 DeleteMarkersByColor(color: MarkerColor | Literal['All']) -> bool
@@ -892,6 +896,103 @@ SetFades(fades: FadeInfo) -> bool
     Sets the fade durations (in frames) for the item's video or audio fader from a dict {FadeIn, FadeOut}
 RippleDeleteSilence(removeSilenceOptions: RemoveSilenceOptions | None=None) -> bool
     Ripple deletes silent portions from this audio TimelineItem.
+```
+
+### CompoundClip
+
+The contents of a compound clip: its tracks and items. From `GetCompoundClip()` on a timeline item or
+media pool item (21.2.2+). Frames count from the compound's own start (0). See
+[gotchas.md](gotchas.md#14-inside-compound-clips) for what needs it open.
+
+```text
+GetName() -> str
+    Returns the compound clip name.
+SetName(name: str) -> bool
+    Sets the compound clip's name to name(string).
+GetUniqueId() -> str
+    Returns a unique ID for the compound clip
+GetMediaPoolItem() -> MediaPoolItem | None
+    Returns the media pool item corresponding to the compound clip
+GetStartFrame() -> int
+    Returns the frame number at the start of the compound clip.
+GetEndFrame() -> int
+    Returns the frame number at the end of the compound clip.
+GetStartTimecode() -> str
+    Returns the start timecode for the compound clip.
+SetStartTimecode(timecode: str) -> bool
+    Set the start timecode of the compound clip to the string 'timecode'.
+GetMarkInOut() -> MarkInOut
+    Returns dict of in/out marks set.
+SetMarkInOut(markIn: int, markOut: int, markType: MarkType | None=None) -> bool
+    Sets mark in/out of type MarkType (default: 'all')
+ClearMarkInOut(markType: MarkType | None=None) -> bool
+    Clears mark in/out of type MarkType (default: 'all')
+GetCurrentTimecode() -> str
+    Returns a string timecode representation for the current playhead position.
+SetCurrentTimecode(timecode: str) -> bool
+    Sets current playhead position from input timecode.
+GetCurrentVideoItem() -> TimelineItem | None
+    Returns the current video timeline item.
+GetSelectedClips() -> list[TimelineItem]
+    Returns the currently selected timeline items
+OpenInTimeline() -> bool
+    Opens the compound clip as a timeline in a new tab and makes it the current timeline. Use Project.SetCurrentTimeline to switch back.
+GrabStill() -> GalleryStill
+    Grabs still from the current video clip. Returns a GalleryStill object.
+GrabAllStills(stillFrameSource: int) -> list[GalleryStill]
+    Grabs stills from all clips at 'stillFrameSource' (1=First frame, 2=Middle frame).
+AddMarker(frameId: int, color: MarkerColor, name: str, note: str, duration: int, customData: str | None=None) -> bool
+    Creates a new marker at given frameId position.
+DeleteMarkersByColor(color: MarkerColor | Literal['All']) -> bool
+    Deletes all markers of the specified color.
+DeleteMarkerAtFrame(frameNum: int) -> bool
+    Deletes the marker at the given frame number.
+DeleteMarkerByCustomData(customData: str) -> bool
+    Delete first matching marker with specified customData.
+GetMarkers() -> dict[int, MarkerInfo]
+    Returns a dict (frameId -> {information}) of all markers.
+GetMarkerByCustomData(customData: str) -> MarkerInfo
+    Returns marker {information} for the first matching marker with specified customData.
+UpdateMarkerCustomData(frameId: int, customData: str) -> bool
+    Updates customData for the marker at given frameId position.
+GetMarkerCustomData(frameId: int) -> str
+    Returns customData string for the marker at given frameId position.
+CreateCompoundClip(timelineItems: list[TimelineItem], clipInfo: CompoundClipOptions | None=None) -> TimelineItem
+    Creates a compound clip of input timeline items.
+CreateFusionClip(timelineItems: list[TimelineItem]) -> TimelineItem
+    Creates a Fusion clip of input timeline items.
+GetTrackCount(trackType: TrackType) -> int
+    Returns the number of tracks for the given TrackType.
+GetItemListInTrack(trackType: TrackType, index: int) -> list[TimelineItem]
+    Returns a list of timeline items on specified track.
+GetItemsByUniqueIds(uniqueIds: list[str]) -> list[TimelineItem | None]
+    Returns a list of items from any track whose GetUniqueId() matches each id, in the same order, or None where there is no match
+GetIsTrackEnabled(trackType: TrackType, trackIndex: int) -> bool
+    Returns True if track with given trackType and trackIndex is enabled.
+SetTrackEnable(trackType: TrackType, trackIndex: int, enabled: bool) -> bool
+    Enables/Disables track with given trackType and trackIndex
+GetTrackName(trackType: TrackType, trackIndex: int) -> str
+    Returns the track name for track indicated by trackType and index.
+SetTrackName(trackType: TrackType, trackIndex: int, name: str) -> bool
+    Sets the track name for track indicated by trackType and index.
+GetTrackSubType(trackType: TrackType, trackIndex: int) -> str
+    Returns an audio track's format.
+GetIsTrackLocked(trackType: TrackType, trackIndex: int) -> bool
+    Returns True if track with given trackType and trackIndex is locked.
+SetTrackLock(trackType: TrackType, trackIndex: int, locked: bool) -> bool
+    Locks/Unlocks track with given trackType and trackIndex
+AddTrack(trackType: TrackType, subTrackType: str | None=None) -> bool
+    Adds track of TrackType. Optional argument subTrackType.
+DeleteTrack(trackType: TrackType, trackIndex: int) -> bool
+    Deletes track of trackType and given trackIndex. 1 <= trackIndex <= GetTrackCount(trackType).
+DeleteClips(timelineItems: list[TimelineItem], rippleDelete=False) -> bool
+    Deletes specified TimelineItems from the compound clip, performing ripple delete if second argument is True.
+DeleteGaps() -> bool
+    Deletes all gaps between clips in the compound clip, rippling content to close the gaps.
+SetClipsLinked(timelineItems: list[TimelineItem], linked: bool) -> bool
+    Links or unlinks the specified TimelineItems depending on second argument.
+MoveItems(timelineItems: list[TimelineItem], position: TimelineItemPosition, moveLinkedItems=True, subframePrecision=False) -> bool
+    Moves the leftmost TimelineItem (lowest track on ties) to the given position and the other items relative to it. Fails if any item cannot reach its destination. If subframePrecision is True, fractional startFrame values are allowed for audio clips when the 'Align audio edits to frame boundaries' preference is off. Otherwise, the position is aligned to whole frames.
 ```
 
 ### ColorGroup

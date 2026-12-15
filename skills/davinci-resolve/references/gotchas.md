@@ -1,7 +1,7 @@
 # DaVinci Resolve scripting — gotchas
 
 Everything here was reproduced against **DaVinci Resolve Studio 21.1.0** (sections 4, 7 and 11
-rechecked on 21.1.2; sections 4, 7 and 9 on 21.2.0 and 21.2.1) through
+rechecked on 21.1.2; sections 4, 7 and 9 on 21.2.0–21.2.2, section 14 on 21.2.2) through
 `scripts/resolve-run.sh`. Most of what a model remembers about this API comes from the
 18–20 era README and blog posts, and several of those habits now fail silently.
 
@@ -20,6 +20,7 @@ rechecked on 21.1.2; sections 4, 7 and 9 on 21.2.0 and 21.2.1) through
 11. [Blocking and connection](#11-blocking-and-connection)
 12. [Free vs Studio](#12-free-vs-studio)
 13. [Stale official examples](#13-stale-official-examples)
+14. [Inside compound clips](#14-inside-compound-clips)
 
 ## 1. Failure is silent
 
@@ -43,7 +44,7 @@ Timelines start at `01:00:00:00`, so frame numbers are large: 86400 at 24 fps, 9
 |---|---|
 | `AppendToTimeline` `recordFrame`, `TimelineItem.GetStart/GetEnd`, `Timeline.GetStartFrame/GetEndFrame` | **absolute** timeline frame |
 | `Timeline.AddMarker(frameId)`, `Timeline.GetMarkers()` keys | **offset from timeline start** |
-| `TimelineItem.AddMarker(frameId)` | offset from the item's start |
+| `TimelineItem.AddMarker(frameId)` | offset from the item's start (before 21.2.2, markers on stills, single-frame and adjustment clips landed outside the clip) |
 | `MediaPoolItem.AddMarker(frameId)`, `startFrame`/`endFrame` in clip infos | source frame, 0-based |
 
 Mixing them fails quietly: `AddMarker(tl.GetStartFrame() + 50, ...)` returns `True` and puts
@@ -80,7 +81,7 @@ equivalent and is not deprecated.
 ## 4. Import
 
 - **`MediaPool.ImportMedia([{"FilePath": p}])` — the README's canonical form — returns
-  `None` for ordinary files in 21.1.0–21.2.1.** It is meant for image sequences (`%04d` +
+  `None` for ordinary files in 21.1.0–21.2.2.** It is meant for image sequences (`%04d` +
   `StartIndex`/`EndIndex`). For files, `MediaStorage.AddItemListToMediaPool([{"media": p}])`
   works; `ImportMedia([p1, p2])` (path list) is the fallback. `import_media()` does this.
 - Import lands in the Media Pool's **current folder** — `SetCurrentFolder(bin)` first.
@@ -257,3 +258,18 @@ The `Examples/` folder shipped with 21.1 still uses pre-21 calls — e.g.
 `timeline.ApplyGradeFromDRX(path, mode, clips)` (now `item.GetNodeGraph().ApplyGradeFromDRX(path,
 mode)`) and `StartRendering()` without job ids. Trust `DaVinciResolveScript.pyi`
 (`bash scripts/resolve-api.sh <Name>`) over the examples and over blog posts.
+
+## 14. Inside compound clips
+
+`item.GetCompoundClip()` (also on a Media Pool item; 21.2.2+) returns a `CompoundClip` with the
+inner tracks and items, or `None` for an ordinary clip. Older releases have no way in short of
+`DecomposeInPlace`.
+
+- Frames inside are the compound's own: they start at 0, not at the timeline's 86400.
+- Every placement of a compound shares one content: an edit shows up in all of them.
+- Reading, markers, `AddTrack`, inner `SetClipEnabled` and Fusion edits work while it is closed.
+  `SetTrackEnable`, `SetTrackLock`, `DeleteTrack`, `DeleteClips` and `DeleteGaps` return `False`
+  until `cc.OpenInTimeline()`.
+- After `OpenInTimeline()`, `project.GetCurrentTimeline().GetName()` still reported the parent
+  timeline. Call `project.SetCurrentTimeline(tl)` afterwards regardless, so the user isn't left in
+  the compound's tab.

@@ -3,7 +3,7 @@ name: drawio
 description: 'Create and edit draw.io (diagrams.net) diagrams — either by remote-controlling the running draw.io desktop app with JavaScript over its DevTools port (shapes appear live in the window the user is looking at, then get laid out, saved and exported), or, when live control is not possible, by writing .drawio XML files directly and rendering them headless with the draw.io CLI. Covers flowcharts, architecture and network diagrams, swimlanes, sequence, UML and ER diagrams, multi-page files, ELK auto-layout, Mermaid/CSV to draw.io conversion, and PNG/SVG/PDF export. Use whenever the user mentions draw.io, diagrams.net, .drawio files, or asks to draw, sketch or diagram an architecture, process, flow, org chart or data model as an editable diagram — even if they do not name the tool. Not for charts of numeric data (use a plotting library) or Obsidian .canvas files.'
 summary: "remote-control the draw.io desktop app with JavaScript over its DevTools port — live shape building, ELK auto-layout, pages, save — or author .drawio XML directly and export PNG/SVG/PDF or convert Mermaid/CSV with the headless CLI"
 category: design-automation
-compatibility: "Built for draw.io desktop 32.8.0 (Electron 44.12.0); needs Node 22+."
+compatibility: "Built for draw.io desktop 32.8.8 (Electron 45.7.0); needs Node 22+."
 risk: medium
 tags:
     - drawio
@@ -13,7 +13,7 @@ tags:
     - scripting
 license: GPL-3.0-only
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   author: "Tamás Jablonkai"
 ---
 
@@ -24,7 +24,7 @@ same JavaScript runtime as diagrams.net (mxGraph + `EditorUi`). Started with a
 DevTools port, it can be driven live: a script runs **inside the editor window**, the
 user watches the shapes appear, and every change lands on the normal undo stack. When
 that isn't possible, draw.io files are plain XML and the app's CLI renders them
-headless. Everything here was run against **draw.io 31.5.2** and rechecked on **32.8.0**; needs Node 22+.
+headless. Everything here was run against **draw.io 31.5.2** and rechecked on **32.8.8**; needs Node 22+.
 
 - [scripts/drawio-start.sh](scripts/drawio-start.sh) — launch draw.io with the control
   port, opening or creating a `.drawio` file.
@@ -65,9 +65,10 @@ headless. Everything here was run against **draw.io 31.5.2** and rechecked on **
    - **draw.io running without the port** (start script exits 3) → the port can only be
      set at launch, and quitting would put the user's open work at risk. Ask them to
      save and quit draw.io themselves, then start it again. Never kill it.
-   - **Port is up but the wanted file isn't among `windows`** → a running draw.io
-     ignores files handed to it from outside. Ask the user to open it via File ▸ Open,
-     or use the window that is open.
+   - **Port is up but the wanted file isn't among `windows`** → run
+     `drawio-start.sh path/to/file.drawio` anyway: the running draw.io opens it in a new
+     window (32.8.8; older versions ignore it and the script exits 4 — then ask the user
+     to use File ▸ Open). Address it with `--window <file name>` from then on.
 
 2. **Write a build script** to the scratchpad and run it:
    `node scripts/drawio-eval.mjs /path/build.js [args…]`. The file is either a plain
@@ -141,8 +142,8 @@ then change only what was asked — the user's layout is part of their work.
 
 Mermaid is often the quickest source for flowcharts and sequence diagrams:
 `drawio-export.sh flow.mmd flow.drawio` gives a fully editable draw.io diagram. The
-converted page is named `pageWithNumber` — rename it before handing it over
-(`sed -i '' 's/name="pageWithNumber"/name="Login flow"/' flow.drawio`). It keeps
+converted page is named `Page-1` (`pageWithNumber` before 32.8.8) — give it a real name
+before handing it over (`sed -i '' 's/name="Page-1"/name="Login flow"/' flow.drawio`). It keeps
 Mermaid's lavender styling; restyle with the [palette](references/file-format.md#palette)
 when the diagram should match others. Like the `--layout` round-trip, the conversion
 writes `grid="0" page="0"` and off-grid coordinates — set `grid="1" page="1"` if people
