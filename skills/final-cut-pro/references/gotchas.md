@@ -1,6 +1,7 @@
 # Gotchas — verified on Final Cut Pro 13.0 (FCPXML 1.15)
 
-Rows 1, 2, 4, 11, 12, 14, 15, 16 and 19–21 were checked on 13.0; the others were last
+Rows 1, 2, 4, 11, 12, 14, 15, 16 and 19–21 were checked on 13.0; the import,
+row 1 and row 2's missing dialog were checked again on 13.0.1 with the same result. The others were last
 verified on 12.4 (FCPXML 1.14) and nothing in the 1.15 DTD touches them.
 
 | # | Behaviour | Handling |
