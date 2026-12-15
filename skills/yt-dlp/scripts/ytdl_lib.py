@@ -57,7 +57,11 @@ def update_command(binary):
 
 
 HINTS = [
-    (r"Sign in to confirm|not a bot|HTTP Error 429",
+    (r"Unable to download video subtitles.*HTTP Error 429",
+     "YouTube throttles this subtitle track (typically a machine-translated one), not the IP: other downloads "
+     "still work. Don't loop on it; deliver the languages that arrived, offer the original-language track "
+     "for translation, or try again later"),
+    (r"Sign in to confirm you.re not a bot|not a bot|^(?!.*video subtitles).*HTTP Error 429",
      "the IP is bot-flagged (it usually clears within hours): stop retrying; options are waiting, another "
      "network, a PO token provider plugin (bgutil-ytdlp-pot-provider), or, after asking the user, "
      "--cookies-from-browser BROWSER with a secondary account; see references/gotchas.md"),
@@ -70,7 +74,7 @@ HINTS = [
      "YouTube needs a JavaScript runtime: brew install deno (or pass --js-runtimes node)"),
     (r"DRM|drm protected",
      "the content is DRM-protected; yt-dlp cannot and must not be used to circumvent DRM. Stop here."),
-    (r"Private video|members-only|This video is available to this channel's members|age",
+    (r"Private video|members-only|This video is available to this channel's members|confirm your age|age.restricted",
      "access-restricted: only with the user's own account (--cookies-from-browser BROWSER), never shared cookies"),
     (r"ffmpeg not found|ffprobe and ffmpeg not found",
      "merging, sections, audio extraction and subtitle conversion need ffmpeg: brew install ffmpeg"),
@@ -80,7 +84,7 @@ HINTS = [
 def error_hints(text, binary):
     out = []
     for pat, hint in HINTS:
-        if re.search(pat, text, re.I):
+        if re.search(pat, text, re.I | re.M):
             out.append(hint.format(update=update_command(binary)))
     return out
 
