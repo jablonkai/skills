@@ -1,6 +1,6 @@
 # Gotchas
 
-Each one below was hit on Hammerspoon 1.1.1 / macOS 27, or is a classic from the
+Each one below was hit on Hammerspoon 1.1.1 / macOS, or is a classic from the
 Hammerspoon issue tracker.
 
 ## Nothing happens

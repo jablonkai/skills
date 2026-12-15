@@ -3,7 +3,7 @@ name: gyroflow
 description: 'Stabilize video with Gyroflow''s CLI using gyroscope data: GoPro, Sony, DJI, Insta360 and other cameras with embedded motion data, or footage plus an external gyro log (.gcsv, Betaflight blackbox for FPV), or optical correction when a clip has no usable gyro. Single clips or parallel folder batches with progress; smoothing, FOV, horizon lock and lens settings; ProRes/H.264/H.265/DNxHR output; reusable JSON presets; .gyroflow projects for the Resolve/FCP/Premiere plugins, STMap EXRs for Nuke or Fusion. Use for "stabilize my GoPro clips", "gyro-stabilize this FPV footage with the blackbox log", "batch stabilize this folder to ProRes", "make a Gyroflow preset with horizon lock", "export an STMap for Nuke", "Gyroflow project for the Resolve plugin", "no gyro, stabilize it optically". Not for stabilizing in a Resolve timeline (davinci-resolve), plain transcoding or compression (handbrake, compressor), Nuke comps beyond the STMap handoff (nuke), or FCP timelines (final-cut-pro).'
 summary: "stabilize video with the Gyroflow CLI from embedded or external gyro data, or optical flow when there is none — single clips and parallel folder batches with progress, reusable JSON presets, .gyroflow project and STMap export for Resolve and Nuke, ffprobe-verified outputs"
 category: video
-compatibility: "Built for Gyroflow 1.7.1 (Mac App Store build) on macOS 27.2; scripts also handle 1.6.x."
+compatibility: "Built for Gyroflow 1.7.1 (Mac App Store build) on macOS; scripts also handle 1.6.x."
 risk: low
 tags:
     - gyroflow
@@ -14,7 +14,7 @@ tags:
     - stmap
 license: GPL-3.0-only
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   author: "Tamás Jablonkai"
 ---
 
@@ -25,7 +25,7 @@ analysis. It needs motion data, either embedded in the clip (GoPro GPMF, Sony,
 DJI, Insta360, ...) or in an external log. The app ships a headless CLI at
 `/Applications/Gyroflow.app/Contents/MacOS/gyroflow` that renders, and exports
 projects, STMaps and metadata, without opening a window. Verified against
-**Gyroflow 1.7.1** (Mac App Store build) on macOS 27.2.
+**Gyroflow 1.7.1** (Mac App Store build) on macOS.
 
 Use the scripts, not the raw CLI. In 1.7.1 the CLI:
 - in the App Store build, is **sandboxed**: it can only touch

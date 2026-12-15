@@ -14,7 +14,7 @@ tags:
     - csv
 license: GPL-3.0-only
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   author: "Tamás Jablonkai"
 ---
 
@@ -28,7 +28,7 @@ Scribus afterwards to fine-tune by hand.
 [scripts/scribus.py](scripts/scribus.py) (system `python3`, stdlib only) runs the jobs and
 checks the results; [scripts/scribus_lib.py](scripts/scribus_lib.py) is the helper library
 jobs import inside Scribus. Verified against **Scribus 1.6.6** (bundled Python 3.13) on
-macOS 27; `verify`/`render` need poppler (`brew install poppler`).
+macOS; `verify`/`render` need poppler (`brew install poppler`).
 
 ## Why the runner exists
 

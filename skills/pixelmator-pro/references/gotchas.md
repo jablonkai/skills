@@ -1,4 +1,4 @@
-# Gotchas (Pixelmator Pro 3.8, macOS 27)
+# Gotchas (Pixelmator Pro 3.8, macOS)
 
 These were all found by running real scripts against the app, roughly in order of how
 often they break a run.

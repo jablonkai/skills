@@ -69,7 +69,7 @@ screenshot(scene, f"{OUT}/overlay.png", width=960, settle=2.0)   # pages need ti
 
 If the source stays fully transparent in the screenshot **and** in the OBS preview — URLs and
 local files alike — CEF is not starting its page renderer: `ps -axww -o args | grep "OBS Helper"`
-shows a `--type=gpu-process` but no `OBS Helper (Renderer) --type=renderer`. Seen on macOS 27
+shows a `--type=gpu-process` but no `OBS Helper (Renderer) --type=renderer`. Seen on macOS
 with OBS 32.2.2 and 33.0.0 (CEF 150); the cause was a stale CEF profile carried over from older
 OBS versions, not hardware acceleration (toggling that did not help). The fix needs OBS closed,
 so ask the user first: quit OBS, move
