@@ -1,9 +1,9 @@
 ---
 name: comfyui
-description: 'Drive a local ComfyUI server (source or Desktop) via its HTTP API with a dependency-free Python client — run workflow templates with overrides (prompt, seed, size, steps, model), batch over prompt lists or image folders with fixed seeds, img2img and inpainting with uploaded inputs, list installed nodes and models, convert editor-saved workflows to API format, validate before queuing, cancel runs, and collect outputs with their parameters. Use whenever the user wants images generated or transformed with ComfyUI or local diffusion models on their own machine (Stable Diffusion, SDXL, FLUX, Qwen-Image, GGUF), or mentions a ComfyUI workflow JSON, node_errors or the ComfyUI queue — e.g. "run my ComfyUI workflow with seeds 1–4", "img2img this folder in ComfyUI", "which checkpoints do I have", "generate variations locally with FLUX". Not for cloud generators (picsart-*, generate-media), painting or retouching in Krita/GIMP/Pixelmator, plain resizing or conversion (imagemagick), or 3D renders (blender).'
+description: 'Drive a local ComfyUI server via its HTTP API with a dependency-free Python client — run workflow templates with overrides (prompt, seed, size, steps, model), batch over prompt lists or image folders with fixed seeds, img2img and inpainting with uploaded inputs, list installed nodes and models, convert editor-saved workflows to API format, validate before queuing, cancel runs, and collect outputs with their parameters. Use whenever the user wants images generated or transformed with ComfyUI or local diffusion models on their own machine (Stable Diffusion, SDXL, FLUX, Qwen-Image, GGUF), or mentions a ComfyUI workflow JSON, node_errors or the ComfyUI queue — e.g. "run my ComfyUI workflow with seeds 1–4", "img2img this folder in ComfyUI", "which checkpoints do I have", "generate variations locally with FLUX". Not for cloud generators (picsart-*, generate-media), painting or retouching in Krita/GIMP/Pixelmator, plain resizing or conversion (imagemagick), or 3D renders (blender).'
 summary: "drive a local ComfyUI server over its HTTP API — parameterised workflow runs, prompt and image-folder batches with seed control, img2img and inpainting uploads, node and model inspection, editor-to-API workflow conversion, pre-queue validation, scoped cancel, outputs with params sidecars and PNG-metadata checks"
 category: design-automation
-compatibility: "Built for ComfyUI 0.48.2 (source install, Python 3.12 venv) and Comfy Desktop 1.1.8 on macOS, Apple silicon (MPS); ComfyUI-GGUF for .gguf models. Client scripts need Python 3.9+."
+compatibility: "Built for ComfyUI 0.49.0 (source install, Python 3.12 venv) on macOS, Apple silicon (MPS); ComfyUI-GGUF for .gguf models. Client scripts need Python 3.9+."
 risk: medium
 tags:
     - comfyui
@@ -13,19 +13,19 @@ tags:
     - local-ai
 license: GPL-3.0-only
 metadata:
-  version: "1.0.5"
+  version: "2.0.0"
   author: "Tamás Jablonkai"
 ---
 
 # ComfyUI Control
 
 ComfyUI is a node-graph runner for diffusion models that is itself a local HTTP server
-(source install: `127.0.0.1:8188`; Comfy Desktop: `127.0.0.1:8000`, or `:8188` in Desktop 1.2.x). A run is one
+(`127.0.0.1:8188` by default). A run is one
 **API-format workflow** — `{node_id: {class_type, inputs}}` — posted to `/prompt`; the
 server queues it, executes it, and records outputs under `/history/{prompt_id}`. Everything
 here goes through [scripts/comfy.py](scripts/comfy.py), a standard-library client (Python
 3.9+, nothing to install) that prints JSON on stdout, progress on stderr, and exits 1 on
-failure. Verified against **ComfyUI 0.48.2** (macOS, MPS) and **Comfy Desktop 1.1.8**.
+failure. Verified against **ComfyUI 0.49.0** (macOS, MPS).
 
 ```bash
 C=~/.claude/skills/comfyui/scripts/comfy.py     # adjust to where the skill lives
@@ -34,9 +34,9 @@ python3 $C status                                # version, device memory, queue
 
 ## The run loop
 
-1. **Find the server** — `status`. It tries `$COMFYUI_URL`, then `:8188`, then `:8000`. Not
+1. **Find the server** — `status`. It uses `$COMFYUI_URL`, else `127.0.0.1:8188`. Not
    running → `python3 $C server start` (headless, `~/ComfyUI` or `$COMFYUI_ROOT`, loopback
-   only, adds `--cache-none` on ≤ 16 GB machines). With Desktop, ask the user to open it.
+   only, adds `--cache-none` on ≤ 16 GB machines).
    The queue is shared with the editor: if `status` shows prompts you didn't queue, the
    user is working — say so before adding a long batch behind them.
 2. **Look before you build** — `models --all` (non-empty model folders) and

@@ -11,7 +11,7 @@
 | `bad_linked_input` on a list value | a bare list reads as a link | wrap as `{"__value__": [...]}` |
 | `value_not_in_list` on a model name | name differs from disk (subfolder prefix, case, extension) | copy exactly from `models FOLDER` |
 | process killed / machine swaps on Apple silicon | models stay cached in unified memory | `--cache-none` (added by `server start` on ≤ 16 GB), 512–768 px, `POST /free` between jobs |
-| `Port 8188 is already in use` | a server is already running (editor tab, Desktop, `start.sh`) | use it — `status` finds it |
+| `Port 8188 is already in use` | a server is already running (editor tab, `start.sh`) | use it — `status` finds it |
 | your job sits at "pending #N" | the editor's queue is ahead of you | tell the user; never `stop --all` to jump the queue |
 | `--width` "replaced link" | the size came from a resolution picker node | intended: the literal now drives the latent |
 | output ~8–16 px smaller than the input | latents are 1/8 (SD) or 1/16 (FLUX 2) of the image | feed sizes that are multiples of 16 |
