@@ -1,7 +1,7 @@
 # Gotchas
 
 Each of these produces output that looks fine in a quick check and is still wrong.
-Behaviour verified on ImageMagick 7.1.2-37 Q16-HDRI (Homebrew).
+Behaviour verified on ImageMagick 7.1.2-38 Q16-HDRI (Homebrew).
 
 ## Syntax and versions
 
@@ -84,7 +84,8 @@ Behaviour verified on ImageMagick 7.1.2-37 Q16-HDRI (Homebrew).
   `-metric PDC`, or threshold the difference image and take the max across channels
   (what `im_compare.py` does, with `--fuzz`).
 - **SSIM is a distortion.** `-metric SSIM` prints 0 for identical images, the same as
-  DSSIM. Similarity = 1 − value. Exit code: 0 for identical, 1 for different (7.1.2-36
+  DSSIM. Similarity = 1 − the value in parentheses; the number before it is scaled
+  (134.186 for 0.00204755). Exit code: 0 for identical, 1 for different (7.1.2-36
   exited 1 even for identical images; fixed in -37).
 - **Grayscale vs colour.** PNG and JPEG writers store neutral images as Gray, and when
   the *first* image of `compare`, `-compose difference` or a composite is Gray, only its
