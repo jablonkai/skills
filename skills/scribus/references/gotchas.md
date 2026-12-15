@@ -1,4 +1,4 @@
-# Gotchas (measured on Scribus 1.6.6, macOS 27)
+# Gotchas (measured on Scribus 1.6.6, macOS)
 
 ## Running headless
 

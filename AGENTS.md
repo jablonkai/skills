@@ -215,9 +215,10 @@ a template.
 records which application versions the skill was built and verified for, so a skill
 that breaks after an app update can be traced to the version change:
 
-- name the app and its exact version, plus the OS when it matters, e.g.
+- name the app and its exact version, plus the OS without a version number, e.g.
   `"Built for Blender 5.2.2 LTS (bundled Python 3.13)."` or
-  `"Built for Keynote Creator Studio 16.0 on macOS 27.2."`
+  `"Built for Keynote Creator Studio 16.0 on macOS."`; give an OS version only when it is
+  a real requirement (e.g. a feature that needs macOS 13+)
 - add the companion tools and their versions the skill depends on (osxphotos, Node,
   obs-websocket, Better BibTeX, …)
 - keep the body's *Verified against* line in step with it

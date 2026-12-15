@@ -13,7 +13,7 @@ tags:
     - scripting
 license: GPL-3.0-only
 metadata:
-  version: "1.0.6"
+  version: "1.0.7"
   author: "Tamás Jablonkai"
 ---
 

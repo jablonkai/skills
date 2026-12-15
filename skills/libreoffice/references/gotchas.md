@@ -1,6 +1,6 @@
 # Gotchas
 
-Every item was reproduced on LibreOffice 26.8.2.2 and re-checked on 26.8.3.1 (macOS 27,
+Every item was reproduced on LibreOffice 26.8.2.2 and re-checked on 26.8.3.1 (macOS,
 comma-decimal system locale) unless noted; *(26.8.2.2)* marks items not re-run on 26.8.3.1.
 Each one says what the scripts do about it.
 

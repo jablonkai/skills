@@ -3,7 +3,7 @@ name: aubio
 description: 'Analyse audio with the aubio CLI: BPM and a beat grid with bar numbers, onsets, monophonic pitch and notes (CSV or MIDI), and quiet regions in music, voice or a video soundtrack, with FFmpeg normalising each input. Bundled scripts correct aubio 0.4.9''s sparse beats and wrong tempo and report confidence and half/double-time ambiguity; beats, onsets and pauses export as timeline marker JSON or EDL, Final Cut Pro marker CSV, or plain CSV. Use for "what BPM is this track", "beat times of song.wav as CSV", "a marker on every bar for my edit", "find pauses longer than a second in this lecture", "which notes does this melody play, export MIDI", "detect onsets in this drum loop", or any mention of aubio. Not for making sound or click tracks (sonic-pi, supercollider), transcoding or loudness normalising (handbrake, compressor), editing the timeline itself (final-cut-pro; when its markers must come from the music, run this first), notation (musescore), or speech-to-text.'
 summary: "analyse audio with the aubio CLI — corrected BPM and beat grids, onsets, pitch and note extraction to CSV or MIDI, silence detection, exported as marker JSON/EDL or FCPXML marker CSV"
 category: audio
-compatibility: "Built for aubio 0.4.9 (Homebrew, Python 3.14, numpy 2.5) and FFmpeg 9.1 on macOS 27 (arm64)."
+compatibility: "Built for aubio 0.4.9 (Homebrew, Python 3.14, numpy 2.5) and FFmpeg 9.1 on macOS (arm64)."
 risk: low
 tags:
     - aubio
@@ -16,7 +16,7 @@ tags:
     - markers
 license: GPL-3.0-only
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   author: "Tamás Jablonkai"
 ---
 
@@ -26,7 +26,7 @@ aubio (free, GPL-3.0) detects onsets, beats, tempo, pitch, notes and silence in 
 files from the command line. Everything here is headless and one-shot: file in,
 numbers out. There is no app or session to manage. The source file is only read and
 never changed. Verified against **aubio 0.4.9** (Homebrew) and **FFmpeg 9.1** on
-macOS 27 (arm64).
+macOS (arm64).
 
 Use the bundled scripts rather than raw `aubio` calls. In 0.4.9 the raw CLI is wrong
 in ways that look plausible:

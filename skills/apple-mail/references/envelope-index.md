@@ -1,7 +1,7 @@
 # Envelope Index (read-only fast path)
 
 Mail's catalogue is `~/Library/Mail/V10/MailData/Envelope Index` (SQLite, WAL mode).
-`V10` on macOS 27; the helpers take the highest `V*`. It needs **Full Disk Access** for
+`V10` on macOS; the helpers take the highest `V*`. It needs **Full Disk Access** for
 the process that reads it. Without it, `~/Library/Mail` returns "Operation not
 permitted" and the helpers fall back to JXA.
 

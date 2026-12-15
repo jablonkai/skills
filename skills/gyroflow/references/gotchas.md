@@ -1,7 +1,7 @@
 # Gyroflow CLI gotchas (1.7.1, macOS)
 
 Everything here was reproduced against Gyroflow 1.7.1 (Mac App Store build,
-`_MASReceipt`) on macOS 27.2 unless marked "per source". Where 1.6.x behaved
+`_MASReceipt`) on macOS unless marked "per source". Where 1.6.x behaved
 differently it is noted, because the scripts still support it. The scripts
 handle all of these. Read this before running the raw CLI.
 
