@@ -195,7 +195,7 @@ class Rebelle:
         for ev in stroke_events(list(points), **kw):
             self.event(ev)
 
-    def export(self, filename: str, timeout: float = 30.0) -> str:
+    def export(self, filename: str, timeout: float = 60.0) -> str:
         """Write the composited canvas (paper + layers) to a PNG/JPG and wait for it.
 
         SAVE/LOAD events are rejected over WebSockets in Rebelle 8.3, so this
@@ -205,7 +205,6 @@ class Rebelle:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         before = os.path.getmtime(path) if os.path.exists(path) else 0
         self.sync("pre_export")
-        # No reply on success, so don't wait for one; an error reply is skipped by sync().
         self.send_text(json.dumps({"cmd": "export_canvas", "filename": path}))
         deadline = time.time() + timeout
         last = -1
@@ -218,8 +217,17 @@ class Rebelle:
                 if _complete(path, last):
                     return path
                 last = os.path.getsize(path)
-            time.sleep(0.1)
-        raise WSError(f"export_canvas produced no file at {path}")
+                time.sleep(0.1)
+                continue
+            # Success is silent. Since 8.3.6 a refused folder is answered with
+            # file_access_denied; that is the user's decision, so never ask again.
+            reply = self.recv(timeout=0.2)
+            if reply and "export_canvas" in reply and "error" in reply:
+                raise WSError(f"export refused, do not retry without asking the user: {reply[:300]}")
+        raise WSError(
+            f"export_canvas produced no file at {path} within {timeout:.0f} s: Rebelle may be "
+            "showing an 'Allow access to these folders' dialog that nobody has answered"
+        )
 
     def close(self):
         try:
