@@ -38,7 +38,7 @@ import urllib.request
 import uuid
 
 LOOPBACK = {"127.0.0.1", "localhost", "::1", "[::1]"}
-DEFAULT_PORTS = (8188, 8000)  # headless / source install, Comfy Desktop
+DEFAULT_URL = "http://127.0.0.1:8188"
 STATE_DIR = os.path.expanduser("~/.cache/comfyui-skill")
 CLIENT_PREFIX = "comfyui-skill-"  # client_id prefix: lets `stop` tell our prompts from the editor's
 VIRTUAL_NODES = {"Note", "MarkdownNote", "Reroute", "PrimitiveNode"}
@@ -139,15 +139,13 @@ def find_server(args):
     if env:
         check_loopback(env, args.allow_remote)
         return Client(env)
-    for port in DEFAULT_PORTS:
-        c = Client("http://127.0.0.1:%d" % port)
-        try:
-            c.get("/system_stats", timeout=2)
-            return c
-        except ComfyError:
-            continue
-    raise ComfyError("no ComfyUI server on 127.0.0.1:%s — start one with `comfy.py server start` "
-                     "(or open Comfy Desktop)" % "/".join(map(str, DEFAULT_PORTS)))
+    c = Client(DEFAULT_URL)
+    try:
+        c.get("/system_stats", timeout=2)
+        return c
+    except ComfyError:
+        raise ComfyError("no ComfyUI server on %s — start one with `comfy.py server start`, or set "
+                         "$COMFYUI_URL / --url if it listens elsewhere" % DEFAULT_URL)
 
 
 # ---------------------------------------------------------------- workflow loading
@@ -776,7 +774,7 @@ def cmd_server(args):
     if args.action == "stop":
         if not os.path.exists(pid_file):
             raise ComfyError("no server started by this script (no %s); a server you started yourself "
-                             "or Comfy Desktop is left alone" % pid_file)
+                             "is left alone" % pid_file)
         with open(pid_file) as f:
             pid = int(f.read().strip())
         try:
@@ -1097,7 +1095,7 @@ def add_overrides(p):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--url", help="server URL (default: $COMFYUI_URL, else 127.0.0.1:8188, then :8000)")
+    ap.add_argument("--url", help="server URL (default: $COMFYUI_URL, else 127.0.0.1:8188)")
     ap.add_argument("--allow-remote", action="store_true")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("status")
