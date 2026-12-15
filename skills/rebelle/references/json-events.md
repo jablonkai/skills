@@ -82,8 +82,9 @@ size/water/opacity/paint type.
 ```
 
 Painted width is preset-dependent and not linear in either size field — measured on
-8.3.4 with full pressure: Round `size_px` 50 → ~6 px, 200 → ~150 px; Mop `size_px` 200 →
-~50 px; Flat `size_px` 200 → ~200 px; Round `size` 50 → ~80 px; Mop `size` 50 → ~150 px.
+8.3.6 with full pressure: Round `size_px` 50 → ~35 px, 200 → ~140 px; Mop `size_px` 200 →
+~190 px; Flat `size_px` 200 → ~190 px; Round `size` 50 → ~75 px; Mop `size` 50 → ~235 px.
+(8.3.4 differed: Round `size_px` 50 → ~6 px, Mop `size_px` 200 → ~50 px, Mop `size` 50 → ~150 px.)
 Calibrate with a test stroke rather than computing a value.
 
 Tools: `WATERCOLOR`, `OIL_AND_ACRYLIC`, `EXPRESS_OIL`, `INK_PEN`, `PENCIL`, `PASTEL`,

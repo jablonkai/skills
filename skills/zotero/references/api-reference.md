@@ -1,6 +1,6 @@
 # Zotero local API reference
 
-Everything here was probed against Zotero 10.0.6 (schema 44) unless marked otherwise.
+Everything here was probed against Zotero 10.0.10 (schema 44) unless marked otherwise.
 The official docs are the [Local API page](https://www.zotero.org/support/dev/web_api/v3/local_api)
 and the [Web API v3 basics](https://www.zotero.org/support/dev/web_api/v3/basics) it
 mirrors.

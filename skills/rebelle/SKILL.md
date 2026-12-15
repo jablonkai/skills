@@ -3,7 +3,7 @@ name: rebelle
 description: 'Remote-control Rebelle (Escape Motions'' natural-media painting app) and Rebelle Motion IO with JSON events: paint real watercolour, oil, ink and pencil strokes programmatically, drive a live Rebelle Pro session over its WebSocket server, or batch-render painted animation frames and turn them into video. Use whenever the user wants to paint, sketch or generate artwork in Rebelle, script or automate Rebelle, produce a watercolour/ink/oil rendering of something, animate a painting frame by frame, render a .reb artwork, or says "Rebelle", "Motion IO", "paint this in watercolour", "make a painted animation" — even if they don''t mention scripting. Not for photo editing or vector work (use Affinity) or for keyframed motion graphics (use Cavalry).'
 summary: "remote-control Rebelle and Rebelle Motion IO with JSON events — live WebSocket painting in Rebelle Pro, batch-rendered painted animation frames, and visual verification through canvas exports"
 category: design-automation
-compatibility: "Built for Rebelle 8.3.4 Pro (live WebSocket) and Rebelle 8 Motion IO (batch) on macOS."
+compatibility: "Built for Rebelle 8.3.6 Pro (live WebSocket) and Rebelle 8 Motion IO (batch) on macOS."
 risk: medium
 tags:
     - rebelle
@@ -13,7 +13,7 @@ tags:
     - escape-motions
 license: GPL-3.0-only
 metadata:
-  version: "1.0.3"
+  version: "1.1.0"
   author: "Tamás Jablonkai"
 ---
 
@@ -58,12 +58,21 @@ document, and painting goes into whatever artwork is open, with no undo grouping
 ```bash
 "/Applications/Rebelle 8.app/Contents/MacOS/Rebelle 8" \
   -websocket-server-enable \
-  -websocket-allowed-ip-addresses "::ffff:127.0.0.1,127.0.0.1" &
+  -websocket-allowed-ip-addresses "::ffff:127.0.0.1,127.0.0.1" \
+  -websocket-allowed-path "<absolute export folder>" &      # 8.3.6+, see below
 ```
 
-The allowlist is matched against the socket's literal peer address, and a local client
-arrives as the IPv6-mapped `::ffff:127.0.0.1` — listing plain `127.0.0.1` alone refuses
-your own connection (`... refused` in Rebelle's output).
+The allowlist is matched against the socket's literal peer address. Up to 8.3.4 a local
+client arrived as the IPv6-mapped `::ffff:127.0.0.1`; 8.3.6 sees plain `127.0.0.1`. List
+both forms, or one of the versions refuses your own connection (`... refused` in its output).
+
+**File access needs the user's consent (8.3.6).** Name the export folder when you ask for
+permission to launch, and pass exactly that folder as `-websocket-allowed-path`: exports into
+it then run without a prompt. Keep it a dedicated folder, never the home directory. For any
+other folder, or an instance started without the option, Rebelle asks "Allow access to these
+folders for this connection?" on screen and the export waits for the answer, so tell the user
+the dialog is coming. If they decline, `export()` raises `file_access_denied`: stop and ask
+them. Don't retry, and don't relaunch with the option to get around a refusal.
 
 Then drive it from Python — the helpers are plain modules in this skill's `scripts/`,
 so put that directory on the path (or run from it):
@@ -90,7 +99,7 @@ so without it you are exporting a canvas that is still mid-stroke.
 
 `NEW_ARTWORK` is the one event you must not race: while the canvas re-initialises,
 Rebelle **drops the next message** — typically your `SET_BRUSH` — and a stroke without a
-brush crashes a freshly launched app (`bad_optional_access`, 8.3.4). `Rebelle.event()`
+brush crashed a freshly launched app on 8.3.4 (`bad_optional_access`; not seen on 8.3.6). `Rebelle.event()`
 blocks after `NEW_ARTWORK` until a bookmark comes back (`ready()`), so go through it
 rather than raw `send_text()`; a hand-rolled client has to poll the same way.
 
@@ -158,8 +167,8 @@ explicit `SIMULATION` repeats instead of relying on frame count.
   at the last move's position. `stroke()`/`stroke_events()` handle it; hand-written
   events routinely lose their final segment to this.
 - **Calibrate brush width per preset.** Neither `size` (the UI slider) nor `size_px`
-  predicts the painted width: on 8.3.4, `size_px` 200 gave ~150 px with Round, ~50 px
-  with Mop and ~200 px with Flat, and `size_px` 50 on Round only ~6 px. Paint one test
+  predicts the painted width, and it changes between releases: on 8.3.6, `size_px` 200 gave
+  ~140 px with Round and ~190 px with Mop and Flat, while 8.3.4 gave Mop only ~50 px. Paint one test
   stroke per preset, export, measure, then scale — before committing to a composition.
 - **Sample paths densely.** Rebelle interpolates between points, so four points give a
   smooth-but-generic curve; `catmull_rom()` at ~16 points per segment lets the brush
@@ -199,7 +208,7 @@ size (`rgba_canvas`, or `SAVE` with `scaling` for a NanoPixel-scale export).
 - **Colours are 8-bit RGB objects** (`{"r":…,"g":…,"b":…}`) even though the engine mixes
   in 16-bit; 16-bit output only exists in Motion IO `.exr` exports.
 - **The docs run ahead of the build.** The 8.3 docs promise `SAVE`/`LOAD` over
-  WebSockets; the shipped 8.3.x builds (checked 8.3.0 and 8.3.4) reject them. Trust an
+  WebSockets; the shipped 8.3.x builds (checked 8.3.0, 8.3.4 and 8.3.6) reject them. Trust an
   export you have looked at over any documented behaviour.
 - **Animation licensing has strings attached** — see the note at the end of
   [batch.md](references/batch.md) before helping with a commercial production.

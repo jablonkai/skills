@@ -1,6 +1,6 @@
 # ImageMagick 7 CLI reference
 
-The flags that matter for batch work, checked against 7.1.2-37. Full docs:
+The flags that matter for batch work, checked against 7.1.2-38. Full docs:
 <https://imagemagick.org/script/command-line-options.php>.
 
 ## Command shape

@@ -62,6 +62,10 @@ Each of these produces a wrong result while yt-dlp exits 0, or wastes a retry.
 - **Language codes vary**: `en`, `en-US`, `en-GB`, `en-orig` (the original-language
   ASR track). `--sub-langs en` matches only `en` exactly. Use `'en.*'` to take any
   English variant, and check `--list-subs` before promising a language.
+- **HTTP 429 on one subtitle track** (seen on machine-translated ones) is a limit on that
+  track, not the IP flag below: video and other languages still download. The run stops
+  there, and tracks already fetched stay as `.vtt`. `--sleep-subtitles` didn't reliably help;
+  deliver what arrived, or offer the original-language track for translation.
 - `--convert-subs srt` needs ffmpeg and drops VTT styling and positioning. YouTube
   auto-captions in VTT contain rolling duplicate lines; SRT conversion cleans most
   of that but cue counts stay high.
