@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.64.0)
+# Command ids by task (pinned to 0.65.0)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.64.0, which
-has 1167 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.65.0, which
+has 1169 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed schema, where there is one;
@@ -30,6 +30,10 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Checked in 0.65.0:** the registry grew from 1167 to 1169 ids. Every id this file and
+the scripts pin is still present, and recipes 1 to 6 and the curved-face cut checks give
+the documented numbers.
 
 **Changed in 0.64.0:** the registry grew from 1160 to 1167 ids (none removed), among them
 `drawing.center_circle.{add,edit,inspect,remove}`, `drawing.center_marks.from_holes` and
