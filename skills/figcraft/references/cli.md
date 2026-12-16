@@ -1,7 +1,7 @@
-# figcraft-cli 0.20.0 reference
+# figcraft-cli 0.21.0 reference
 
-Verified on macOS with `figcraft-cli 0.20.0` (`~/.local/bin/figcraft-cli`);
-`FigCraft.app 0.20.0` (`ai.storyteller.figcraft`) is installed alongside and not used. `figcraft-cli --help` is the vendor
+Verified on macOS with `figcraft-cli 0.21.0` (`~/.local/bin/figcraft-cli`);
+`FigCraft.app 0.21.0` (`ai.storyteller.figcraft`) is installed alongside and not used. `figcraft-cli --help` is the vendor
 reference; the `docs/cli.md` / `docs/mcp.md` it mentions are not shipped in the bundle.
 
 ## Contents
@@ -17,8 +17,8 @@ reference; the `docs/cli.md` / `docs/mcp.md` it mentions are not shipped in the 
 |---|---|
 | `info FILE [--json]` | pages, top-level frames (id, name, type, size), node/style/variable/image counts, `notes` (import losses), `missingFonts` |
 | `diff A B [--json]` | compares what two files hold, counted by kind (layers by type, fills, effects, auto layouts, style links, styles, variables, images, …); prints only the counts that differ, exit 1 when any does |
-| `export FILE -o OUT [--format F] [--scale N] [--page NAME] [--node ID\|NAME] [--bleed L] [--crop-marks] [--bleed-marks] [--cmyk] [--vd-compat bestEffort\|exact\|ignore] [--strict] [--layout flat\|flutter\|ios\|android]` | images, SVG, PDF, Android vector drawable XML, or the whole file as a `.fig` or Penpot 2.x `.penpot` copy |
-| `convert IN OUT [--strict] [--in-place]` | any readable format to `.figcraft`, FigCraft `.json`, `.fig`, `.penpot`, `.svg`, `.pdf`, images (format from OUT's extension) |
+| `export FILE -o OUT [--format F] [--scale N] [--page NAME] [--node ID\|NAME] [--bleed L] [--crop-marks] [--bleed-marks] [--cmyk] [--output-intent] [--vd-compat bestEffort\|exact\|ignore] [--strict] [--layout flat\|flutter\|ios\|android]` | images, SVG, PDF, Android vector drawable XML, or the whole file as a `.fig` or Penpot 2.x `.penpot` copy; also `.jam` (boards only) and `.mp4`/`.webm` (Motion timeline) |
+| `convert IN OUT [--strict] [--in-place] [--library LIB.figcraft]…` | any readable format to `.figcraft`, FigCraft `.json`, `.fig`, `.penpot`, `.svg`, `.pdf`, images (format from OUT's extension) |
 | `render FILE -o OUT.png\|jpg\|webp [--scale N] [--page NAME]` | the whole page with its background, for a look |
 | `run SCRIPT.json\|.jsonl [--in FILE] [--out FILE] [--strict] [--in-place]` | engine commands in a headless session; one JSON line per step |
 | `commands [--json] [--filter TEXT]` | the command registry (use `scripts/fc_commands.py`) |
@@ -48,6 +48,14 @@ server, and `--attach` is marked deprecated (plain `mcp` finds the open window i
   skipped and listed in `notes`, e.g. `WIDGET layers are not supported and were skipped`.
 - **`.fig` write** (`export --format fig`, `convert x.figcraft x.fig`, `save_file x.fig`) is
   experimental: other apps may not open every file.
+- **`.jam` write** takes boards only: a design file is refused (`only a board exports as
+  .jam`, exit 1).
+- **`.mp4` / `.webm` write** renders the page's Motion timeline (or `--node`'s part); a page
+  with no animation is refused (`nothing on this page has an animation`, exit 1). The
+  skill's scripts build no animations, so a real video export was not tested.
+- **`convert --library LIB.figcraft`** relinks the frames a REST JSON import made of library
+  instances. The library must have been published from the app; otherwise it exits 2
+  (`has no published library`). A successful relink was not tested.
 - **FigCraft JSON** (`convert x.figcraft x.json`) is a readable dump: `nodes` keyed by id
   with `type`, `name`, `parent`, `children`, `characters`, `component` (instances),
   `layout.mode`. Handy for diffing two versions.
@@ -65,7 +73,8 @@ server, and `--attach` is marked deprecated (plain `mcp` finds the open window i
 - `--page NAME`: another page; an unknown name fails and lists the pages.
 - PDF print: `--bleed 3mm` (or `0.125in`, `9pt`, plain points) sets a BleedBox 8.5 pt
   outside the TrimBox (= the layer size in pt, 1 px = 1 pt); `--crop-marks` /
-  `--bleed-marks` enlarge the MediaBox for the marks; `--cmyk` writes CMYK colour.
+  `--bleed-marks` enlarge the MediaBox for the marks; `--cmyk` writes CMYK colour;
+  `--output-intent` does too and embeds the conversion profile as the PDF output intent.
 - SVG: text is outlined by default; the session's `export` takes `svgOutlineText: false`
   to keep `<text>`, and `svgIdAttribute: true` for layer names as ids.
 - `--format xml` (or `-o x.xml`) writes an Android vector drawable (`<vector>`, `android:pathData`). Use

@@ -5,7 +5,7 @@
 `scripts/fclib.py`'s `Session` speaks its JSON-RPC directly, so no MCP client has to be
 configured; `scripts/fc_session.py` turns a JSON step list into tool calls.
 
-## Tools (0.20.0)
+## Tools (0.21.0)
 
 | Tool | Use |
 |---|---|
@@ -16,9 +16,10 @@ configured; `scripts/fc_session.py` turns a JSON step list into tool calls.
 | `create_node`, `set_properties` | `node.create` / `node.set` with inspected results |
 | `inspect_document {depth?, allPages?, maxBytes?}` | the layer tree, styles, selection, undo history |
 | `get_node {id, depth?, offset?}` | one subtree |
-| `export {ids?, path?, format?, scale?\|size?, bleed?, cropMarks?, bleedMarks?, cmyk?, svgOutlineText?, svgIdAttribute?, contentsOnly?}` | several ids are composited into one image |
+| `export {ids?, path?, format?, scale?\|size?, bleed?, cropMarks?, bleedMarks?, cmyk?, outputIntent?, svgOutlineText?, svgIdAttribute?, contentsOnly?}` | several ids are composited into one image |
 | `screenshot {ids?, maxSize?, scale?}` | PNG image content of layers or the page |
-| `design_context {ids?}`, `export_assets {ids?, dir, dryRun?}`, `compare_design`, `component_mappings`, `sync_mappings` | design-to-code hand-off; not used by the scripts (reach them with a `tool` step) |
+| `design_context {ids?}`, `export_assets {ids?, dir, dryRun?}`, `compare_design`, `component_mappings`, `sync_mappings`, `design_documents` | design-to-code hand-off; not used by the scripts (reach them with a `tool` step) |
+| `mermaid_to_board {source, x?, y?}` | a Mermaid diagram onto a board; not used by the scripts (use drawio for diagrams) |
 | `select`, `undo`, `redo`, `pointer`, `key`, `type_text`, `inspect_ui`, `list_commands`, `wait_for_changes`, `agent_folders` | interactive-style control; rarely needed headless |
 
 ## fc_session.py refs

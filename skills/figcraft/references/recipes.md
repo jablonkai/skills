@@ -85,7 +85,7 @@ python3 $S/fc_verify.py files out/frames --ext png --count 3 --px 390x844
 
 To change one instance's label among several identical ones (a "Continue" button on
 every screen), scope the ref to the screen: `"@name:Payment/Label"`. `edit.findReplace`
-would change every copy. Report `notes` — "nothing was dropped" when empty.
+would change every copy on the current page (every page with `scope: "all"`). Report `notes` — "nothing was dropped" when empty.
 
 ## Print PDF of one node
 

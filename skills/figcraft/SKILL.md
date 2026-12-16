@@ -3,12 +3,12 @@ name: figcraft
 description: 'Automate FigCraft, the Figma-style UI/interface design app, headless with figcraft-cli: build app and web screens from a spec (frames with auto layout, components and instances, text and colour styles), open and inspect .fig, Figma REST-API JSON and .figcraft files and report what an import dropped, edit text and layer properties, export frames or named nodes as PNG @1x/@2x, SVG, and print PDF with bleed, crop marks and CMYK, and render pages to check, all verified by a read-back. Use when the user mentions FigCraft, figcraft-cli or a .figcraft file, or wants a UI screen, mockup or design-system file made, a .fig/REST JSON design opened, edited or exported, without the Figma app: "design a 390x844 login screen in FigCraft", "export every frame of this .fig as PNG", "print PDF of the card frame with 3 mm bleed". Not for vector illustration or logos (vectorcraft, inkscape), Affinity (affinity), diagrams (drawio), raster/PSD editing (photocraft), or the Figma web app, its REST API or Figma plugins.'
 summary: "automate FigCraft headless with figcraft-cli — UI screens from a spec with auto layout, components and text styles, .fig and REST JSON import with dropped-feature report, text and property edits, PNG @2x, SVG and print PDF with bleed and crop marks, info and inspect read-back verified"
 category: design-automation
-compatibility: "Built for figcraft-cli 0.20.0 (FigCraft.app 0.20.0 installed alongside; the skill runs the CLI only) on macOS, Python 3.9+; pre-1.0, so command ids may change."
+compatibility: "Built for figcraft-cli 0.21.0 (FigCraft.app 0.21.0 installed alongside; the skill runs the CLI only) on macOS, Python 3.9+; pre-1.0, so command ids may change."
 risk: medium
 tags: [figcraft, figma, ui-design, fig, auto-layout, components, export, headless]
 license: GPL-3.0-only
 metadata:
-  version: "1.4.0"
+  version: "1.4.1"
   author: "Tamás Jablonkai"
 ---
 
@@ -16,10 +16,10 @@ metadata:
 
 FigCraft is a Figma-style interface design app: pages, frames, auto layout, components
 and instances, styles and variables. Every menu item, panel action and shortcut is a
-command in one engine registry (716 of them in 0.20.0). The same commands run from
+command in one engine registry (809 of them in 0.21.0). The same commands run from
 `figcraft-cli run`, from a headless session (`figcraft-cli mcp`) and in the app. This skill
 drives them **headless**, so no window opens, and checks every result by reading the
-document back. It is verified against **figcraft-cli 0.20.0**, with **FigCraft.app 0.20.0** installed
+document back. It is verified against **figcraft-cli 0.21.0**, with **FigCraft.app 0.21.0** installed
 alongside (the app is never started; the scripts start `mcp --headless`), on macOS. The software is pre-1.0, so if a pinned id fails, look it up rather than guessing.
 
 ```sh
@@ -55,7 +55,7 @@ app binary opens a window.
 only, each with a full `--help`.
 
 - **`fc_commands.py WORD…`** (`--prefix style.`, `--id node.set`): filtered registry lookup
-  with each command's params. Never dump `figcraft-cli commands` — it is ~720 entries.
+  with each command's params. Never dump `figcraft-cli commands` — it is ~810 entries.
 - **`fc_build.py SPEC.json`**: paint and text styles, components and variant sets
   (`"variants": [...]`), frames with nested children (auto layout via `props`; children of
   a vertical layout stretch by default), instances with text overrides and
@@ -123,7 +123,7 @@ only, each with a full `--help`.
 ## References
 
 - [references/cli.md](references/cli.md): subcommands, flags, formats, print options, verified behaviour.
-- [references/commands.md](references/commands.md): pinned 0.20.0 ids by task, with key params.
+- [references/commands.md](references/commands.md): pinned 0.21.0 ids by task, with key params.
 - [references/session.md](references/session.md): the MCP tools, refs, and the inspect JSON fields.
 - [references/recipes.md](references/recipes.md): worked specs and step files.
 - [references/gotchas.md](references/gotchas.md): silent failures and surprises.

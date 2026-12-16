@@ -1,6 +1,6 @@
-# Gotchas (FigCraft 0.20.0)
+# Gotchas (FigCraft 0.21.0)
 
-Each was reproduced with figcraft-cli 0.20.0.
+Each was reproduced with figcraft-cli 0.21.0.
 
 ## Building
 
@@ -27,6 +27,9 @@ Each was reproduced with figcraft-cli 0.20.0.
 - **Names repeat.** Screens commonly share `Headline`, `Title`, `Label`. A bare
   `@name:Headline` fails with the candidates; scope it (`@name:Home/Headline`).
   `export --node NAME` with a duplicate name **silently picks one** — export by id.
+- **`edit.findReplace` stays on the current page**, which after `open` is the page the file
+  was saved on, not necessarily the first. Pass `scope: "all"` for the whole document and
+  check `results`; matches on other pages are otherwise left without a warning.
 - **`info` shows only top-level layers.** Child layers and text need
   `fc_verify.py doc` or a session `find` / `node` step.
 
