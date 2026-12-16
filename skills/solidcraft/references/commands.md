@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.65.0)
+# Command ids by task (pinned to 0.66.0)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.65.0, which
-has 1169 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.66.0, which
+has 1172 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed schema, where there is one;
@@ -30,6 +30,27 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.66.0:** the registry grew from 1169 to 1172 ids (none removed), diffed
+through the command bindings in the vendor's 0.65.0 and 0.66.0 Python wheels. Every id this
+file and the scripts pin is still present. For the pinned ids the only new parameters are
+options:
+- `inspect.measure` `limit?`, `offset?` (page the bodies; `total` then sums **the page only**)
+  and `count_only?` (just `body_count`); `document.inspect` `limit?`, `offset?` page bodies and
+  timeline. Without them nothing is cut off, so the scripts are unaffected;
+- `file.export_step` `structure?: products` writes one STEP product per body, named after it,
+  under one assembly; not together with face names or PMI;
+- `parameters.export` `include_model?` adds sketch dimensions and feature inputs, with their
+  owner and input label, to the user parameters.
+
+By their help text, `solid.shell` opens up to 4096 faces (was 1000) and
+`timeline.export_script` now exports components, placements and joints (not re-checked here).
+Added ids (not exercised, so look them up with `sc_commands.py --id ID` first):
+`solid.living_hinge` (slot rows that let a plate bend), `surface.rebuild` and
+`select.dimensions_on_click`.
+
+Recipes 1 to 6, the curved-face cut checks, the big fillet, the slot-width drift and the
+other gotcha checks run for this release give the documented numbers and errors.
 
 **Checked in 0.65.0:** the registry grew from 1167 to 1169 ids. Every id this file and
 the scripts pin is still present, and recipes 1 to 6 and the curved-face cut checks give
