@@ -65,7 +65,12 @@ def cmd_doc(a):
     if a.size:
         got = ["%gx%g" % (ab["rect"][2], ab["rect"][3]) for ab in abs_]
         want = [s.lower() for s in a.size]
-        check(res, "artboard sizes", got[:len(want)] == want, got)
+        # SVGs sized in mm/in round the artboard by up to ~0.03 pt, hence the tolerance.
+        ok = len(abs_) >= len(want) and all(
+            abs(float(v) - g) <= 0.05
+            for w, ab in zip(want, abs_)
+            for v, g in zip(w.split("x"), ab["rect"][2:4]))
+        check(res, "artboard sizes", ok, got)
     for spec in a.min_kind or []:
         kind, _, n = spec.partition("=")
         check(res, "%s >= %s" % (kind, n), d["kinds"].get(kind, 0) >= int(n or 1), d["kinds"])
