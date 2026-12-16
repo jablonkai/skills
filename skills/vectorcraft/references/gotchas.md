@@ -1,4 +1,4 @@
-# Gotchas (VectorCraft 0.25.3)
+# Gotchas (VectorCraft 0.26.0)
 
 ## Paint and geometry
 
@@ -25,7 +25,10 @@
   resolve.
 - **Units:** `units` only sets the rulers. A bare number is points everywhere
   (`file.new {"width":210,"units":"Millimeters"}` is 210 pt wide); for another unit
-  pass a string, `"210 mm"`. `info` and `inspect` report points too.
+  pass a string, `"210 mm"`. `info` and `inspect` report points too. The one place
+  `units` leaks out is SVG export, whose root `width`/`height` use them (0.26.0):
+  `{"width":210,"units":"Millimeters"}` gives `width="74.083mm"`. Use `units: "Pixels"`
+  for web art, or export with `"options": {"units": "px"}`.
 - **Raster size:** 1 pt = 1 px only at `scale: 1` / `ppi: 72`. With neither, a raster
   takes the document's raster effects resolution, which is 72 for a plain `file.new`
   but 300 for print presets and files saved with it (a Letter page exports
@@ -82,7 +85,7 @@
     so the result doesn't depend on it.
 - `command_run` errors come back as `isError` with a message (unknown command, missing
   param). Most commands reject an unknown param (`invalid parameters … unknown parameter`), but some
-  (`paint.setFill`) still ignore it silently, so check the signature with
+  (`paint.setFill` next to a valid one) still ignore it silently, so check the signature with
   `vc_commands.py --id`. `convert` lists a flag its format doesn't read in `warnings`
   (`` `decimals` was not used: PDF files don't read it ``), so `vc_batch.py --to svg,pdf
   --decimals 2` reports that for each PDF; it is harmless.

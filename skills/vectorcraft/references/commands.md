@@ -1,4 +1,4 @@
-# Pinned command ids (VectorCraft 0.25.3)
+# Pinned command ids (VectorCraft 0.26.0)
 
 Look up anything not listed here with `python3 scripts/vc_commands.py WORD…`
 (`--id ID` prints the full signature). Lengths and coordinates are points (y down) whatever the document's `units`, which
@@ -16,7 +16,7 @@ only set the rulers; a length may also be a string with a unit (`"210 mm"`), and
 | `document.find` | `{name?, kind?: "Type"\|"Path"\|"Group"\|"Image"…, text?, within?/intersects?: [x, y, w, h], min/max Width\|Height\|Area\|Anchors?, select?, limit? (100; 0 counts only)}` → `{matches: [{id, kind, name, path}], total}`. Give at least one filter. |
 | `document.node` | `{id, summary: true}` → bounds, fill, stroke, `text` for type, `visible` |
 | `document.inspect` | `{depth?}` layer tree (`doc_inspect` tool in a session) |
-| `document.export` | `{path, format?, artboard?, range?, scale?, …}` |
+| `document.export` | `{path, format?, artboard?, range?, scale?, units? (SVG: px\|pt\|mm\|cm\|in), …}` |
 | `document.exportForScreens` | `{folder, artboards?, formats?, …}` multi-size batch (`document.exportPresets.list`) |
 | `document.exportPdf` | `{path, preset?, artboards?, standard?: pdfX1a…}` |
 

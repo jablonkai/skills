@@ -1,4 +1,4 @@
-# vectorcraft-cli 0.25.3 reference
+# vectorcraft-cli 0.26.0 reference
 
 `vectorcraft-cli` is a universal binary in `~/.local/bin`. It renders headless, with no
 window and no GPU. The app (`/Applications/VectorCraft.app`, bundle id
@@ -43,7 +43,7 @@ vectorcraft-cli run [--in FILE] [--cmd ID [--params JSON] | --commands FILE|-]..
 
 ```sh
 vectorcraft-cli convert IN OUT [--scale N] [--ppi N] [--width N] [--height N] [--background V] [--artboard I | --range R] [--outline-text]
-    [--decimals N] [--replace-lossy] [--editing-data] [--legacy-name-encoding ENC] [--preserve-editing] [--ai-version 7|pdf]
+    [--decimals N] [--replace-lossy] [--editing-data] [--legacy-name-encoding ENC] [--preserve-editing] [--compress] [--ai-version 7|pdf]
     [--hidden-objects layer|omit|visible] [--transparent-images flatten|omit]
 ```
 
@@ -58,9 +58,10 @@ vectorcraft-cli convert IN OUT [--scale N] [--ppi N] [--width N] [--height N] [-
 | `--outline-text` | SVG: text as paths (no `<text>` left); `.ai` v7: type as outlines |
 | `--decimals N` | SVG coordinate precision 1–7 (default 3) |
 | `--replace-lossy` | allow OUT == IN even though reading IN dropped things — only with the user's consent |
-| `--editing-data` | open a `.ai` from its editing copy even when it draws differently from its PDF part |
+| `--editing-data` | open a `.ai` (or an EPS with editing data) from its editing copy even when it draws differently from its PDF part |
 | `--legacy-name-encoding ENC` | names in a `.ai`/EPS editing data that aren't UTF-8: `windows-1252` (default), `macintosh`, `windows-949`, `shift_jis`, `gbk`, `big5` |
 | `--preserve-editing` | PDF: embed the native VectorCraft document as an attachment (default: omitted; the app's Save As PDF keeps it). The warnings say when it was written; it is left out for `--artboard`/`--range` without every artboard |
+| `--compress` | write `.vectorcraft`/`.drawcraft` output gzipped; it reopens normally. Without it the file is plain text |
 | `--ai-version 7` | legacy AI v7 output (one file per artboard, named after it: `OUT-<artboard name>.ai`; the result lists them in `files`) |
 | `--hidden-objects layer\|omit\|visible` | AI v7 only: hidden objects go on a hidden layer above their layer (default), are dropped, or are written visible |
 | `--transparent-images flatten\|omit` | AI v7 only: flatten transparent images with the art under them (default) or drop them |
@@ -118,8 +119,9 @@ vectorcraft-cli mcp --headless --automation-read-root DIR --automation-write-roo
   absolute paths so the result doesn't depend on it.
 - A headless session starts with an untitled Letter document at index 0, so the first
   `file.new`/`open_file` returns `index: 1` (`run` starts empty, at 0).
-- Without `--headless` (0.25.3) it drives the open VectorCraft window when the person
-  has turned on ArtCraft Launcher › Settings › AI agents, else a windowless session;
+- Without `--headless` it drives the open VectorCraft window when the person has let AI
+  agents use it (Preferences › AI Integrations, or ArtCraft Launcher › Settings › AI
+  agents when the suite's AI-MCP flag is on), else a windowless session;
   `--when-closed launch|headless|error` picks what happens while agents are allowed but
   the app is closed, and `--connect ADDR` is deprecated. Don't use either route: see
   [security.md](security.md).
@@ -139,7 +141,7 @@ Its tools, as used by the scripts:
 Also there, unused by the scripts: `command_list`/`list_commands`, `run_command`,
 `inspect_document`, `undo`, `redo`, `screenshot`, `create_graph`, `text_wrap`, and
 `agent_folders` (the session's read and write roots, or `unrestricted: true` without
-them). The 0.25.3 session also lists UI-driving tools (`inspect_ui`/`ui_inspect`,
+them). The session (34 tools in 0.26.0) also lists UI-driving tools (`inspect_ui`/`ui_inspect`,
 `ui_screenshot`, `invoke_menu`, `open_panel`, `select_tool`, `pointer_gesture`,
 `press_key`, `type_text`, `answer_dialog`); the skill never uses them.
 
@@ -168,7 +170,7 @@ a job.
 
 ## Formats
 
-- **Readable:** .vectorcraft .drawcraft .svg .svgz .pdf .ai .ait .png .pns .jpg .jpeg
+- **Readable:** .vectorcraft .drawcraft .svg .svgz .pdf .ai .ait .png .pns .jpg .jpeg .jfif .jfi .jif
   .gif .webp .tif .tiff .bmp .dib .rle .tga .vda .icb .vst .pcx .pxr .jpf .jpx .jp2 .j2k
   .j2c .jpc .heic .heif .psd .pdd .psb .jxl .vctemplate .dxf .emf .wmf .pct .pic .pict .plt .hpgl .hgl .hpg .eps .epsf .ps .af
   .afdesign .afpub .cdr .cdt .cmx .pcraft, and since 0.25.3 .jpe .cgm .dwg .dws .dwt
@@ -181,6 +183,12 @@ Notes on specific formats:
 - `.ai` output is PDF-compatible and reopens editable.
 - `.vctemplate` opens as a new untitled document.
 - WebP export is lossless only.
+- SVG root `width`/`height` are written in the document's units (0.26.0): `mm`, `cm`,
+  `in` or `pc`; pixel and point documents get bare numbers. The `viewBox` stays in
+  points. Override with the `units` option (`px|pt|mm|cm|in`): top-level in
+  `document.export`, inside `options` in the session's `export` tool. `convert` has no
+  flag for it. Reopening such an SVG rounds the artboard by up to ~0.03 pt, which
+  `vc_verify.py doc --size` tolerates.
 - `document.export {format}` also takes `png8` (indexed PNG) and `tiff`.
 - PDF and `.ai` output is reproducible when `SOURCE_DATE_EPOCH` is set, which helps
   when the outputs are hash-compared.

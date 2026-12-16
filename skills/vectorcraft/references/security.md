@@ -29,8 +29,9 @@ VectorCraft can expose a running app for remote control:
   `--connect` **deprecated** (to be removed) and names `VECTORCRAFT_CONTROL_TOKEN` for
   it; that token path was not verified here.
 - Since 0.25.3, plain `vectorcraft-cli mcp` without `--headless` sends every tool call
-  to the **open VectorCraft window** while the person has turned on ArtCraft Launcher ›
-  Settings › AI agents, found through a connection file the window publishes (no port
+  to the **open VectorCraft window** while the person lets AI agents use it
+  (Preferences › AI Integrations, or ArtCraft Launcher › Settings › AI agents when the
+  suite's AI-MCP flag is on), found through a connection file the window publishes (no port
   or token to configure). Its files stay in the agent folders set in Preferences › AI
   Integrations (default `Documents/ArtCraft/Agents/VectorCraft`; the `agent_folders`
   tool names them). `--when-closed launch|headless|error` picks what happens when
@@ -39,7 +40,7 @@ VectorCraft can expose a running app for remote control:
   `agent_folders` reports `unrestricted: true`).
 
 Treat the `--control` port as open: any local process that can reach it can run any of
-the 1686 commands. The app does offer `--automation-read-root` and
+the 1719 commands. The app does offer `--automation-read-root` and
 `--automation-write-root` to confine its file access, but that is not authentication.
 The window route is the person's switch, not the skill's; the scripts always pass
 `--headless` with both roots, so they never reach an open window.
@@ -55,8 +56,8 @@ The first two can't be met on top of an unauthenticated port, so this skill ship
 launcher for it. It also always passes `--headless`, so a port someone else opened, or
 a window with AI agents turned on, is never used by accident.
 
-If the user explicitly wants to watch edits live, point them at the ArtCraft Launcher
-AI-agents switch (0.25.3, not verified by this skill) or, for the deprecated port, tell
+If the user explicitly wants to watch edits live, point them at the app's AI
+Integrations switch (0.26.0, not verified by this skill) or, for the deprecated port, tell
 them all of the following:
 
 - the port is unauthenticated while it is open;
