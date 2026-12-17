@@ -1,4 +1,4 @@
-# Gotchas (CADCraft 0.21.0, each reproduced)
+# Gotchas (CADCraft 0.22.1, each reproduced)
 
 ## Silent or surprising
 
@@ -25,7 +25,7 @@
 - **Overwriting an input needs `--in-place` since 0.14.0.** `convert IN IN` and `run IN
   --save IN` now exit 2 ("is an input file ... pass --in-place") instead of overwriting.
   A `save` to the opened path inside an MCP session still overwrites silently
-  (last checked on 0.21.0). The scripts refuse both; never pass `--in-place`.
+  (last checked on 0.22.1; the previous file is left beside it as `NAME.dxf.bak`). The scripts refuse both; never pass `--in-place`.
 - **A PDF input is not a round trip.** Since 0.21.0 a PDF opens like a drawing, but as
   page-millimetre outlines on `PDF_Geometry`/`PDF_Solid Fills` layers: no dimensions, none
   of the original layers, and text from a CADCraft-made PDF arrives as outlines, so `find`/`find_text` match nothing. Say so
@@ -39,6 +39,10 @@
   Cyan/Yellow layer that reads well on the dark PNG is pale in print. Use darker
   colours (Blue, Red, Magenta, 7/White → black) for print layers if legibility matters.
 
+- **`dimlinear {object}` on a polyline measures its first segment**, wherever `at` is: 100 on
+  a plain 100×60 `rectang` even with `at` beside the short edge, and 5 (the corner arc) on the
+  same plate with `fillet: 5`. For an overall size pass `{p1, p2, at}`.
+
 ## Errors you will see
 
 | Message | Cause | Fix |
@@ -47,7 +51,7 @@
 | `invalid parameters for \`block\`: no objects selected` | no selection | `select {handles}` first |
 | `object is not a circle or arc` (dimradius/dimdiameter) | a polyline fillet (bulge) | `{center, point}` |
 | `\`handle\`: "XX" is not an object handle` | guessed handle | `query` / `qselect` / an `as` ref |
-| `unknown command \`foo\`` | typo or alias not in 0.21.0 | `cc_commands.py foo` |
+| `unknown command \`foo\`` | typo or alias not in 0.22.1 | `cc_commands.py foo` |
 | `` `keep` must be "convert", "retain" or "delete" `` | other `block` keep value (0.8.0 silently deleted) | one of the three |
 | `` `{last}` needs an earlier --cmd in this run to have returned a handle `` | `{last}` before any `--cmd` returned one | reorder, or use `cc_session.py` |
 | `the following required arguments were not provided: --export` (run) / `--window only applies to image output` (convert), exit 2 | framing with no image output | add `--export` / an image OUT, or drop framing |

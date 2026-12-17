@@ -1,8 +1,9 @@
 """Shared helpers for the cadcraft skill scripts (stdlib only, Python 3.9+).
 
-`Session` drives `cadcraft-cli mcp` (headless backend, stdio) as a minimal JSON-RPC
-client, so a stateful session needs no MCP client configuration. It never passes
-`--connect`/`--launch`: the skill ships no bridge to the app's control port (see
+`Session` drives `cadcraft-cli mcp --headless` over stdio as a minimal JSON-RPC client,
+so a stateful session needs no MCP client configuration. `--headless` keeps it away from
+an open CADCraft window, which plain `mcp` would drive while the ArtCraft Launcher lets
+agents use it (since 0.22.1); it never passes `--connect`/`--launch` (see
 references/security.md).
 """
 import json
@@ -11,7 +12,7 @@ import shutil
 import subprocess
 import sys
 
-PINNED_VERSION = "0.21.0"
+PINNED_VERSION = "0.22.1"
 IMAGE_EXTS = (".png", ".svg", ".pdf")
 DRAWING_EXTS = (".dxf", ".dwg")
 
@@ -80,12 +81,12 @@ class ToolError(RuntimeError):
 
 
 class Session:
-    """A headless CADCraft session over `cadcraft-cli mcp` on stdio (no network port)."""
+    """A headless CADCraft session over `cadcraft-cli mcp --headless` on stdio (no network port)."""
 
     def __init__(self):
         self._id = 0
         self.proc = subprocess.Popen(
-            [cli(), "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            [cli(), "mcp", "--headless"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL, text=True, bufsize=1)
         init = self._rpc("initialize", {
             "protocolVersion": "2024-11-05", "capabilities": {},
