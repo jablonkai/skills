@@ -1,4 +1,4 @@
-# Pinned command ids (CADCraft 0.21.0)
+# Pinned command ids (CADCraft 0.22.1)
 
 Run with `--cmd 'id {json}'`, a `{"cmd": id, "params": …}` session step, or a
 `cc_build.py` draw item. Points are `[x, y]` in drawing units, y up; angles in degrees.
@@ -46,7 +46,7 @@ Colours: names (`Red`, `Yellow`, `Green`, `Cyan`, `Blue`, `Magenta`, `White`) or
 
 | id | params |
 |---|---|
-| `dimlinear` (i) | `{p1, p2, at, rotation?, text?}` (horizontal/vertical from `at`) / `{object: handle, at}` (associative to that object) |
+| `dimlinear` (i) | `{p1, p2, at, rotation?, text?}` (horizontal/vertical from `at`) / `{object: handle, at}` (associative to a line, arc, circle or a polyline's first segment; not an overall size) |
 | `dimaligned` (i) | `{p1, p2, at, text?}` |
 | `dimradius` / `dimdiameter` (i) | `{handle, at?}` (circle/arc only) or `{center, point}`; an `at` outside the circle puts the text there |
 | `dimangular` (i) | `{vertex, p1, p2, at}` / `{lines: [h, h], at}` / `{arc: h, at}` |

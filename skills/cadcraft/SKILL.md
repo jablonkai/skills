@@ -3,21 +3,21 @@ name: cadcraft
 description: 'Draft, edit, inspect and convert 2D CAD drawings with CADCraft, the AutoCAD-style drafting app, headless through cadcraft-cli: layers, filleted polylines, circles, text, hatches, dimensions and attributed title blocks from a JSON spec, JSON commands or .scr scripts; title-block fill, text replace, layer moves and purge on existing DXF/DWG; DXF↔DWG and PDF/SVG/PNG export with explicit framing; hash-checked folder batches; results read back with info and ezdxf. Use when the user mentions CADCraft or cadcraft-cli, or asks for an AutoCAD-like job in it: "draw a dimensioned mounting plate in CADCraft", "convert these DWGs to PDF with CADCraft", "fill the title block", "run this .scr script". Not for QCAD or a DXF job that does not name CADCraft (qcad), 3D or parametric parts and STEP/STL (freecad), CSG solids (brl-cad), PCBs (kicad), vector art (vectorcraft, inkscape) or diagrams (drawio).'
 summary: "draft and convert 2D CAD drawings headless with cadcraft-cli — layers, filleted polylines, hatches, dimensions and attributed title blocks from a JSON spec, JSON commands or .scr scripts, DXF/DWG/PDF/SVG/PNG export with explicit framing, folder batches, info and ezdxf read-back verified"
 category: cad
-compatibility: "Built for cadcraft-cli 0.21.0 and CADCraft.app 0.21.0 on macOS; pre-1.0, so command ids may change."
+compatibility: "Built for cadcraft-cli 0.22.1 and CADCraft.app 0.22.1 on macOS; pre-1.0, so command ids may change."
 risk: medium
 tags: [cadcraft, cad, dxf, dwg, autocad, drafting, title-block, headless]
 license: GPL-3.0-only
 metadata:
-  version: "1.1.11"
+  version: "1.1.12"
   author: "Tamás Jablonkai"
 ---
 
 # CADCraft via cadcraft-cli
 
-CADCraft is an AutoCAD-style 2D drafting app. Its ~483 commands (LINE, PLINE, DIMLINEAR,
+CADCraft is an AutoCAD-style 2D drafting app. Its ~495 commands (LINE, PLINE, DIMLINEAR,
 BLOCK, ATTEDIT, LAYER, PLOT…) live in one engine that `cadcraft-cli` runs **headless**:
 no window opens and nothing listens on a port. This skill drives that engine and reads
-every result back. Verified against **cadcraft-cli 0.21.0** and **CADCraft.app 0.21.0** on
+every result back. Verified against **cadcraft-cli 0.22.1** and **CADCraft.app 0.22.1** on
 macOS. The software is pre-1.0, so command ids may change: when a pinned id fails, look
 it up with `cc_commands.py`.
 
@@ -31,7 +31,8 @@ python3 -c 'import ezdxf' 2>/dev/null || { python3 -m venv .venv-dxf && .venv-dx
 
 `ezdxf` is needed only for `cc_verify.py`'s independent geometry checks; run that script
 with whichever interpreter has it. Never start the app to read help, and never pass
-`--connect`/`--launch` to `cadcraft-cli mcp` ([security.md](references/security.md)).
+`--connect`/`--launch` to `cadcraft-cli mcp`. Start a session by hand only with `mcp --headless`:
+plain `mcp` can drive the user's open window ([security.md](references/security.md)).
 
 ## Pick the route
 
@@ -51,7 +52,7 @@ with whichever interpreter has it. Never start the app to read help, and never p
 optional). Each has a full `--help`.
 
 - **`cc_commands.py WORD… | --id ID | --prefix layer.`**: catalogue lookup with the full
-  params signature. Never dump `cadcraft-cli commands` (483 entries).
+  params signature. Never dump `cadcraft-cli commands` (495 entries).
 - **`cc_build.py SPEC`**: one session: new metric drawing (or `base`), layers, `draw`
   items (`{"layer", "cmd", "params", "as"}`; `"@name"` = handle of an earlier `as`),
   optional `titleBlock`, save, then each export through `convert` with explicit framing.
@@ -116,7 +117,9 @@ optional). Each has a full `--help`.
 - **Attribute edits:** `attedit {handle, values}` (handle of the Insert, from `query`).
   An unknown tag is not an error: check `unknownTags` in the result. `-attedit` needs a literal `find` string, `"*"` changes nothing.
 - **Fillet arcs on a polyline aren't circles:** `dimradius {handle}` rejects them; use
-  `{center, point}`. For an associative overall size use `dimlinear {object, at}`.
+  `{center, point}`. `dimlinear {object, at}` is associative but
+  measures only a polyline's **first segment** (5 mm on the R5 plate, not 100): for an overall
+  size pass `{p1, p2, at}`.
 
 ## Common jobs
 
@@ -131,7 +134,7 @@ optional). Each has a full `--help`.
 ## References
 
 - [cli.md](references/cli.md): subcommands, flags, framing, exit codes, the MCP tools.
-- [commands.md](references/commands.md): pinned 0.21.0 command ids by task with params.
+- [commands.md](references/commands.md): pinned 0.22.1 command ids by task with params.
 - [scr-syntax.md](references/scr-syntax.md): what works in `.scr` scripts and what breaks.
 - [formats.md](references/formats.md): read/write matrix, DXF/DWG versions, image output.
 - [recipes.md](references/recipes.md): worked specs and command chains for the jobs above.

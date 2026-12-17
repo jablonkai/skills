@@ -93,7 +93,8 @@ cadcraft-cli run in.dxf --cmd 'find {"find":"BEDROOM","replace":"BEDROOM 1","who
 ```
 
 Steps count from 0: `$1.handles` is the handles of the entities step 1's query returned
-(check its `count` equals `returned`). A one-step chain fits in `run` with `{last}`:
+(check its `count` equals `returned`). `{object}` measures a polyline's first
+segment, here the 100 mm bottom edge. A one-step chain fits in `run` with `{last}`:
 
 ```sh
 cadcraft-cli run --metric --cmd 'rectang {"p1":[0,0],"p2":[100,60]}' \

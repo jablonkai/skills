@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run steps through one headless CADCraft session (cadcraft-cli mcp on stdio).
+"""Run steps through one headless CADCraft session (cadcraft-cli mcp --headless on stdio).
 
     cc_session.py STEPS.json|- [--root DIR]
 
@@ -11,7 +11,7 @@ STEPS is a JSON list; each step is one of
     {"script": "CIRCLE 0,0 5\\n"}             a multi-line .scr script (blank line = Enter)
     {"inspect": {"entities": false}}          drawing summary (inspect_drawing)
     {"query": {"type": "Insert", "layer": "TITLE"}}   entities with handles (query_entities)
-    {"find_text": {"contains": "Rev"}}        texts, attributes, mtext, leaders
+    {"find_text": {"query": "Rev"}}        texts, attributes, mtext, leaders
     {"save": "out.dxf"}                       save DXF/DWG; .pdf/.svg/.png exports instead
     {"render": "preview.png", "window": [[x0,y0],[x1,y1]]}   PNG preview (1600x1000)
 
