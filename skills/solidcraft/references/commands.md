@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.66.0)
+# Command ids by task (pinned to 0.67.0)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.66.0, which
-has 1172 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.67.0, which
+has 1181 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed schema, where there is one;
@@ -30,6 +30,32 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.67.0:** the registry grew from 1172 to 1181 ids (none removed), diffed
+through the command bindings in the vendor's 0.66.0 and 0.67.0 Python wheels. Every id this
+file and the scripts pin is still present. For the pinned ids the only new parameters are
+options, listed here from their help text (only the namespaced names were exercised):
+- `parameters.add` accepts a namespaced name (`case.wall`) once
+  `parameters.group.create {name: "case", namespace: true}` made the namespace;
+  `sc_params.py --set case.wall="5 mm"` and `sc_verify.py --param` handle such names;
+- `parameters.list` `include_user_groups?`; the `parameters.export` reply adds
+  `not_exported` (dimension parameters left out) and `note`;
+- `file.export` and `file.export_step` `instance_suffix?: false` drops the `:1`, `:2` from
+  the occurrence names of a STEP assembly (not together with `structure: products`);
+- `solid.pattern.rectangular` `distance1`/`distance2` take `count_total`: the extent then
+  includes the seed's own width;
+- `solid.split_body` `trim_planes?`, `trim_piece?` (cut by several planes, keep one piece);
+- the `inspect.clearance` reply adds `intended`: pairs declared as meant to touch, which
+  `overlaps` and `near` then leave out.
+
+Added ids: `parameters.group.{create,rename,assign,delete}` (`create` checked here), and,
+not exercised, so look them up with `sc_commands.py --id ID` first:
+`assembly.intended_contact.{add,list,remove}` (saves such a pair in the design),
+`parts.hole_size` (the screw size a hole was made for) and `engine.script_types`
+(TypeScript declarations for the new `run_script` tool, see [cli.md](cli.md#mcp-what-the-scripts-use)).
+
+Recipes 1 to 6, the curved-face cut checks, the big fillet, the slot-width drift and the
+other gotcha checks run for this release give the documented numbers and errors.
 
 **Changed in 0.66.0:** the registry grew from 1169 to 1172 ids (none removed), diffed
 through the command bindings in the vendor's 0.65.0 and 0.66.0 Python wheels. Every id this

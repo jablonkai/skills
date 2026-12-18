@@ -19,7 +19,7 @@ import sys
 import tempfile
 import zlib
 
-PINNED_VERSION = "0.66.0"
+PINNED_VERSION = "0.67.0"
 APP_CLI = "/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli"
 _CLI = None
 
