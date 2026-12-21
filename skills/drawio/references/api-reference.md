@@ -1,6 +1,6 @@
 # draw.io live API reference
 
-Everything here was run against **draw.io desktop 31.5.2** (rechecked on 32.8.8) through
+Everything here was run against **draw.io desktop 31.5.2** (rechecked on 33.0.6) through
 [drawio-eval.mjs](../scripts/drawio-eval.mjs). Scripts run in the editor window's
 renderer, so the whole draw.io JavaScript runtime (mxGraph plus draw.io's `EditorUi`,
 `Graph`, `Editor`) is available — the `D` helpers are a thin layer over it.
@@ -112,7 +112,7 @@ created the cells, or it silently does nothing.
 ## Menu actions
 
 `ui.actions.get(name).funct()` runs a menu command on the current selection. Present in
-31.5.2–32.8.8: `fitWindow`, `fitPage`, `resetView`, `zoomIn`, `zoomOut`, `selectAll`,
+31.5.2–33.0.6: `fitWindow`, `fitPage`, `resetView`, `zoomIn`, `zoomOut`, `selectAll`,
 `selectVertices`, `selectEdges`, `autosize`, `toFront`, `toBack`, `group`, `ungroup`,
 `duplicate`, `delete`, `deleteAll`, `lockUnlock`, `alignCellsLeft`, `undo`, `redo`.
 Avoid actions and `ui` methods that open dialogs (`editStyle`, `editData`, `save` on Untitled, `ui.renamePage`) — a modal
@@ -163,7 +163,7 @@ keep 40–60px gaps.
   *path not authorised*. Do not try to work around this; open the file through
   `drawio-start.sh <file>` or ask the user to open it.
 - **A running draw.io opens files passed from outside in a new window** (`open -a draw.io f`,
-  or a second launch, which `drawio-start.sh f` does) and can save them — checked on 32.8.8.
+  or a second launch, which `drawio-start.sh f` does) and can save them — checked on 33.0.6.
   32.8.0 and older ignored them: the file never shows up. With several windows open, pass
   `--window <file name>`, since the newest window is the default target.
 - `ui.editor.modified` and `file.isModified()` are both set after edits; quitting with
@@ -171,5 +171,10 @@ keep 40–60px gaps.
 - Saving leaves a backup `.$<name>.drawio.bkp` next to the file (draw.io's own
   feature). Leave it, but don't ship it — exclude it when copying outputs or committing.
 - The UI may be localised (menus in Hungarian, etc.); action and helper names are not.
+- 33.x redesigned the window (new toolbar, Shapes and Page panels, an *automatic default
+  style* switch that tints new shapes by type). The editor API underneath is unchanged, and
+  cells a script creates keep exactly the style it passes — `D.vertex(label, null)` is still
+  plain `rounded=1;whiteSpace=wrap;html=1;`. Expect screenshots to look different from older
+  versions.
 - `importXml` renames ids; `setXml` keeps them. Use `setXml` when later scripts address
   cells by id.
