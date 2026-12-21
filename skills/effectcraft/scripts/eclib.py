@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import sys
 
-PINNED_VERSION = "0.26.0"
+PINNED_VERSION = "0.27.0"
 
 
 def cli():
@@ -57,7 +57,9 @@ class Session:
 
     def __init__(self, read_roots, write_roots):
         self._id = 0
-        args = [cli(), "mcp"]
+        # --headless: since 0.27.0 `mcp` attaches to an open EffectCraft window when the
+        # launcher allows agents, and then accepts only one write root.
+        args = [cli(), "mcp", "--headless"]
         for root in read_roots:
             args += ["--automation-read-root", os.path.realpath(root)]
         for root in write_roots:

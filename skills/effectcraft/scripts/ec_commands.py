@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Filtered lookup in EffectCraft's command registry (766 commands in 0.26.0).
+"""Filtered lookup in EffectCraft's command registry (770 commands in 0.27.0).
 
   ec_commands.py WORD…            commands whose id or label contains every word
   ec_commands.py --prefix keys.   every command under a prefix

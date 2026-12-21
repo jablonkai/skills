@@ -1,4 +1,4 @@
-# effectcraft-cli 0.26.0
+# effectcraft-cli 0.27.0
 
 Each invocation runs a headless engine, does its work and exits. `--help` lists everything;
 running the app binary would open a window, so don't.
@@ -25,7 +25,7 @@ a name; `<value>` is JSON (`50`, `[960,540]`, `"#ff0000"`) or a bare string.
 | Command | Does |
 |---|---|
 | `info` | project summary: version, active comp with its layers, project items, renderer |
-| `commands [--filter T] [--enabled]` | the registry as text (766 lines — filter it, or use `ec_commands.py`) |
+| `commands [--filter T] [--enabled]` | the registry as text (770 lines — filter it, or use `ec_commands.py`) |
 | `exec ID [--params JSON]` / `exec --list [--schemas] --json` | one command / the registry as JSON |
 | `run ID JSON [ID JSON …]` / `run --args-file F` / `run --commands FILE\|-` | several commands in order, one process; no `$N` references. `--commands`: JSON array or JSON Lines of `{"command":ID,"params":{}}`, `"id"` works for `"command"`, `-` = stdin, repeatable, at most 64 MiB and 100000 steps |
 | `props COMP LAYER [--flat] [--time S]` | a layer's property tree with paths (`--json` nests groups and names effects) |
@@ -35,7 +35,7 @@ a name; `<value>` is JSON (`50`, `[960,540]`, `"#ff0000"`) or a bare string.
 | `render [--comp C] --out FILE [--format F] …` | a deliverable (below) |
 | `render`/`render-frame --template T.ectemplate [--values V.json]` | a template instance; can't combine with `--project`, `--comp`, `--queue` |
 | `script FILE.jsx [F.ecproj] \| --eval CODE` | After Effects-style JavaScript (below) |
-| `mcp [--autosave | --bridge PORT] [--automation-read-root D] [--automation-write-root D]` | stdio MCP server (see security.md) |
+| `mcp [--headless] [--when-closed launch\|headless\|error] [--autosave] [--automation-read-root D] [--automation-write-root D]` | stdio MCP server (see security.md). Since 0.27.0 it drives the **open app window** when the ArtCraft Launcher lets agents use it (then one write root only); `--headless` never does — the skill always passes it. `--bridge PORT` is deprecated |
 | `replay SCRIPT.jsonl [--keep-going]` | replay a journal or repro script headless; per-step ok/error, exits 1 on the first failure |
 | `bench …` | timings; not needed for normal work |
 
@@ -49,6 +49,7 @@ render --project F --comp C --out FILE --format h264|hevc|av1|prores|webm|png|jp
        [--profile main|main10] [--rate-control bitrate|quality] [--video-quality N] [--keyint N]
        [--webm-codec vp9|av1] [--level auto|4.1] [--audio-bitrate KBPS] [--opus-app audio|voice]
        [--exr-compression none|rle|zips|zip|piz|pxr24|b44|b44a|dwaa|dwab] [--exr-depth half|float]   # EXR is always frame-numbered: --out t.exr writes t_00000.exr
+       [--allow-missing] [--allow-missing-effects]   # render despite missing footage / uninstalled effects (else exit 1)
        [--progress]      # or: render --queue (render the project's queue)
 ```
 
@@ -61,7 +62,7 @@ render --project F --comp C --out FILE --format h264|hevc|av1|prores|webm|png|jp
 - A relative `--out` is relative to the working directory, not the project.
 - `--progress` prints `progress <done> <total> <elapsed> <left>` on stderr when it is not a
   terminal, throttled: one line for a 75-frame render, none for a 5-frame one.
-- Verified in 0.26.0: H.264 MP4 5.000 s, ProRes 4444 alpha, PNG sequence, a TGA RGBA
+- Verified in 0.27.0: H.264 MP4 5.000 s, ProRes 4444 alpha, PNG sequence, a TGA RGBA
   sequence (`--out 'dir/f_[###].tga' --format tga --channels rgba`, bgra), EXR numbering,
   HEVC `main10`, WebM VP9 alpha (`alpha_mode=1`), GIF, `--resolution half`.
 
