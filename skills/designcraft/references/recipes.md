@@ -1,4 +1,4 @@
-# Recipes (DesignCraft 0.22.0)
+# Recipes (DesignCraft 0.23.0)
 
 `S=<skill>/scripts`. Every recipe ends with a read-back; don't skip it.
 

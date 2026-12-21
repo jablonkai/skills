@@ -1,4 +1,4 @@
-# Gotchas (DesignCraft 0.22.0)
+# Gotchas (DesignCraft 0.23.0)
 
 Each was hit while building or testing the skill.
 
@@ -7,7 +7,7 @@ Each was hit while building or testing the skill.
 - **Three numbering schemes.** 0-based: `run --page`, MCP `export_png`/`render_page`
   `page`, `layout.pages.applyParent` `pages`, `document.inspect` page `index`, `preflight.run`
   issue `page`.
-  1-based: `file.exportPdf {pages}`, `layout.pageSize {pages}`, `links.list` `uses.page`,
+  1-based: `file.exportPdf {pages}`, `layout.pageSize {pages}`, `links.list` `uses.page` (`uses.pageIndex` is 0-based),
   page `name` in `document.inspect`, `--all-pages` file names (`page-001.png`), and
   everything the user says. Convert at the boundary; `dc_build.py` and `dc_verify.py` take
   1-based pages throughout.
@@ -17,7 +17,7 @@ Each was hit while building or testing the skill.
 - **PNG renders include the bleed.** At `--scale 2` an A4 page with 3 mm bleed is
   1225 × 1718 px, not 1191 × 1684. Pages without bleed render at exactly page × scale. The MCP `export_png` (what `dc_build.py`
   `png` uses) and `script --export x.png` render the trim size only (595 × 842 at scale 1,
-  1191 × 1684 at the default scale 2; checked in 0.22.0), so size-check those PNGs against
+  1191 × 1684 at the default scale 2; checked in 0.23.0), so size-check those PNGs against
   the page, not the bleed.
 
 ## Units and geometry
@@ -58,7 +58,7 @@ Each was hit while building or testing the skill.
 - `data.placeholder.add {at}` inserts `<<field>>` at `at`; `end` does not turn existing
   text into a field. Insert from the last offset to the first so earlier offsets hold.
 - Unresolved fields come out as literal `<<field>>` text: check the PDF text.
-- A line break inside a quoted CSV value survives the merge as a new paragraph (0.22.0),
+- A line break inside a quoted CSV value survives the merge as a new paragraph (0.23.0),
   so a multi-line value needs a frame tall enough for it.
 
 ## PDF
@@ -80,7 +80,7 @@ Each was hit while building or testing the skill.
   (`unknown perPage value`).
 - `/Applications/DesignCraft.app/Contents/MacOS/DesignCraft --help` opens the GUI —
   don't probe the app binary.
-- **Link checks run in the background (since 0.21.1, same in 0.22.0):** right after opening, `links.list` reports a
+- **Link checks run in the background (since 0.21.1, same in 0.23.0):** right after opening, `links.list` reports a
   linked file as `checking` until it has been hashed; `links.progress` applies the results
   (`{checking, remaining}`). Repeating `--cmd links.progress` in one `run` does not wait, so
   poll it in a session — `dclib.links()` does, with the links' folders as read roots

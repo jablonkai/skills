@@ -1,4 +1,4 @@
-# designcraft-cli reference (0.22.0)
+# designcraft-cli reference (0.23.0)
 
 `designcraft-cli` (`~/.local/bin/designcraft-cli`) runs the DesignCraft engine headless.
 Vendor docs: `docs/agents.md`, `docs/mcp.md`, `docs/control-protocol.md` in
@@ -110,11 +110,14 @@ that draw visible text. Not a complete preflight; `preflight.run` checks the doc
 ## mcp
 
 ```sh
-designcraft-cli mcp [--sample] --automation-read-root DIR… --automation-write-root DIR…
+designcraft-cli mcp --headless [--sample] --automation-read-root DIR… --automation-write-root DIR…
 ```
 
 A JSON-RPC MCP server over stdio with an in-process engine (starts with an empty Letter
-document). Tools: `list_commands`, `execute {command, params}`, `batch {commands: [{command, params}]}`
+document). Pass `--headless`: with only the roots, `mcp` works in an open DesignCraft window
+that lets agents in (Preferences › AI Agents) and, when the app is closed, follows the app's
+choice or `--when-closed launch|headless|error`, which can start the app. `dclib.Session`
+always passes `--headless`. Tools: `list_commands`, `execute {command, params}`, `batch {commands: [{command, params}]}`
 (every step's params checked before the first runs; `$N.path` refs, 0-based),
 `inspect_document`, `get_story`, `set_story_text`, `new_document`, `open_document`,
 `save_document {path}`, `place_image`, `render_page`, `export_png {page (0-based), path,

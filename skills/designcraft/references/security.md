@@ -13,7 +13,8 @@ network port, and no window opens.
 the links a document names) must lie inside a read root and every file it writes (save,
 exports, package) inside a write root; anything else is refused (`automation path
 rejected: outside the write root …`). A kind left out grants none of its access.
-`dc_build.py` and `dc_merge.py` always start `mcp` with roots: the spec/template folder and
+`dc_build.py` and `dc_merge.py` always start `mcp --headless` (so an open DesignCraft
+window that lets agents in is never driven, and a closed app is never launched) with roots: the spec/template folder and
 the image, text and data folders for reading, the output folders for writing. The plain
 `run` and `script` subcommands read and write as the user who started them, so keep their
 paths to the task's folders.
