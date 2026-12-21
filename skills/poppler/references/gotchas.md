@@ -1,4 +1,4 @@
-# Gotchas — behaviour verified on poppler 26.12.0 / qpdf 12.4.3
+# Gotchas — behaviour verified on poppler 26.12.0 / qpdf 12.4.4
 
 Each item looks right on the first try and isn't.
 
