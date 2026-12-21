@@ -7,7 +7,6 @@ declare module "affinity:ui" {
 
     import { EnumerationResult, HorizontalAlignment, UnitType, UserUnitType } from "affinity:common";
     import { SpatialAnchor } from "affinity:dom";
-    import { Size } from "affinity:geometry";
 
     export enum DialogItemType {
         Unknown,
@@ -38,7 +37,7 @@ declare module "affinity:ui" {
 
     export interface DialogApi {
         addColumn(self: DialogHandle): DialogColumnHandle;
-        create(title: string, sizeOrNull: Size | null): DialogHandle;
+        create(title: string): DialogHandle;
         enumerateColumns(self: DialogHandle, callback: (column: DialogColumnHandle) => EnumerationResult): void;
         findControl(self: DialogHandle, controlID: number): DialogControlHandle;
         getColumn(self: DialogHandle, index: number): DialogColumnHandle;
@@ -49,7 +48,7 @@ declare module "affinity:ui" {
         runModal(self: DialogHandle): DialogResult;
         setInitialWidth(self: DialogHandle, width: number): void;
         setIsResizable(self: DialogHandle, isResizable: boolean): void;
-        setItemsVisibility(self: DialogHandle, showIDs: number[], hideIDs: number[]): void;
+        setItemsVisibility(self: DialogHandle, showIDs: number[] | null, hideIDs: number[] | null): void;
         setOnControlValueChangedHandler(self: DialogHandle, callback: (transient: boolean, controlID: number) => void): void;
     }
     export const DialogApi: DialogApi;
@@ -171,22 +170,22 @@ declare module "affinity:ui" {
     export interface DialogGroupApi extends DialogItemApi {
         addButton(self: DialogGroupHandle, label: string): DialogButtonHandle;
         addButtonGetID(self: DialogGroupHandle, label: string): number;
-        addButtonSet(self: DialogGroupHandle, label: string, items: string[], initialValue: number): DialogButtonSetHandle;
-        addButtonSetGetID(self: DialogGroupHandle, label: string, items: string[], initialValue: number): number;
+        addButtonSet(self: DialogGroupHandle, label: string, items: string[] | null, initialValue: number): DialogButtonSetHandle;
+        addButtonSetGetID(self: DialogGroupHandle, label: string, items: string[] | null, initialValue: number): number;
         addCheckBox(self: DialogGroupHandle, label: string, initialValue: boolean): DialogCheckBoxHandle;
         addCheckBoxGetID(self: DialogGroupHandle, label: string, initialValue: boolean): number;
         addColourPicker(self: DialogGroupHandle, label: string, initialValueOrNull: ColourHandle | null): DialogColourPickerHandle;
         addColourPickerGetID(self: DialogGroupHandle, label: string, initialValueOrNull: ColourHandle | null): number;
         addColumnStack(self: DialogGroupHandle): DialogColumnStackHandle;
         addColumnStackGetID(self: DialogGroupHandle): number;
-        addComboBox(self: DialogGroupHandle, label: string, items: string[], initialValue: number): DialogComboBoxHandle;
-        addComboBoxGetID(self: DialogGroupHandle, label: string, items: string[], initialValue: number): number;
+        addComboBox(self: DialogGroupHandle, label: string, items: string[] | null, initialValue: number): DialogComboBoxHandle;
+        addComboBoxGetID(self: DialogGroupHandle, label: string, items: string[] | null, initialValue: number): number;
         addFillEditor(self: DialogGroupHandle, label: string, initialValueOrNull: FillHandle | null): DialogFillEditorHandle;
         addFillEditorGetID(self: DialogGroupHandle, label: string, initialValueOrNull: FillHandle | null): number;
         addFontPicker(self: DialogGroupHandle, label: string): DialogFontPickerHandle;
         addFontPickerGetID(self: DialogGroupHandle, label: string): number;
-        addRadioGroup(self: DialogGroupHandle, label: string, items: string[], initialValue: number): DialogRadioGroupHandle;
-        addRadioGroupGetID(self: DialogGroupHandle, label: string, items: string[], initialValue: number): number;
+        addRadioGroup(self: DialogGroupHandle, label: string, items: string[] | null, initialValue: number): DialogRadioGroupHandle;
+        addRadioGroupGetID(self: DialogGroupHandle, label: string, items: string[] | null, initialValue: number): number;
         addSpatialAnchor(self: DialogGroupHandle, label: string, initialValue: SpatialAnchor): DialogSpatialAnchorHandle;
         addSpatialAnchorGetID(self: DialogGroupHandle, label: string, initialValue: SpatialAnchor): number;
         addStaticText(self: DialogGroupHandle, label: string, text: string): DialogStaticTextHandle;

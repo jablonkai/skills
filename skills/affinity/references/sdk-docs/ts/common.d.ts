@@ -306,6 +306,11 @@ declare module "affinity:common" {
         Line,
     }
 
+    export class UnitTypePower {
+        type: UnitType;
+        power: number;
+    }
+
     export class UnitValue {
         value: number;
         units: UnitTypePower;

@@ -1,6 +1,6 @@
 'use strict';
 
-const { BlendMode } = require('affinity:common');
+const { BlendMode } = require('/common.js');
 const { SVG11 } = require('/colours.js');
 const { AddChildNodesCommandBuilder, CompoundCommandBuilder, DocumentCommand } = require('/commands.js');
 const { Dialog, DialogResult } = require('/dialog.js');

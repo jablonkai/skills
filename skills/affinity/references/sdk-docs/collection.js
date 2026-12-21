@@ -25,7 +25,7 @@ class Collection {
     }
 
     static fibonacci(i = 0, j = 1) {
-        return new Collection(fibonacci(this.generator));
+        return new Collection(fibonacci(i, j));
     }
 
     static of(...items) {
@@ -44,7 +44,7 @@ class Collection {
     }
 
     static range(start, count) {
-        return new RangeCollection(start, count);
+        return new RangeCollection(start, toCount(count));
     }
 
     append(...others) {
@@ -161,7 +161,8 @@ class Collection {
     }
 
     at(index) {
-        return nthValue(this.generator, index);
+        const i = toIndex(index);
+        return i < 0 ? toArray(this.generator).at(i) : nthValue(this.generator, i);
     }
 
     countIf(predicate, thisArg) {
@@ -211,7 +212,7 @@ class SpanCollection extends Collection {
     #begin;
     #end;
     #reverse;
-    constructor(span, begin = 0, end = span.length - begin) {
+    constructor(span, begin = 0, end = span.length) {
         const reverse = end < begin;
         super(function*() {
             if (reverse) {
@@ -248,13 +249,13 @@ class SpanCollection extends Collection {
     }
 
     take(num) {
-        const n = Math.min(this.length, Math.max(0, Number(num) || 0));
+        const n = Math.min(this.length, toCount(num));
         const newEnd = this.#reverse ? this.#begin - n : this.#begin + n;
         return new SpanCollection(this.#span, this.#begin, newEnd);
     }
 
     skip(num) {
-        const n = Math.min(this.length, Math.max(0, Number(num) || 0));
+        const n = Math.min(this.length, toCount(num));
         const newBegin = this.#reverse ? this.#begin - n : this.#begin + n;
         return new SpanCollection(this.#span, newBegin, this.#end);
     }
@@ -276,12 +277,15 @@ class SpanCollection extends Collection {
     }
 
     at(index) {
-        if (index >= 0 && index < this.length) {
+        let i = toIndex(index);
+        if (i < 0)
+            i += this.length;
+        if (i >= 0 && i < this.length) {
             if (this.#reverse) {
-                return this.#span.at(this.#begin - index);
+                return this.#span.at(this.#begin - i);
             }
             else {
-                return this.#span.at(this.#begin + index);
+                return this.#span.at(this.#begin + i);
             }
         }
     }
@@ -317,15 +321,13 @@ class RangeCollection extends Collection {
 
     reverse() {
         if (this.length == 0) {
-            return new RangeCollection(this.#start, this.#length, !this.decrementing);
+            return new RangeCollection(this.#start, this.#length, !this.#decrementing);
         }
-        const newDecrementing = !this.#decrementing;
-        const newStart = (this.#decrementing ? this.#start - this.length : this.#start + this.length) - 1;
-        return new RangeCollection(newStart, this.length, newDecrementing);
+        return new RangeCollection(this.last, this.length, !this.#decrementing);
     }
 
     skip(num) {
-        const n = Number(num) || 0;
+        const n = toCount(num);
         const skipped = Math.min(n, this.length);
         const newStart = this.#decrementing ? this.#start - skipped : this.#start + skipped;
         const newLength = this.length - skipped;
@@ -333,18 +335,21 @@ class RangeCollection extends Collection {
     }
 
     take(num) {
-        const n = Number(num) || 0;
+        const n = toCount(num);
         const newLength = Math.min(n, this.length);
         return new RangeCollection(this.#start, newLength, this.#decrementing);
     }
 
     at(index) {
-        if (index >= 0 && index < this.length) {
+        let i = toIndex(index);
+        if (i < 0)
+            i += this.length;
+        if (i >= 0 && i < this.length) {
             if (this.#decrementing) {
-                return this.#start - index;
+                return this.#start - i;
             }
             else {
-                return this.#start + index;
+                return this.#start + i;
             }
         }
     }
@@ -498,13 +503,11 @@ function keys(genFunc) {
 }
 
 function lastN(genFunc, num) {
-    const n = Number(num) || 0;
+    const n = toCount(num);
     return function*() {
         let arr = toArray(genFunc);
-        if (n < arr.length) {
-            for (let i = arr.length - num; i < arr.length; ++i) {
-                yield arr[i];
-            }
+        for (let i = Math.max(0, arr.length - n); i < arr.length; ++i) {
+            yield arr[i];
         }
     }
 }
@@ -519,7 +522,7 @@ function map(genFunc, mapFunc, thisArg) {
 }
 
 function repeat(genFunc, num) {
-    const n = Number(num) || 0;
+    const n = toCount(num);
     return function*() {
         for (let i = 0; i < n; ++i) {
             for (const value of genFunc()) {
@@ -549,8 +552,12 @@ function reverse(genFunc) {
     }
 }
 
+function toCount(num) {
+    return Math.max(0, Math.trunc(Number(num) || 0));
+}
+
 function skip(genFunc, num) {
-    const n = Number(num) || 0;
+    const n = toCount(num);
     return skipWhile(genFunc, (_, index) => index < n);
 }
 
@@ -570,7 +577,7 @@ function skipWhile(genFunc, whileFunc, thisArg) {
 }
 
 function take(genFunc, num) {
-    const n = Number(num) || 0;
+    const n = toCount(num);
     return takeWhile(genFunc, (_, index) => index < n);
 }
 
@@ -713,6 +720,10 @@ function none(genFunc, predicate, thisArg) {
         if (predicate.call(thisArg, value, i++))
             return false;
     return true;
+}
+
+function toIndex(index) {
+    return Math.trunc(Number(index) || 0);
 }
 
 function nthValue(genFunc, n) {

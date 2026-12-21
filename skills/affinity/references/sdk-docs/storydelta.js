@@ -229,7 +229,7 @@ class StoryDelta extends HandleObject {
     }
 
     static createComposite(deltas) {
-        return new StoryDelta(StoryDeltaApi.createCompositeDelta(deltas.map((d) => d.handle)));
+        return new StoryDelta(StoryDeltaApi.createCompositeDelta(deltas?.map((d) => d.handle)));
     }
 
     static createFromGlyphAtts(glyphAtts) {

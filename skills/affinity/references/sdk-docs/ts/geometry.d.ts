@@ -28,6 +28,12 @@ declare module "affinity:geometry" {
         Cubic2,
     }
 
+    export enum CurvePositionMode {
+        LengthFraction,
+        Length,
+        Parameter,
+    }
+
     export enum MeshDirection {
         Left,
         Right,
@@ -72,6 +78,10 @@ declare module "affinity:geometry" {
         CalloutRectangle_AbsoluteSizes,
         Polygon_SmoothPoints,
         Rectangle_SingleRadius,
+        Spiral_CapChoke,
+        Spiral_Cusped,
+        Spiral_DecayPerSegment,
+        Spiral_Flip,
         Tear_FixedBallSize,
     }
 
@@ -97,6 +107,7 @@ declare module "affinity:geometry" {
         Rectangle_TopRightCornerType,
         Arrow_LeftEndStyle,
         Arrow_RightEndStyle,
+        Spiral_Style,
     }
 
     export enum ShapeFloatParam {
@@ -140,6 +151,13 @@ declare module "affinity:geometry" {
         Segment_Angle,
         Segment_LowerLine,
         Segment_UpperLine,
+        Spiral_Bias,
+        Spiral_Choke,
+        Spiral_Decay,
+        Spiral_Divisions,
+        Spiral_InnerRadius,
+        Spiral_PartTurn,
+        Spiral_SegmentAngle,
         SquareStar_Cutout,
         Star_CircleOuterRadius,
         Star_CircleInnerRadius,
@@ -160,6 +178,7 @@ declare module "affinity:geometry" {
         Cog_ToothCount,
         DoubleStar_PointCount,
         Polygon_SideCount,
+        Spiral_Turns,
         SquareStar_SideCount,
         Star_PointCount,
     }
@@ -275,6 +294,7 @@ declare module "affinity:geometry" {
     export class Point {
         x: number;
         y: number;
+        toArray(): number[];
     }
 
     export class PointMinMax {
@@ -323,6 +343,7 @@ declare module "affinity:geometry" {
     export class Vector {
         x: number;
         y: number;
+        toArray(): number[];
     }
 
     export interface CubicBezierApi {
@@ -359,7 +380,7 @@ declare module "affinity:geometry" {
         createPrecisionEllipse(rectangle: Rectangle): CurveHandle;
         createPrecisionUnitCircle(): CurveHandle;
         createRectangle(rectangle: Rectangle): CurveHandle;
-        cut(self: CurveHandle, isParametric: boolean, distance: number): CurvePair;
+        cut(self: CurveHandle, position: number, positionMode: CurvePositionMode): CurvePair;
         enumerateNodes(self: CurveHandle, callback: (node: CurveNode, corner: CurveCornerData) => EnumerationResult): void;
         generatePolygon(self: CurveHandle, tolerance: number): PolygonHandle;
         getApproxBoundingBox(self: CurveHandle, transformOrNull: Transform | null): BoundingBox;
@@ -391,7 +412,7 @@ declare module "affinity:geometry" {
         makeClosed(self: CurveHandle): void;
         reverse(self: CurveHandle): void;
         setCorner(self: CurveHandle, pointIndex: number, curveCornerData: CurveCornerData, forceCorner: boolean): void;
-        setPath(self: CurveHandle, points: Point[]): void;
+        setPath(self: CurveHandle, points: Point[] | null): void;
         setPoint(self: CurveHandle, index: number, point: Point): void;
         transform(self: CurveHandle, transform: Transform): void;
     }
@@ -1107,7 +1128,7 @@ declare module "affinity:geometry" {
         clear(self: SplineHandle): void;
         clone(self: SplineHandle): SplineHandle;
         create(): SplineHandle;
-        createFromPoints(points: Point[]): SplineHandle;
+        createFromPoints(points: Point[] | null): SplineHandle;
         createFromProfile(profile: SplineProfile): SplineHandle;
         findPoint(self: SplineHandle, point: Point): SplineFindPointResult;
         getPoint(self: SplineHandle, index: number): Point;

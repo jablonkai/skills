@@ -46,7 +46,7 @@ class TransparencyInterface extends HandleObject {
     setIsAnchoredToSpread(anchored, applyToAllFills, preview) {
         const node = this.node;
         const doc = node.document;
-        return doc.setTransparencyFillIsAnchoredToSpread(anchored, node, {applyToAllFills: applyToAllFills}, preview);
+        return doc.setTransparencyFillIsAnchoredToSpread(anchored, node, {contentType: this.contentType, applyToAllFills: applyToAllFills}, preview);
     }
 
     set isAnchoredToSpread(value) {

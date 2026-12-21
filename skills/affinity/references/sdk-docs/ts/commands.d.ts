@@ -9,7 +9,7 @@ declare module "affinity:commands" {
     import { BlendMode, EnumerationResult, UnitType } from "affinity:common";
     import { AntialiasingMode, ContentType, CurveNodeSubSelectionItem, NodeChildType, NodeMoveType, PageBoundingBoxType, PredefinedTagKey, RasterFillMode, RasterFloodFillSamplingSource, RasterSelectionLogicalOperation, RasterSelectionOutlineAlignment, SamplingSource, SpatialAnchor, VisibilityMode } from "affinity:dom";
     import { FillMask } from "affinity:fills";
-    import { CurveNodeStyle, Point, Rectangle, ShapeBoolParam, ShapeEnumParam, ShapeFloatParam, ShapeIntParam, Transform, WindingOrder } from "affinity:geometry";
+    import { CurveNodeStyle, CurvePositionMode, Point, Rectangle, ShapeBoolParam, ShapeEnumParam, ShapeFloatParam, ShapeIntParam, Transform, WindingOrder } from "affinity:geometry";
     import { BevelEmbossType, StrokeFillType } from "affinity:layereffects";
     import { LineStyleMask, StrokeAlignment } from "affinity:linestyles";
     import { RasterFormat } from "affinity:raster";
@@ -150,7 +150,6 @@ declare module "affinity:commands" {
     export const AddChildNodesCommandBuilderApi: AddChildNodesCommandBuilderApi;
 
     export interface CommandApi {
-        areEqual(self: CommandHandle, other: CommandHandle): void;
         getDescription(self: CommandHandle): string;
     }
     export const CommandApi: CommandApi;
@@ -166,7 +165,7 @@ declare module "affinity:commands" {
     export interface DocumentCommandApi extends CommandApi {
         createAddArtboardCommand(artboardDefinition: NodeDefinitionHandle, copyProperties: boolean, copyGuides: boolean): DocumentCommandHandle;
         createAddCurveCommand(curvesInterface: CurvesInterfaceHandle, curve: CurveHandle, select: boolean, preserveExistingSubSelection: boolean): DocumentCommandHandle;
-        createAddCurveNodeCommand(curvesInterface: CurvesInterfaceHandle, curveHandle: CurveNodeSubSelectionItem, parametricDistance: number): DocumentCommandHandle;
+        createAddCurveNodeCommand(curvesInterface: CurvesInterfaceHandle, curveHandle: CurveNodeSubSelectionItem, position: number, positionMode: CurvePositionMode): DocumentCommandHandle;
         createAddDocumentSnapshotCommand(description: string): DocumentCommandHandle;
         createAddEmptyMaskCommand(selectionOrNull: SelectionHandle | null, andSelect: boolean, childType: NodeChildType): DocumentCommandHandle;
         createAddGuideCommand(horizontal: boolean, dPixels96: number): DocumentCommandHandle;
@@ -252,7 +251,7 @@ declare module "affinity:commands" {
         createMoveGradientOverlayLayerEffectCommand(selectionOrNull: SelectionHandle | null, fromIndex: number, toIndex: number): DocumentCommandHandle;
         createMoveGuideCommand(horizontal: boolean, nIndex: number, dNewPixels96: number): DocumentCommandHandle;
         createMoveInnerShadowLayerEffectCommand(selectionOrNull: SelectionHandle | null, fromIndex: number, toIndex: number): DocumentCommandHandle;
-        createMoveMappedNodesCommand(selectionOrNull: SelectionHandle | null, fromNodes: NodeHandle[], toNodes: NodeHandle[], nodeMoveType: NodeMoveType): DocumentCommandHandle;
+        createMoveMappedNodesCommand(selectionOrNull: SelectionHandle | null, fromNodes: NodeHandle[] | null, toNodes: NodeHandle[] | null, nodeMoveType: NodeMoveType): DocumentCommandHandle;
         createMoveNodesCommand(selectionOrNull: SelectionHandle | null, toNode: NodeHandle, nodeMoveType: NodeMoveType, childType: NodeChildType): DocumentCommandHandle;
         createMoveOuterShadowLayerEffectCommand(selectionOrNull: SelectionHandle | null, fromIndex: number, toIndex: number): DocumentCommandHandle;
         createMoveOutlineLayerEffectCommand(selectionOrNull: SelectionHandle | null, fromIndex: number, toIndex: number): DocumentCommandHandle;
@@ -309,7 +308,7 @@ declare module "affinity:commands" {
         createRestoreDocumentSnapshotCommand(snapshot: DocumentSnapshotHandle): DocumentCommandHandle;
         createReverseCurvesCommand(selectionOrNull: SelectionHandle | null): DocumentCommandHandle;
         createRippleFilterCommand(selectionOrNull: SelectionHandle | null, parameters: RippleFilterParametersHandle): DocumentCommandHandle;
-        createScissorCutCommand(node: NodeHandle, polyCurveIndex: number, curveIndex: number, isParametric: boolean, distance: number): DocumentCommandHandle;
+        createScissorCutCommand(node: NodeHandle, polyCurveIndex: number, curveIndex: number, position: number, positionMode: CurvePositionMode): DocumentCommandHandle;
         createSelectAllCommand(selectOnCurrentLayerOnly: boolean): DocumentCommandHandle;
         createSelectSubjectCommand(): DocumentCommandHandle;
         createSeparateCurvesCommand(selectionOrNull: SelectionHandle | null): DocumentCommandHandle;
@@ -378,7 +377,7 @@ declare module "affinity:commands" {
         createSetDocumentUnitsCommand(units: UnitType): DocumentCommandHandle;
         createSetDustAndScratchFilterParametersCommand(selectionOrNull: SelectionHandle | null, parameters: DustAndScratchFilterParametersHandle): DocumentCommandHandle;
         createSetEditableCommand(selectionOrNull: SelectionHandle | null, isEditable: boolean): DocumentCommandHandle;
-        createSetEmbeddedDocumentAllLayersVisibilityCommand(selectionOrNull: SelectionHandle | null, isVisible: boolean[]): DocumentCommandHandle;
+        createSetEmbeddedDocumentAllLayersVisibilityCommand(selectionOrNull: SelectionHandle | null, isVisible: boolean[] | null): DocumentCommandHandle;
         createSetEmbeddedDocumentLayerVisibilityCommand(selectionOrNull: SelectionHandle | null, layer: number, isVisible: boolean): DocumentCommandHandle;
         createSetEmbeddedDocumentPDFPassthroughCommand(selectionOrNull: SelectionHandle | null, isSet: boolean): DocumentCommandHandle;
         createSetEmbeddedDocumentPageBoundingBoxTypeCommand(selectionOrNull: SelectionHandle | null, pageBoundingBoxType: PageBoundingBoxType): DocumentCommandHandle;
@@ -478,7 +477,7 @@ declare module "affinity:commands" {
         createSetPhongBevelLayerEffectDepthCommand(selectionOrNull: SelectionHandle | null, depth: number, enableIfDisabled: boolean): DocumentCommandHandle;
         createSetPhongBevelLayerEffectDiffuseCommand(selectionOrNull: SelectionHandle | null, diffuse: number, enableIfDisabled: boolean): DocumentCommandHandle;
         createSetPhongBevelLayerEffectEnabledCommand(selectionOrNull: SelectionHandle | null, enabled: boolean): DocumentCommandHandle;
-        createSetPhongBevelLayerEffectLightsCommand(selectionOrNull: SelectionHandle | null, lights: PointLightHandle[], enableIfDisabled: boolean): DocumentCommandHandle;
+        createSetPhongBevelLayerEffectLightsCommand(selectionOrNull: SelectionHandle | null, lights: PointLightHandle[] | null, enableIfDisabled: boolean): DocumentCommandHandle;
         createSetPhongBevelLayerEffectLinkDepthCommand(selectionOrNull: SelectionHandle | null, linkDepth: boolean, enableIfDisabled: boolean): DocumentCommandHandle;
         createSetPhongBevelLayerEffectOpacityCommand(selectionOrNull: SelectionHandle | null, opacity: number, enableIfDisabled: boolean): DocumentCommandHandle;
         createSetPhongBevelLayerEffectRadiusCommand(selectionOrNull: SelectionHandle | null, radius: number, enableIfDisabled: boolean): DocumentCommandHandle;
@@ -535,7 +534,7 @@ declare module "affinity:commands" {
         createSmoothCurvesCommand(selectionOrNull: SelectionHandle | null): DocumentCommandHandle;
         createSmoothRasterSelectionCommand(radius: number): DocumentCommandHandle;
         createSphericalFilterCommand(selectionOrNull: SelectionHandle | null, parameters: SphericalFilterParametersHandle): DocumentCommandHandle;
-        createSplitCurveCommand(selectionOrNull: SelectionHandle | null, parametricDistance: number): DocumentCommandHandle;
+        createSplitCurveCommand(selectionOrNull: SelectionHandle | null, position: number, positionMode: CurvePositionMode): DocumentCommandHandle;
         createStartRecordingMacroCommand(): DocumentCommandHandle;
         createStopRecordingMacroCommand(): DocumentCommandHandle;
         createTransformCommand(selectionOrNull: SelectionHandle | null, transform: Transform, isMergeable: boolean, cloneRaster: boolean, correctChildren: boolean, duplicateNodes: boolean): DocumentCommandHandle;

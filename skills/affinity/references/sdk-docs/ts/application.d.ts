@@ -9,9 +9,12 @@ declare module "affinity:application" {
 
     export enum BuildKind {
         AffinityRetail,
+        AffinityRetailChina,
         AppStoreRetail,
+        AppStoreRetailChina,
         InternalAlpha,
         CustomerBeta,
+        CustomerBetaChina,
         PublicBeta,
     }
 
@@ -86,7 +89,7 @@ declare module "affinity:application" {
         getSDKVersionStr(): string;
         getV8VersionStr(): string;
         hasPermission(permission: EnvironmentPermission): boolean;
-        postTask(taskProc: () => void): void;
+        postTask(taskProc: (result: Error | null) => void): void;
         quit(): void;
         setLogLevel(logLevel: LogLevel): void;
     }

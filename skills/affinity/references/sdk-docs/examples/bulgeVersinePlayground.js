@@ -4,7 +4,7 @@
 // require('/examples/bulgeVersinePlayground.js').main();
 
 const { app } = require('/application.js');
-const { BlendMode } = require('affinity:common');
+const { BlendMode } = require('/common.js');
 const { SVG11 } = require('/colours.js');
 const { Dialog, DialogResult } = require('/dialog.js');
 const { Document } = require('/document.js');

@@ -112,7 +112,13 @@ class File extends HandleObject {
     }
     
     close() {
-        return FileApi.close(this.handle);
+        try {
+            FileApi.close(this.handle);
+        }
+        catch (err) {
+            if (this.isOpen)
+                throw err;
+        }
     }
 
     seekAsync(offset, origin, callback) {
@@ -173,10 +179,6 @@ class File extends HandleObject {
     
     set position(value) {
         this.seek(value, FileOrigin.Begin);
-    }
-    
-    get isEof() {
-        return FileApi.isEof(this.handle);
     }
     
     get length() {

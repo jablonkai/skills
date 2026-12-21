@@ -80,7 +80,7 @@ class BrushFillInterface extends HandleObject {
     setCurrentDescriptor(fillDescriptorOrColour, options, preview) {
         const node = this.node;
         const doc = node.document;
-        doc.setBrushFillDescriptor(fillDescriptorOrColour, node, options, preview);
+        doc.setBrushFillDescriptor(fillDescriptorOrColour, node, { contentType: this.contentType, ...options }, preview);
     }
 
     get currentDescriptor() {
@@ -107,7 +107,7 @@ class BrushFillInterface extends HandleObject {
     setIsAnchoredToSpread(anchored, applyToAllFills, preview) {
         const node = this.node;
         const doc = node.document;
-        return doc.setBrushFillIsAnchoredToSpread(anchored, node, {applyToAllFills: applyToAllFills}, preview);
+        return doc.setBrushFillIsAnchoredToSpread(anchored, node, {contentType: this.contentType, applyToAllFills: applyToAllFills}, preview);
     }
 
     set isAnchoredToSpread(value) {

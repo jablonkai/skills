@@ -1,7 +1,18 @@
 'use strict';
 
 const { HttpRequestApi, HttpRequestResult, HttpResponseApi, HttpStatusCode, RequestMethod } = require('affinity:network');
+const { Buffer } = require('/buffer.js');
 const { HandleObject } = require('/handleobject.js');
+
+const encodingsByCharset = new Map([
+    ['utf-8', 'utf8'],
+    ['utf8', 'utf8'],
+    ['utf-16', 'utf16le'],
+    ['utf-16le', 'utf16le'],
+    ['iso-8859-1', 'latin1'],
+    ['latin1', 'latin1'],
+    ['us-ascii', 'ascii'],
+]);
 
 class HttpRequest extends HandleObject {
     constructor(handle) {
@@ -32,8 +43,11 @@ class HttpRequest extends HandleObject {
         return HttpRequestApi.setUseConstrainedNetwork(this.handle, useConstrained);
     }
     
+    /**
+    * @deprecated This function is no longer in use
+    */
     setAvoidChunkedTransferEncoding(avoid) {
-        return HttpRequestApi.setAvoidChunkedTransferEncoding(this.handle, avoid);
+        console.warn("Using deprecated HttpRequest.setAvoidChunkedTransferEncoding() function. This no longer does anything.");
     }
     
     setHeaderValue(headerKey, headerVal) {
@@ -88,8 +102,38 @@ class HttpResponse extends HandleObject {
         return HttpResponseApi.getHeaderValue(this.handle, headerKey);
     }
 
+    get contentSize() {
+        return HttpResponseApi.getContentSize(this.handle);
+    }
+
+    getContentBytes() {
+        return new Buffer(HttpResponseApi.getContent(this.handle));
+    }
+
+    get contentCharset() {
+        return HttpResponseApi.getContentCharset(this.handle);
+    }
+
+    getContentString(encoding = 'utf8') {
+        if (encoding === 'charset') {
+            const charset = this.contentCharset;
+            encoding = charset === null ? 'utf8' : encodingsByCharset.get(charset);
+            if (encoding === undefined)
+                throw new RangeError(`unsupported charset "${charset}"`);
+        }
+        return this.getContentBytes().toString(encoding);
+    }
+
+    readContent(buffer, offset = 0, length = buffer.byteLength - offset, position = 0) {
+        return HttpResponseApi.readContent(this.handle, buffer instanceof Buffer ? buffer.handle : buffer, offset, length, position);
+    }
+
+    /**
+    * @deprecated Use getContentString()
+    */
     get content() {
-        return HttpResponseApi.getContent(this.handle);
+        console.warn("Using deprecated get content() property. Use getContentString() instead.");
+        return this.getContentString();
     }
 }
 

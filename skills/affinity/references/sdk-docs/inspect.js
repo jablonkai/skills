@@ -631,6 +631,33 @@ function reduceToSingleString(ctx, base, braces, entries) {
     return `${basePart}${braces[0]}\n  ${inner}\n${braces[1]}`;
 }
 
+let circularErrorMessage;
+
+function firstErrorLine(err) {
+    return String(err.message).split('\n')[0];
+}
+
+function tryStringify(arg) {
+    try {
+        return JSON.stringify(arg);
+    }
+    catch (err) {
+        if (circularErrorMessage === undefined) {
+            const loop = {};
+            loop.loop = loop;
+            try {
+                JSON.stringify(loop);
+            }
+            catch (circularError) {
+                circularErrorMessage = firstErrorLine(circularError);
+            }
+        }
+        if (err instanceof TypeError && firstErrorLine(err) === circularErrorMessage)
+            return '[Circular]';
+        throw err;
+    }
+}
+
 function format(...args) {
     return formatWithOptions(undefined, ...args);
 }
@@ -684,12 +711,7 @@ function formatWithOptions(options, ...args) {
                     out += String(parseFloat(arg));
                     break;
                 case 'j':
-                    try {
-                        out += JSON.stringify(arg);
-                    }
-                    catch (err) {
-                        out += '[Circular]';
-                    }
+                    out += tryStringify(arg);
                     break;
                 case 'o':
                     out += inspect(arg, Object.assign({}, opts, { showHidden: true, depth: 4 }));

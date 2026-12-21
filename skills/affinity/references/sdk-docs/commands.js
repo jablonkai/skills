@@ -18,7 +18,7 @@ const {
 const { BlendMode, EnumerationResult, UnitType } = require('affinity:common');
 const { AntialiasingMode, ContentType, NodeChildType, NodeMoveType, PageBoundingBoxType, PredefinedTagKey, RasterFillMode, RasterFloodFillSamplingSource, RasterSelectionLogicalOperation, RasterSelectionOutlineAlignment, SamplingSource, SpatialAnchor, VisibilityMode } = require('affinity:dom');
 const { FillMask } = require('affinity:fills');
-const { CurveNodeStyle, ShapeBoolParam, ShapeEnumParam, ShapeFloatParam, ShapeIntParam, WindingOrder } = require('affinity:geometry');
+const { CurveNodeStyle, CurvePositionMode, ShapeBoolParam, ShapeEnumParam, ShapeFloatParam, ShapeIntParam, WindingOrder } = require('affinity:geometry');
 const { BevelEmbossType, StrokeFillType } = require('affinity:layereffects');
 const { LineStyleMask, StrokeAlignment } = require('affinity:linestyles');
 const { RasterFormat } = require('affinity:raster');
@@ -230,8 +230,8 @@ class DocumentCommand extends HandleObject {
     static createMoveMappedNodes(selection, sources, targets, moveType) {
         return new DocumentCommand(DocumentCommandApi.createMoveMappedNodesCommand(
             selection?.handle, 
-            sources.map(node => node.handle), 
-            targets.map(node => node.handle),
+            sources?.map(node => node.handle),
+            targets?.map(node => node.handle),
             moveType)
         );
     }
@@ -253,7 +253,7 @@ class DocumentCommand extends HandleObject {
     }
 
     static createSetShape(selection, shape, options) {
-        return new DocumentCommand(DocumentCommandApi.createSetShapeCommand(selection?.handle, shape.handle, options?.allowReplaceLikeShapes));
+        return new DocumentCommand(DocumentCommandApi.createSetShapeCommand(selection?.handle, shape.handle, options?.onlyReplaceLikeShapes));
     }
 
     static createSetShapeFloatParam(selection, key, value, options) {
@@ -297,7 +297,7 @@ class DocumentCommand extends HandleObject {
     }
 
     static createSetTagColour(selection, colour) {
-        return new DocumentCommand(DocumentCommandApi.createSetTagColourCommand(selection?.handle, colour.handle));
+        return new DocumentCommand(DocumentCommandApi.createSetTagColourCommand(selection?.handle, colour?.handle));
     }
 
     static createSetCurveNodeStyle(selection, style) {
@@ -308,8 +308,8 @@ class DocumentCommand extends HandleObject {
         return new DocumentCommand(DocumentCommandApi.createDeleteCurveNodesCommand(selection?.handle));
     }
 
-    static createAddCurveNode(curvesInterface, curveHandle, parametricDistance) {
-        return new DocumentCommand(DocumentCommandApi.createAddCurveNodeCommand(curvesInterface.handle, curveHandle, parametricDistance));
+    static createAddCurveNode(curvesInterface, curveHandle, position, positionMode = CurvePositionMode.LengthFraction) {
+        return new DocumentCommand(DocumentCommandApi.createAddCurveNodeCommand(curvesInterface.handle, curveHandle, position, positionMode));
     }
 
     static createAddCurve(curvesInterface, curve, select = true, preserveExistingSubSelection = false) {
@@ -349,12 +349,12 @@ class DocumentCommand extends HandleObject {
         return new DocumentCommand(DocumentCommandApi.createKnifeCutCommand(cutCurve.handle, selection?.handle));
     }
 
-    static createScissorCut(node, polyCurveIndex, curveIndex, isParametric, distance) {
-        return new DocumentCommand(DocumentCommandApi.createScissorCutCommand(node.handle, polyCurveIndex, curveIndex, isParametric, distance));
+    static createScissorCut(node, polyCurveIndex, curveIndex, position, positionMode = CurvePositionMode.LengthFraction) {
+        return new DocumentCommand(DocumentCommandApi.createScissorCutCommand(node.handle, polyCurveIndex, curveIndex, position, positionMode));
     }
 
-    static createSplitCurve(selection, parametricDistance) {
-        return new DocumentCommand(DocumentCommandApi.createSplitCurveCommand(selection?.handle, parametricDistance));
+    static createSplitCurve(selection, position, positionMode = CurvePositionMode.LengthFraction) {
+        return new DocumentCommand(DocumentCommandApi.createSplitCurveCommand(selection?.handle, position, positionMode));
     }
     
     static createImportMacro(path) {
@@ -2154,10 +2154,6 @@ class SetHatchFillAttributesCommandBuilder extends HandleObject {
         return 'SetHatchFillAttributesCommandBuilder';
     }
 
-    static create() {
-        return new SetHatchFillAttributesCommandBuilder(SetHatchFillAttributesCommandBuilderApi.create());
-    }
-
     reset() {
         return SetHatchFillAttributesCommandBuilderApi.reset(this.handle);
     }
@@ -2237,6 +2233,7 @@ module.exports.BlendMode = BlendMode;
 module.exports.ColourSpaceType = ColourSpaceType;
 module.exports.ContentType = ContentType;
 module.exports.CurveNodeStyle = CurveNodeStyle;
+module.exports.CurvePositionMode = CurvePositionMode;
 module.exports.FillMask = FillMask;
 module.exports.GroupTransformAnchor = GroupTransformAnchor;
 module.exports.GroupTransformData = GroupTransformData;

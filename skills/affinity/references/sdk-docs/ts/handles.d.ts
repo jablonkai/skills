@@ -31,7 +31,9 @@
 //    chain, so such names are removed from the base with `Omit` first.
 //    Methods with no return value return `void`.
 //  - Union types (JSON "A|B") are written `A | B`.
-//  - Parameters whose name ends in "OrNull" also accept `null`.
+//  - Parameters whose name ends in "OrNull" also accept `null`, as do
+//    array parameters: the bindings pass `null` to the SDK as an empty
+//    array. Arrays the SDK passes to a callback are never `null`.
 //  - Callback parameters are inline function types, such as
 //    `(node: NodeHandle) => EnumerationResult`: the arguments the SDK passes
 //    to the function, and what it should return. Asynchronous callbacks are
@@ -509,15 +511,5 @@ declare enum RasterBrushSubSyncMode {
     CurrentNozzle,
     PreviousNozzle,
     WholeStroke,
-}
-
-declare enum TaskCallbackReason {
-    Execute,
-    Destroy,
-}
-
-declare class UnitTypePower {
-    type: import("affinity:common").UnitType;
-    power: number;
 }
 

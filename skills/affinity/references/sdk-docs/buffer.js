@@ -90,6 +90,10 @@ class Buffer extends HandleObject {
         return new Buffer(BufferApi.create(sz));
     }
 
+    static alloc(sz) {
+        return Buffer.create(sz);
+    }
+
     clone() {
         return new Buffer(BufferApi.clone(this.handle));
     }
@@ -175,6 +179,10 @@ class Buffer extends HandleObject {
 
     // aliases
     get length() {
+        return BufferApi.getSize(this.handle);
+    }
+
+    get byteLength() {
         return BufferApi.getSize(this.handle);
     }
 

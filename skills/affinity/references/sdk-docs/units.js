@@ -1,6 +1,6 @@
 'use strict';
 
-const { UnitCategory, UnitType, UnitValue, UnitValueApi, UnitValueConverterApi, UserUnitType } = require('affinity:common');
+const { UnitCategory, UnitType, UnitTypePower, UnitValue, UnitValueApi, UnitValueConverterApi, UserUnitType } = require('affinity:common');
 const { HandleObject } = require('/handleobject.js');
 
 // Add object-oriented helpers to the UnitValue prototype that delegate to UnitValueApi
@@ -11,9 +11,9 @@ Object.assign(UnitValue.prototype, {
     getValueAsDegrees: function() { return UnitValueApi.getValueAsDegrees(this); },
     getValueAsRadians: function() { return UnitValueApi.getValueAsRadians(this); },
     getValueAsNumber: function() { return UnitValueApi.getValueAsNumber(this); },
-    getValueAsPixels: function(converter) { return UnitValueApi.getValueAsPixels(this, converter); },
-    getValueAsUnitType: function(converter, unitType) { return UnitValueApi.getValueAsUnitType(this, converter, unitType); },
-    getValueAsUnitTypePower: function(converter, unitTypePower) { return UnitValueApi.getValueAsUnitTypePower(this, converter, unitTypePower); },
+    getValueAsPixels: function(converter) { return UnitValueApi.getValueAsPixels(this, converter.handle); },
+    getValueAsUnitType: function(converter, unitType) { return UnitValueApi.getValueAsUnitType(this, converter.handle, unitType); },
+    getValueAsUnitTypePower: function(converter, unitTypePower) { return UnitValueApi.getValueAsUnitTypePower(this, converter.handle, unitTypePower); },
 });
 
 Object.defineProperties(UnitValue.prototype, {
@@ -55,6 +55,7 @@ class UnitValueConverter extends HandleObject {
 
 module.exports.UnitCategory = UnitCategory;
 module.exports.UnitType = UnitType;
+module.exports.UnitTypePower = UnitTypePower;
 module.exports.UnitValue = UnitValue;
 module.exports.UnitValueConverter = UnitValueConverter;
 module.exports.UserUnitType = UserUnitType;

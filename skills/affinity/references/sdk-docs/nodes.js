@@ -388,8 +388,8 @@ class NodeDescendents extends Collection {
         super(genFunc);
 
         this.reverse = function() {
-        return new NodeDescendents(parentNodeHandle, childType, !reversed);
-    }
+            return new NodeDescendents(rootNodeHandle, childType, !reversed);
+        }
     }
 }
 
@@ -561,10 +561,6 @@ class Node extends Selectable {
 
     get constrainingBaseBox() {
         return this.baseBoxInterface.constrainingBaseBox;
-    }
-
-    get bmIFace() {
-        return NodeApi.getBlendModeInterface(this.handle);
     }
 
     // blend mode interface
@@ -780,26 +776,6 @@ class Node extends Selectable {
         return null;
     }
 
-    moveToFirstChild(childType) {
-        NodeApi.moveToFirstChild(this.handle, childType);
-    }
-
-    moveToLastChild(childType) {
-        NodeApi.moveToLastChild(this.handle, childType);
-    }
-
-    moveToNextSibling() {
-        NodeApi.moveToNextSibling(this.handle);
-    }
-
-    moveToParent() {
-        NodeApi.moveToParent(this.handle);
-    }
-
-    moveToPreviousSibling() {
-        NodeApi.moveToPreviousSibling(this.handle);
-    }
-
     delete() {
         this.document.deleteSelection(this);
     }
@@ -951,11 +927,11 @@ class LogicalNode extends Node {
     }
 
     get hasPenFill() {
-        return !this.penFill.isNoFill;
+        return !this.lineStyleInterface.isNoFill;
     }
 
     get isLineStyleVisible() {
-        return this.lineStyleDescriptor.isLineStyleVisible;
+        return this.lineStyleInterface.isLineStyleVisible;
     }
 
     get lineWeight() {
@@ -1023,11 +999,11 @@ class LogicalNode extends Node {
     }
 
     get strokeAlignment() {
-        return this.lineStyleDescriptor.strokeAlignment;
+        return this.lineStyleInterface.strokeAlignment;
     }
 
     set strokeAlignment(alignment) {
-        this.lineStyleDescriptor.strokeAlignment = alignment
+        this.lineStyleInterface.strokeAlignment = alignment;
     }
 
     // TransparencyInterfaceModule.TransparencyInterface
@@ -1184,6 +1160,10 @@ class ContainerNodeDefinition extends ColouredLogicalNodeDefinition {
     
     get [Symbol.toStringTag]() {
         return 'ContainerNodeDefinition';
+    }
+    
+    get isContainerNodeDefinition() {
+        return true;
     }
     
     static createDefault() {
@@ -7706,6 +7686,10 @@ class SpreadNode extends PhysicalNode {
     get pageCount() {
         return this.physicalRootProperties.pageCount;
     }
+
+    get modelPageCount() {
+        return this.physicalRootProperties.modelPageCount;
+    }
     
     get artboardCount() {
         return SpreadNodeApi.getArtboardCount(this.handle);
@@ -7740,6 +7724,26 @@ class SpreadNode extends PhysicalNode {
 
     get lastPageIndex() {
         return SpreadNodeApi.getLastPageIndex(this.handle);
+    }
+
+    get shouldReflowPages() {
+        return SpreadNodeApi.getShouldReflowPages(this.handle);
+    }
+
+    get isFacingPages() {
+        return SpreadNodeApi.isFacingPages(this.handle);
+    }
+
+    get isFullSpreadStart() {
+        return SpreadNodeApi.isFullSpreadStart(this.handle);
+    }
+
+    get isVerticalPageStack() {
+        return SpreadNodeApi.isVerticalPageStack(this.handle);
+    }
+
+    get spreadToModelPageOffset() {
+        return SpreadNodeApi.getSpreadToModelPageOffset(this.handle);
     }
 
     get isFirstPage() {
@@ -7798,10 +7802,6 @@ class TextNode extends PhysicalNode {
 
     get artboardSpreadBaseBox() {
         return this.artboardInterface.spreadBaseBox;
-    }
-
-    get artboardOrigin() {
-        return this.artboardInterface.origin;
     }
 
     /**
@@ -7913,11 +7913,11 @@ class TextNode extends PhysicalNode {
     }
 
     get hasPenFill() {
-        return !this.penFill.isNoFill;
+        return !this.lineStyleInterface.isNoFill;
     }
 
     get isLineStyleVisible() {
-        return this.lineStyleDescriptor.isLineStyleVisible;
+        return this.lineStyleInterface.isLineStyleVisible;
     }
 
     get lineWeight() {
@@ -7985,11 +7985,11 @@ class TextNode extends PhysicalNode {
     }
 
     get strokeAlignment() {
-        return this.lineStyleDescriptor.strokeAlignment;
+        return this.lineStyleInterface.strokeAlignment;
     }
 
     set strokeAlignment(alignment) {
-        this.lineStyleDescriptor.strokeAlignment = alignment
+        this.lineStyleInterface.strokeAlignment = alignment;
     }
      
 
@@ -8457,11 +8457,11 @@ class VectorNode extends PhysicalNode {
     }
 
     get hasPenFill() {
-        return !this.penFill.isNoFill;
+        return !this.lineStyleInterface.isNoFill;
     }
 
     get isLineStyleVisible() {
-        return this.lineStyleDescriptor.isLineStyleVisible;
+        return this.lineStyleInterface.isLineStyleVisible;
     }
 
     get lineWeight() {
@@ -8529,11 +8529,11 @@ class VectorNode extends PhysicalNode {
     }
 
     get strokeAlignment() {
-        return this.lineStyleDescriptor.strokeAlignment;
+        return this.lineStyleInterface.strokeAlignment;
     }
 
     set strokeAlignment(alignment) {
-        this.lineStyleDescriptor.strokeAlignment = alignment
+        this.lineStyleInterface.strokeAlignment = alignment;
     }
 
     // PictureFrameInterfaceModule.PictureFrameInterface
@@ -9062,10 +9062,6 @@ class PolyCurveNode extends VectorNode {
         return this.artboardInterface.spreadBaseBox;
     }
 
-    get artboardOrigin() {
-        return this.artboardInterface.origin;
-    }
-
     /**
     * @deprecated Use set isArtboardEnabled()
     */
@@ -9159,10 +9155,6 @@ class ShapeNode extends VectorNode {
 
     get artboardSpreadBaseBox() {
         return this.artboardInterface.spreadBaseBox;
-    }
-
-    get artboardOrigin() {
-        return this.artboardInterface.origin;
     }
 
     /**

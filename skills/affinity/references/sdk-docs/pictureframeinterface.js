@@ -31,7 +31,8 @@ class PictureFrameInterface extends HandleObject {
     }
     
     get frameContents() {
-        return PictureFrameInterfaceApi.getFrameContents(this.handle);
+        const handle = PictureFrameInterfaceApi.getFrameContents(this.handle);
+        return handle ? NodesModule.createTypedNode(handle) : null;
     }
     
     get anchor() {

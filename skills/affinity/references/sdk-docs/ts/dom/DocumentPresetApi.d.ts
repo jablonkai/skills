@@ -13,13 +13,13 @@ declare module "affinity:dom" {
         getBleed(self: DocumentPresetHandle): LTRB;
         getColourProfileName(self: DocumentPresetHandle): string;
         getCreateArtboard(self: DocumentPresetHandle): boolean;
-        getDoublePageStart(self: DocumentPresetHandle): boolean;
         getDpi(self: DocumentPresetHandle): number;
         getDrawingScale(self: DocumentPresetHandle): DrawingScaleHandle;
         getFacing(self: DocumentPresetHandle): boolean;
         getHeight(self: DocumentPresetHandle): number;
         getImagePlacement(self: DocumentPresetHandle): ImagePlacement;
         getIsFavourite(self: DocumentPresetHandle): boolean;
+        getIsFullSpreadStart(self: DocumentPresetHandle): boolean;
         getIsMultiPage(self: DocumentPresetHandle): boolean;
         getIsTransparentBackground(self: DocumentPresetHandle): boolean;
         getMargins(self: DocumentPresetHandle): LTRB;

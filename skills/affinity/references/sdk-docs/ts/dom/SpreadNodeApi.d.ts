@@ -19,9 +19,14 @@ declare module "affinity:dom" {
         getPageIndexOfPoint(self: SpreadNodeHandle, point: Point, relativeToSpread: boolean): number;
         getPhysicalRootInterface(self: SpreadNodeHandle): PhysicalRootInterfaceHandle;
         getPhysicalRootPropertiesInterface(self: SpreadNodeHandle): PhysicalRootPropertiesInterfaceHandle;
+        getShouldReflowPages(self: SpreadNodeHandle): boolean;
         getSpreadExtents(self: SpreadNodeHandle, includeSpread: boolean, includeBleed: boolean, includeChildren: boolean): Rectangle;
+        getSpreadToModelPageOffset(self: SpreadNodeHandle): number;
+        isFacingPages(self: SpreadNodeHandle): boolean;
         isFirstPage(self: SpreadNodeHandle): boolean;
+        isFullSpreadStart(self: SpreadNodeHandle): boolean;
         isLastPage(self: SpreadNodeHandle): boolean;
+        isVerticalPageStack(self: SpreadNodeHandle): boolean;
     }
     export const SpreadNodeApi: SpreadNodeApi;
 
