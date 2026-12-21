@@ -1,6 +1,6 @@
-# Command ids by task (pinned to DesignCraft 0.22.0)
+# Command ids by task (pinned to DesignCraft 0.23.0)
 
-The registry has 570 commands. These are the ones layout work needs; check the full
+The registry has 612 commands. These are the ones layout work needs; check the full
 signature with `scripts/dc_commands.py --id ID` before a first use, since pre-1.0
 releases can rename params. Coordinates are points in spread space; page numbers in
 `file.exportPdf` and `layout.pageSize` are 1-based, `layout.pages.applyParent` indices 0-based; text offsets are UTF-8 bytes.
@@ -68,7 +68,7 @@ releases can rename params. Coordinates are points in spread space; page numbers
 | Id | Key params → result |
 |---|---|
 | `file.place` | `path`, `frame` (place into) or `spread` + `x`, `y`, `width`; `pdfPage`, `pdfCrop` for PDFs |
-| `links.list` | → `[{asset, name, path, status: ok\|modified\|missing\|embedded\|checking, storage: linked\|embedded, pixels, uses: [{id, page (1-based string), ppi}]}]` |
+| `links.list` | → `[{asset, name, path, status: ok\|modified\|missing\|embedded\|checking, storage: linked\|embedded, pixels, refused (why a missing link isn't followed), uses: [{id, page (1-based string), pageIndex (0-based), ppi}]}]`, then linked text files `[{story, name, path, status, edited, uses}]` |
 | `links.relink` | `asset`, `path` — every placement of that asset |
 | `links.relinkFolder`, `links.update`, `links.embed` | bulk relink, refresh, embed (`links.embed {asset}`) |
 | `object.altText` | alt text for tagged PDF / EPUB |

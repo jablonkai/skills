@@ -12,7 +12,7 @@ import sys
 import time
 import zipfile
 
-PINNED_VERSION = "0.22.0"
+PINNED_VERSION = "0.23.0"
 PAGE_MARKER = "\ue000"  # Current Page Number marker inside story text
 
 
@@ -48,7 +48,7 @@ def inspect(doc):
 
 def links(doc, timeout=30.0):
     """`links.list` once the background link checks are done. Since 0.21.1 (still so in
-    0.22.0) a linked file reports status `checking` until it has been hashed; `links.progress` applies
+    0.23.0) a linked file reports status `checking` until it has been hashed; `links.progress` applies
     the results, so poll it in one session before listing."""
     doc = os.path.realpath(doc)
     here = os.path.dirname(doc)
@@ -91,11 +91,15 @@ class ToolError(RuntimeError):
 
 
 class Session:
-    """A headless DesignCraft session. File access is confined to the given roots."""
+    """A headless DesignCraft session. File access is confined to the given roots.
+
+    `--headless` keeps it off the desktop app: with roots alone, `mcp` attaches to an open
+    DesignCraft window that lets agents in (Preferences › AI Agents) or follows the app's
+    `--when-closed` choice, which can launch it."""
 
     def __init__(self, read_roots, write_roots):
         self._id = 0
-        args = [cli(), "mcp"]
+        args = [cli(), "mcp", "--headless"]
         for root in sorted(set(map(os.path.realpath, read_roots))):
             args += ["--automation-read-root", root]
         for root in sorted(set(map(os.path.realpath, write_roots))):
