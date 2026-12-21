@@ -1,4 +1,4 @@
-# Gotchas (effectcraft-cli 0.26.0)
+# Gotchas (effectcraft-cli 0.27.0)
 
 ## Silent
 
@@ -27,6 +27,10 @@
   comp (no `comp`), "not available right now: add properties to Essential Graphics first".
 - **Template values:** unknown control names and invalid values fail before rendering;
   `ec_template.py` checks names up front so a batch doesn't stop halfway.
+- **`mcp` without `--headless` may attach to the open app window** (0.27.0+): when
+  EffectCraft is running and the ArtCraft Launcher's Settings ▸ AI agents switch is on,
+  the session edits the user's live project and accepts only one write root. `eclib.Session`
+  always passes `--headless`; do the same when starting `mcp` by hand.
 - **Paths outside the automation roots** are refused in `mcp` sessions
   (`it is outside the automation roots`). `ec_build.py` sets roots to the spec's folder,
   footage folders and output folders.
@@ -34,7 +38,7 @@
 - **`app.run` in a script acts on the active comp**, and `app.project.items.addComp` doesn't
   make the new comp active: on an empty project the next `app.run("layer.new…")` fails with
   "no composition is open" (exit 1, yet `--save-as` still writes the partial project).
-  Call `app.run("comp.open", {comp: NAME})` after `addComp` (checked in 0.21.0, 0.21.1, 0.24.0, 0.24.1, 0.25.1, 0.26.0).
+  Call `app.run("comp.open", {comp: NAME})` after `addComp` (checked in 0.21.0, 0.21.1, 0.24.0, 0.24.1, 0.25.1, 0.26.0, 0.27.0).
 - **Expressions with a syntax error** are kept but disabled; `get --json` shows
   `expressionError`. `ec_build.py` fails on it.
 

@@ -3,7 +3,8 @@
 ## What the skill runs
 
 Only `effectcraft-cli` subcommands, headless, as the current user: `info`, `exec`, `run`,
-`props`, `get`, `set`, `render`, `render-frame`, `script`, and `mcp` over stdio. Nothing
+`props`, `get`, `set`, `render`, `render-frame`, `script`, and `mcp --headless` over stdio
+(without `--headless`, 0.27.0+ `mcp` may drive the open app window instead). Nothing
 listens on a network port.
 
 ## File roots
@@ -12,7 +13,7 @@ listens on a network port.
 (repeatable). With roots, reads are allowed only inside a read or write root and writes
 only inside a write root; everything else is refused (`outside the automation roots`),
 and so is running scripts (`script.run` "is not available while file access is confined").
-`ec_build.py` always starts `mcp` with roots: the spec's folder and the footage folders
+`ec_build.py` always starts `mcp --headless` with roots: the spec's folder and the footage folders
 for reading, the output folders for writing. The plain subcommands (`set`, `render`…)
 read and write as the user who started them, so keep their paths to the task's folders.
 

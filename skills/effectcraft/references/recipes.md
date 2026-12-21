@@ -1,6 +1,6 @@
 # Recipes
 
-`S=<skill>/scripts`. All verified on effectcraft-cli 0.26.0.
+`S=<skill>/scripts`. All verified on effectcraft-cli 0.27.0.
 
 ## Lower third from a spec
 
