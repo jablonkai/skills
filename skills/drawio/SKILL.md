@@ -3,7 +3,7 @@ name: drawio
 description: 'Create and edit draw.io (diagrams.net) diagrams — either by remote-controlling the running draw.io desktop app with JavaScript over its DevTools port (shapes appear live in the window the user is looking at, then get laid out, saved and exported), or, when live control is not possible, by writing .drawio XML files directly and rendering them headless with the draw.io CLI. Covers flowcharts, architecture and network diagrams, swimlanes, sequence, UML and ER diagrams, multi-page files, ELK auto-layout, Mermaid/CSV to draw.io conversion, and PNG/SVG/PDF export. Use whenever the user mentions draw.io, diagrams.net, .drawio files, or asks to draw, sketch or diagram an architecture, process, flow, org chart or data model as an editable diagram — even if they do not name the tool. Not for charts of numeric data (use a plotting library) or Obsidian .canvas files.'
 summary: "remote-control the draw.io desktop app with JavaScript over its DevTools port — live shape building, ELK auto-layout, pages, save — or author .drawio XML directly and export PNG/SVG/PDF or convert Mermaid/CSV with the headless CLI"
 category: design-automation
-compatibility: "Built for draw.io desktop 32.8.8 (Electron 45.7.0); needs Node 22+."
+compatibility: "Built for draw.io desktop 33.0.6 (Electron 45.8.2); needs Node 22+."
 risk: medium
 tags:
     - drawio
@@ -13,7 +13,7 @@ tags:
     - scripting
 license: GPL-3.0-only
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
   author: "Tamás Jablonkai"
 ---
 
@@ -24,7 +24,7 @@ same JavaScript runtime as diagrams.net (mxGraph + `EditorUi`). Started with a
 DevTools port, it can be driven live: a script runs **inside the editor window**, the
 user watches the shapes appear, and every change lands on the normal undo stack. When
 that isn't possible, draw.io files are plain XML and the app's CLI renders them
-headless. Everything here was run against **draw.io 31.5.2** and rechecked on **32.8.8**; needs Node 22+.
+headless. Everything here was run against **draw.io 31.5.2** and rechecked on **33.0.6**; needs Node 22+.
 
 - [scripts/drawio-start.sh](scripts/drawio-start.sh) — launch draw.io with the control
   port, opening or creating a `.drawio` file.
@@ -67,7 +67,7 @@ headless. Everything here was run against **draw.io 31.5.2** and rechecked on **
      save and quit draw.io themselves, then start it again. Never kill it.
    - **Port is up but the wanted file isn't among `windows`** → run
      `drawio-start.sh path/to/file.drawio` anyway: the running draw.io opens it in a new
-     window (32.8.8; older versions ignore it and the script exits 4 — then ask the user
+     window (32.8.8 and later; older versions ignore it and the script exits 4 — then ask the user
      to use File ▸ Open). Address it with `--window <file name>` from then on.
 
 2. **Write a build script** to the scratchpad and run it:
