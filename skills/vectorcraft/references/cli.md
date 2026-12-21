@@ -1,4 +1,4 @@
-# vectorcraft-cli 0.26.0 reference
+# vectorcraft-cli 0.27.0 reference
 
 `vectorcraft-cli` is a universal binary in `~/.local/bin`. It renders headless, with no
 window and no GPU. The app (`/Applications/VectorCraft.app`, bundle id
@@ -141,7 +141,7 @@ Its tools, as used by the scripts:
 Also there, unused by the scripts: `command_list`/`list_commands`, `run_command`,
 `inspect_document`, `undo`, `redo`, `screenshot`, `create_graph`, `text_wrap`, and
 `agent_folders` (the session's read and write roots, or `unrestricted: true` without
-them). The session (34 tools in 0.26.0) also lists UI-driving tools (`inspect_ui`/`ui_inspect`,
+them). The session (34 tools in 0.27.0) also lists UI-driving tools (`inspect_ui`/`ui_inspect`,
 `ui_screenshot`, `invoke_menu`, `open_panel`, `select_tool`, `pointer_gesture`,
 `press_key`, `type_text`, `answer_dialog`); the skill never uses them.
 
@@ -153,7 +153,9 @@ vectorcraft-cli thumbnail [--size N] IN OUT.png
 
 A transparent PNG of the first artboard, N pixels on its longer side (1–1024, default
 256). It is the quickest look at a file of any readable format; it fails on an input
-over 256 MiB or a render over 20 seconds.
+over 256 MiB or a render over 20 seconds. A `.vectorcraft`/`.vctemplate` saved with a
+preview (`save_file {preview: true}`) at least N pixels on its longer side is thumbnailed
+from that preview without opening the document (0.27.0).
 
 ### `--safe-mode`
 
