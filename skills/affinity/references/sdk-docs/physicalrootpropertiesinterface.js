@@ -20,6 +20,10 @@ class PhysicalRootPropertiesInterface extends HandleObject {
         return PhysicalRootPropertiesInterfaceApi.getPageCount(this.handle);
     }
 
+    get modelPageCount() {
+        return PhysicalRootPropertiesInterfaceApi.getModelPageCount(this.handle);
+    }
+
     get pageBoxInterface() {
         return new PageBoxInterfaceModule.PageBoxInterface(PhysicalRootPropertiesInterfaceApi.getPageBoxInterface(this.handle));
     }

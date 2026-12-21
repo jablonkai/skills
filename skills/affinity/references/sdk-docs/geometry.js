@@ -14,6 +14,7 @@ const {
     CurveNodeStyle,
     CurveNodeType,
     CurvePair,
+    CurvePositionMode,
     Endpoints,
     MeshApi,
     MeshDirection,
@@ -706,8 +707,8 @@ class Curve extends HandleObject {
         return this;
     }
     
-    cut(isParametric, distance) {
-        let curves = CurveApi.cut(this.handle, isParametric, distance);
+    cut(position, positionMode = CurvePositionMode.LengthFraction) {
+        let curves = CurveApi.cut(this.handle, position, positionMode);
         return { "curveA": new Curve(curves.curveA), "curveB": new Curve(curves.curveB) };
     }
     
@@ -771,7 +772,7 @@ class Curve extends HandleObject {
     }
 
     generatePolygon(tolerance) {
-        return CurveApi.generatePolygon(this.handle, tolerance);
+        return new Polygon(CurveApi.generatePolygon(this.handle, tolerance));
     }
 
     get exactBoundingBox() {
@@ -1340,6 +1341,7 @@ module.exports.CurveNode = CurveNode;
 module.exports.CurveNodeStyle = CurveNodeStyle;
 module.exports.CurveNodeType = CurveNodeType;
 module.exports.CurvePair = CurvePair;
+module.exports.CurvePositionMode = CurvePositionMode;
 module.exports.Endpoints = Endpoints;
 module.exports.Mesh = Mesh;
 module.exports.MeshDirection = MeshDirection;

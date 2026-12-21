@@ -30,35 +30,39 @@ class BlendOptions extends HandleObject {
     }
     
     get masterSourceLayerRanges() {
-        return new Spline(BlendOptionsApi.getMasterSourceLayerRanges(this.handle));
+        const splineHandle = BlendOptionsApi.getMasterSourceLayerRanges(this.handle);
+        return splineHandle ? new Spline(splineHandle) : null;
     }
     
     set masterSourceLayerRanges(spline) {
-        BlendOptionsApi.setMasterSourceLayerRanges(this.handle, spline.handle);
+        BlendOptionsApi.setMasterSourceLayerRanges(this.handle, spline?.handle);
     }
     
     get masterUnderlyingCompositionRanges() {
-        return new Spline(BlendOptionsApi.getMasterUnderlyingCompositionRanges(this.handle));
+        const splineHandle = BlendOptionsApi.getMasterUnderlyingCompositionRanges(this.handle);
+        return splineHandle ? new Spline(splineHandle) : null;
     }
     
     set masterUnderlyingCompositionRanges(spline) {
-        BlendOptionsApi.setMasterUnderlyingCompositionRanges(this.handle, spline.handle);
+        BlendOptionsApi.setMasterUnderlyingCompositionRanges(this.handle, spline?.handle);
     }
     
     getChannelSourceLayerRanges(channel) {
-        return new Spline(BlendOptionsApi.getChannelSourceLayerRanges(this.handle, channel));
+        const splineHandle = BlendOptionsApi.getChannelSourceLayerRanges(this.handle, channel);
+        return splineHandle ? new Spline(splineHandle) : null;
     }
     
     setChannelSourceLayerRanges(channel, spline) {
-        BlendOptionsApi.setChannelSourceLayerRanges(this.handle, channel, spline.handle);
+        BlendOptionsApi.setChannelSourceLayerRanges(this.handle, channel, spline?.handle);
     }
     
     getChannelUnderlyingCompositionRanges(channel) {
-        return new Spline(BlendOptionsApi.getChannelUnderlyingCompositionRanges(this.handle, channel));
+        const splineHandle = BlendOptionsApi.getChannelUnderlyingCompositionRanges(this.handle, channel);
+        return splineHandle ? new Spline(splineHandle) : null;
     }
     
     setChannelUnderlyingCompositionRanges(channel, spline) {
-        BlendOptionsApi.setChannelUnderlyingCompositionRanges(this.handle, channel, spline.handle);
+        BlendOptionsApi.setChannelUnderlyingCompositionRanges(this.handle, channel, spline?.handle);
     }
 }
 

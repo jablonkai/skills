@@ -70,7 +70,6 @@ declare module "affinity:network" {
         do(self: HttpRequestHandle): HttpRequestResult;
         doAsync(self: HttpRequestHandle, callback: (err: Error | null, result: HttpRequestResult | null) => void): void;
         getHeaderValue(self: HttpRequestHandle, headerKey: string): string;
-        setAvoidChunkedTransferEncoding(self: HttpRequestHandle, isAvoidChunkedTransfer: boolean): void;
         setEncodeHeaderValuesAsRfc2047(self: HttpRequestHandle, isEncodeAsRfc: boolean): void;
         setHeaderValue(self: HttpRequestHandle, headerKey: string, headerValue: string): void;
         setSuppressUserAgentHeader(self: HttpRequestHandle, suppress: boolean): void;
@@ -81,10 +80,13 @@ declare module "affinity:network" {
     export const HttpRequestApi: HttpRequestApi;
 
     export interface HttpResponseApi {
-        getContent(self: HttpResponseHandle): string;
+        getContent(self: HttpResponseHandle): BufferHandle;
+        getContentCharset(self: HttpResponseHandle): string;
+        getContentSize(self: HttpResponseHandle): number;
         getHeaderValue(self: HttpResponseHandle, headerKey: string): string;
         getIsSuccess(self: HttpResponseHandle): boolean;
         getStatusCode(self: HttpResponseHandle): HttpStatusCode;
+        readContent(self: HttpResponseHandle, buffer: BufferHandle | ArrayBuffer | SharedArrayBuffer | ArrayBufferView, offset: number, length: number, position: number): number;
     }
     export const HttpResponseApi: HttpResponseApi;
 

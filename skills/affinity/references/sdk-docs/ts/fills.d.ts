@@ -93,7 +93,7 @@ declare module "affinity:fills" {
 
     export interface DiffusionCurveSetApi {
         addArc(self: DiffusionCurveSetHandle, centre: Point, radiusX: number, radiusY: number, rotation: number, angle0: number, angle1: number, leftColourOrNull: ColourHandle | null, rightColourOrNull: ColourHandle | null): void;
-        addCurve(self: DiffusionCurveSetHandle, points: Point[], leftColourOrNull: ColourHandle | null, rightColourOrNull: ColourHandle | null): void;
+        addCurve(self: DiffusionCurveSetHandle, points: Point[] | null, leftColourOrNull: ColourHandle | null, rightColourOrNull: ColourHandle | null): void;
         addEllipse(self: DiffusionCurveSetHandle, centre: Point, radiusX: number, radiusY: number, rotation: number, leftColourOrNull: ColourHandle | null, rightColourOrNull: ColourHandle | null): void;
         addLine(self: DiffusionCurveSetHandle, start: Point, end: Point, leftColourOrNull: ColourHandle | null, rightColourOrNull: ColourHandle | null): void;
         clone(self: DiffusionCurveSetHandle): DiffusionCurveSetHandle;
@@ -121,7 +121,7 @@ declare module "affinity:fills" {
         setCurveEllipse(self: DiffusionCurveSetHandle, index: number, centre: Point, radiusX: number, radiusY: number, rotation: number): void;
         setCurveLine(self: DiffusionCurveSetHandle, index: number, start: Point, end: Point): void;
         setCurveNodeSmooth(self: DiffusionCurveSetHandle, index: number, nodeIndex: number, smooth: boolean): void;
-        setCurvePoints(self: DiffusionCurveSetHandle, index: number, points: Point[]): void;
+        setCurvePoints(self: DiffusionCurveSetHandle, index: number, points: Point[] | null): void;
         setCurvePressure(self: DiffusionCurveSetHandle, index: number, pressureOrNull: CurveHandle | null): void;
         setCurveStrength(self: DiffusionCurveSetHandle, index: number, strength: number): void;
     }

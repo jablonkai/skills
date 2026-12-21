@@ -20,8 +20,8 @@ declare module "affinity:dom" {
         getDrawingScale(self: NewDocumentOptionsHandle): DrawingScaleHandle;
         getHeight(self: NewDocumentOptionsHandle): number;
         getImagePlacement(self: NewDocumentOptionsHandle): ImagePlacement;
-        getIsDoublePageStart(self: NewDocumentOptionsHandle): boolean;
         getIsFacing(self: NewDocumentOptionsHandle): boolean;
+        getIsFullSpreadStart(self: NewDocumentOptionsHandle): boolean;
         getIsMultiPage(self: NewDocumentOptionsHandle): boolean;
         getIsTransparentBackground(self: NewDocumentOptionsHandle): boolean;
         getIsVerticalStack(self: NewDocumentOptionsHandle): boolean;
@@ -43,8 +43,8 @@ declare module "affinity:dom" {
         setDrawingScale(self: NewDocumentOptionsHandle, drawingScale: DrawingScaleHandle): void;
         setHeight(self: NewDocumentOptionsHandle, height: number): void;
         setImagePlacement(self: NewDocumentOptionsHandle, imagePlacement: ImagePlacement): void;
-        setIsDoublePageStart(self: NewDocumentOptionsHandle, isDoublePageStart: boolean): void;
         setIsFacing(self: NewDocumentOptionsHandle, isFacing: boolean): void;
+        setIsFullSpreadStart(self: NewDocumentOptionsHandle, isFullSpreadStart: boolean): void;
         setIsMultiPage(self: NewDocumentOptionsHandle, isMultiPage: boolean): void;
         setIsTransparentBackground(self: NewDocumentOptionsHandle, isTransparent: boolean): void;
         setIsVerticalStack(self: NewDocumentOptionsHandle, isVerticalStack: boolean): void;

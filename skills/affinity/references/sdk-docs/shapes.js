@@ -3,6 +3,7 @@
 const {
     //apis
     QRPayloadApi,
+    QRPayloadDataMergeApi,
     QRPayloadEmailApi,
     QRPayloadFaceTimeApi,
     QRPayloadLocationApi,
@@ -63,6 +64,8 @@ function createTypedQRPayload(payloadHandle) {
         return null;
     const type = QRPayloadApi.getPayloadType(payloadHandle);
     switch (type.value) {
+        case QRPayloadType.DataMerge.value:
+            return new QRPayloadDataMerge(QRPayloadDataMergeApi.fromPayload(payloadHandle));
         case QRPayloadType.Email.value:
             return new QRPayloadEmail(QRPayloadEmailApi.fromPayload(payloadHandle));
         case QRPayloadType.FaceTime.value:
@@ -126,6 +129,40 @@ class QRPayload extends HandleObject {
 
     static parse(payloadString) {
         return new QRPayload(QRPayloadApi.parse(payloadString));
+    }
+}
+
+class QRPayloadDataMerge extends QRPayload {
+    constructor(handle) {
+        super(handle);
+    }
+
+    get [Symbol.toStringTag]() {
+        return 'QRPayloadDataMerge';
+    }
+
+    static create() {
+        return new QRPayloadDataMerge(QRPayloadDataMergeApi.create());
+    }
+
+    clone() {
+        return new QRPayloadDataMerge(QRPayloadDataMergeApi.clone(this.handle));
+    }
+
+    get dataMergeField() {
+        return QRPayloadDataMergeApi.getDataMergeField(this.handle);
+    }
+
+    set dataMergeField(value) {
+        QRPayloadDataMergeApi.setDataMergeField(this.handle, value);
+    }
+
+    get hasPreviewValue() {
+        return QRPayloadDataMergeApi.hasPreviewValue(this.handle);
+    }
+
+    setPreviewValue(value) {
+        QRPayloadDataMergeApi.setPreviewValue(this.handle, value);
     }
 }
 
@@ -734,6 +771,10 @@ class ShapeArrowLeftEndProxy extends HandleObject {
         if (style != null) {
             this.style = style;
         }
+
+        if (isProportional != null) {
+            this.setIsProportional(isProportional, width, height);
+        }
         
         if (length != null) {
             this.setLength(length, width, height);
@@ -741,10 +782,6 @@ class ShapeArrowLeftEndProxy extends HandleObject {
         
         if (innerOffset != null) {
             this.setInnerOffset(innerOffset, width, height);
-        }
-
-        if (isProportional != null) {
-            this.setIsProportional(isProportional, width, height);
         }
     }
 }
@@ -799,6 +836,10 @@ class ShapeArrowRightEndProxy extends HandleObject {
         if (style != null) {
             this.style = style;
         }
+
+        if (isProportional != null) {
+            this.setIsProportional(isProportional, width, height);
+        }
         
         if (length != null) {
             this.setLength(length, width, height);
@@ -806,10 +847,6 @@ class ShapeArrowRightEndProxy extends HandleObject {
         
         if (innerOffset != null) {
             this.setInnerOffset(innerOffset, width, height);
-        }
-
-        if (isProportional != null) {
-            this.setIsProportional(isProportional, width, height);
         }
     }
 }
@@ -1541,12 +1578,12 @@ class ShapeRectangleCorner {
         const radius = src.radius;
         const cornerType = src.cornerType;
 
-        if (radius != null) {
-            this.setRadius(radius, width, height);
-        }
-
         if (cornerType != null) {
             this.cornerType = cornerType;
+        }
+
+        if (radius != null) {
+            this.setRadius(radius, width, height);
         }
     }
 }
@@ -2154,6 +2191,7 @@ function createTypedShape(shapeHandle) {
 module.exports.createTypedQRPayload = createTypedQRPayload;
 module.exports.createTypedShape = createTypedShape;
 module.exports.QRPayload = QRPayload;
+module.exports.QRPayloadDataMerge = QRPayloadDataMerge;
 module.exports.QRPayloadEmail = QRPayloadEmail;
 module.exports.QRPayloadFaceTime = QRPayloadFaceTime;
 module.exports.QRPayloadLocation = QRPayloadLocation;

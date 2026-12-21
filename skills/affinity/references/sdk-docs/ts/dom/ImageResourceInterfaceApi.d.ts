@@ -20,7 +20,7 @@ declare module "affinity:dom" {
         getImageFilePath(self: ImageResourceInterfaceHandle): string;
         getImageFileSize(self: ImageResourceInterfaceHandle, asBigInt: boolean): number;
         getImagePlacement(self: ImageResourceInterfaceHandle): ImagePlacement;
-        getLargeThumbnail(self: ImageResourceInterfaceHandle, format: RasterFormat, colourProfileSet: ColourProfileSetHandle): RasterObjectHandle;
+        getLargeThumbnail(self: ImageResourceInterfaceHandle): RasterObjectHandle;
         getMasterPage(self: ImageResourceInterfaceHandle): string;
         getModifiedTime(self: ImageResourceInterfaceHandle, asBigInt: boolean): number;
         getNode(self: ImageResourceInterfaceHandle): NodeHandle;
@@ -29,9 +29,8 @@ declare module "affinity:dom" {
         getPage(self: ImageResourceInterfaceHandle): number;
         getPlacedSize(self: ImageResourceInterfaceHandle): Size;
         getResourceNode(self: ImageResourceInterfaceHandle): NodeHandle;
-        getSmallThumbnail(self: ImageResourceInterfaceHandle, format: RasterFormat, colourProfileSet: ColourProfileSetHandle): RasterObjectHandle;
+        getSmallThumbnail(self: ImageResourceInterfaceHandle): RasterObjectHandle;
         isOnArtboard(self: ImageResourceInterfaceHandle): boolean;
-        saveOriginalFile(self: ImageResourceInterfaceHandle, path: string): string;
     }
     export const ImageResourceInterfaceApi: ImageResourceInterfaceApi;
 

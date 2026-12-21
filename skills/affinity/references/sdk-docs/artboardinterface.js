@@ -90,6 +90,10 @@ class ArtboardInterface extends HandleObject {
         return this.physicalRootProperties?.pageCount ?? 0;
     }
 
+    get modelPageCount() {
+        return this.physicalRootProperties?.modelPageCount ?? 0;
+    }
+
     // baseline grid interface
     #baselineGridInterface;
     get baselineGridInterface() {

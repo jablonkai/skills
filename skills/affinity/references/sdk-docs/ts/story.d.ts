@@ -159,6 +159,10 @@ declare module "affinity:story" {
         Pin,
         RangenoteEnd,
         RightIndentTab,
+        ArtboardName,
+        CaptionCounter,
+        CaptionMetadata,
+        ImageBullet,
     }
 
     export enum HardBreakType {
@@ -217,6 +221,7 @@ declare module "affinity:story" {
         Previous,
         SectionTotal,
         RunLast,
+        Explicit,
     }
 
     export enum ParagraphAlignXType {
@@ -775,7 +780,7 @@ declare module "affinity:story" {
         createAlignXDelta(type: ParagraphAlignXType): StoryDeltaHandle;
         createBrushFillDelta(fillDescriptorOrNull: FillDescriptorHandle | null): StoryDeltaHandle;
         createCapsTypeDelta(type: CapsType): StoryDeltaHandle;
-        createCompositeDelta(deltas: StoryDeltaHandle[]): StoryDeltaHandle;
+        createCompositeDelta(deltas: StoryDeltaHandle[] | null): StoryDeltaHandle;
         createFamilyNameDelta(familyName: string): StoryDeltaHandle;
         createFontDelta(fields: FontField, font: FontHandle): StoryDeltaHandle;
         createGlyphDoubleDelta(key: GlyphAttDoubleType, value: number): StoryDeltaHandle;

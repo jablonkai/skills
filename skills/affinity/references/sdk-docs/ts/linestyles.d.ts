@@ -104,7 +104,7 @@ declare module "affinity:linestyles" {
 
     export interface LineStyleApi {
         clone(self: LineStyleHandle): LineStyleHandle;
-        create(cap: LineCap, join: LineJoin, type: LineType, weight: number, miterLimit: number, dashPhase: number, dashPattern: number[], isResolutionIndependent: boolean, isBalancedDashes: boolean, pathBrushOrNull: PathBrushHandle | null): LineStyleHandle;
+        create(cap: LineCap, join: LineJoin, type: LineType, weight: number, miterLimit: number, dashPhase: number, dashPattern: number[] | null, isResolutionIndependent: boolean, isBalancedDashes: boolean, pathBrushOrNull: PathBrushHandle | null): LineStyleHandle;
         createDefault(): LineStyleHandle;
         createDefaultWithWeight(weight: number): LineStyleHandle;
         getCap(self: LineStyleHandle): LineCap;
@@ -119,7 +119,7 @@ declare module "affinity:linestyles" {
         hasBalancedDashes(self: LineStyleHandle): boolean;
         isResolutionIndependent(self: LineStyleHandle): boolean;
         setCap(self: LineStyleHandle, cap: LineCap): void;
-        setDashPattern(self: LineStyleHandle, dashPattern: number[]): void;
+        setDashPattern(self: LineStyleHandle, dashPattern: number[] | null): void;
         setDashPhase(self: LineStyleHandle, dashPhase: number): void;
         setHasBalancedDashes(self: LineStyleHandle, hasBalancedDashes: boolean): void;
         setIsResolutionIndependent(self: LineStyleHandle, isResolutionIndependent: boolean): void;

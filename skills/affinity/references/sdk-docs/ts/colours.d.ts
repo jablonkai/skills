@@ -179,7 +179,7 @@ declare module "affinity:colours" {
 
     export interface GradientApi {
         clone(self: GradientHandle): GradientHandle;
-        create(stops: ColourStop[]): GradientHandle;
+        create(stops: ColourStop[] | null): GradientHandle;
         createDefault(): GradientHandle;
         getAlpha(self: GradientHandle): number;
         getIntensity(self: GradientHandle): number;

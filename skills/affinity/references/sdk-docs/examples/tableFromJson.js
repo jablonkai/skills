@@ -5,7 +5,7 @@
 // bold 14pt header row. Tries to fetch the dataset over the network; if
 // networking is disabled it falls back to the bundled local copy.
 
-const { ErrorCode } = require('affinity:common');
+const { ErrorCode } = require('/common.js');
 const { Document, DocumentPreset } = require('/document.js');
 const { HttpRequest, RequestMethod } = require('/network.js');
 const { TableTextNodeDefinition } = require('/nodes.js');
@@ -46,11 +46,7 @@ function fetchJson(url) {
         console.log(`Request failed: HTTP ${result.response.statusCode}`);
         return null;
     }
-    const content = result.response.content;
-    const text = (typeof content === 'string')
-        ? content
-        : new TextDecoder().decode(content.buffer ? content : new Uint8Array(content));
-    return JSON.parse(text);
+    return JSON.parse(result.response.getContentString());
 }
 
 function loadCountries() {

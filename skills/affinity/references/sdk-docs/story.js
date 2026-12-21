@@ -357,7 +357,7 @@ class Story extends HandleObject {
     }
 
     getTextRange(range, format = StoryIoFormat.ClipboardDescriptions) {
-        return this.getText(range.begin, range.length, format);
+        return this.getText(Math.min(range.begin, range.end), range.length, format);
     }
 
     get text() {

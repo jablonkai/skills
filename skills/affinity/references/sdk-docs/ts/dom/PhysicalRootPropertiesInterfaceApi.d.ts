@@ -7,6 +7,7 @@ declare module "affinity:dom" {
 
     export interface PhysicalRootPropertiesInterfaceApi {
         fromNode(node: NodeHandle): PhysicalRootPropertiesInterfaceHandle;
+        getModelPageCount(self: PhysicalRootPropertiesInterfaceHandle): number;
         getNode(self: PhysicalRootPropertiesInterfaceHandle): NodeHandle;
         getPageBoxInterface(self: PhysicalRootPropertiesInterfaceHandle): PageBoxInterfaceHandle;
         getPageCount(self: PhysicalRootPropertiesInterfaceHandle): number;

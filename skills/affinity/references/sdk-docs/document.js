@@ -135,8 +135,16 @@ class DocumentPreset extends HandleObject {
         return DocumentPresetApi.getVerticalStack(this.handle);
     }
 
+    get isFullSpreadStart() {
+        return DocumentPresetApi.getIsFullSpreadStart(this.handle);
+    }
+
+    /**
+    * @deprecated Use isFullSpreadStart
+    */
     get doublePageStart() {
-        return DocumentPresetApi.getDoublePageStart(this.handle);
+        console.warn("Using deprecated DocumentPreset.doublePageStart property. Use isFullSpreadStart instead.");
+        return this.isFullSpreadStart;
     }
 
     get rasterFormat() {
@@ -238,11 +246,9 @@ class Document extends HandleObject {
         return DocumentApi.getPath(this.handle);
     }
 
-    #rootNode;
+    // Not cached: restoring a snapshot (or undoing/redoing a restore) replaces the root node
     get rootNode() {
-        if (!this.#rootNode)
-            this.#rootNode = new NodesModule.DocumentNode(DocumentApi.getRootNode(this.handle));
-        return this.#rootNode;
+        return new NodesModule.DocumentNode(DocumentApi.getRootNode(this.handle));
     }
 
     get selection() {
@@ -873,12 +879,7 @@ class Document extends HandleObject {
         const cmd = CommandsModule.DocumentCommand.createExportMacro(path);
         return this.executeCommand(cmd);
     }
-    
-    generateImage(prompt) {
-        const cmd = CommandsModule.DocumentCommand.createGenerateImage(prompt);
-        return this.executeCommand(cmd);
-    }
-    
+
     detectDepth() {
         const cmd = CommandsModule.DocumentCommand.createDetectDepth();
         return this.executeCommand(cmd);
@@ -2171,12 +2172,28 @@ class NewDocumentOptions extends HandleObject {
         NewDocumentOptionsApi.setIsVerticalStack(this.handle, verticalStack);
     }
     
-    get isDoublePageStart() {
-        return NewDocumentOptionsApi.getIsDoublePageStart(this.handle);
+    get isFullSpreadStart() {
+        return NewDocumentOptionsApi.getIsFullSpreadStart(this.handle);
     }
     
+    set isFullSpreadStart(isFullSpreadStart) {
+        NewDocumentOptionsApi.setIsFullSpreadStart(this.handle, isFullSpreadStart);
+    }
+    
+    /**
+    * @deprecated Use isFullSpreadStart
+    */
+    get isDoublePageStart() {
+        console.warn("Using deprecated NewDocumentOptions.isDoublePageStart property. Use isFullSpreadStart instead.");
+        return this.isFullSpreadStart;
+    }
+    
+    /**
+    * @deprecated Use isFullSpreadStart
+    */
     set isDoublePageStart(doublePageStart) {
-        NewDocumentOptionsApi.setIsDoublePageStart(this.handle, doublePageStart);
+        console.warn("Using deprecated NewDocumentOptions.isDoublePageStart property. Use isFullSpreadStart instead.");
+        this.isFullSpreadStart = doublePageStart;
     }
     
     get rasterFormat() {
@@ -2308,7 +2325,7 @@ class DocumentHistoryItem extends HandleObject {
     }
 
     get command() {
-        return new DocumentCommand(DocumentHistoryItemApi.getCommand(this.handle));
+        return new CommandsModule.DocumentCommand(DocumentHistoryItemApi.getCommand(this.handle));
     }
 
     get thumbnail() {

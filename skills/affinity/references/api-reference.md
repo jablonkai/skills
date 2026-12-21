@@ -1,7 +1,10 @@
 # Affinity automation endpoint — API reference
 
-Verified live against **Affinity 3.3.3.5004 (macOS)**, protocol `2025-11-25`, 2026-11-22.
-The tool set is unchanged from 3.2.3. 3.3.3 grew the SDK docs from 142 to 401 topics: it adds
+Verified live against **Affinity 3.3.4.5118 (macOS)**, protocol `2025-11-25`, 2026-12-22.
+The tool set is unchanged from 3.2.3. 3.3.4 keeps 401 readable topics: it adds `common.js`
+and `refcontrol.js`, still lists `configuration.js` and `ts/brushes.d.ts` but no longer serves
+them, and changes curve-cut and node-move signatures (see the 3.3.4 gotchas in sdk-map.md).
+3.3.3 grew the SDK docs from 142 to 401 topics: it adds
 `ts/` TypeScript declarations (291 files), drops `tests/` and `vectorbrush.js`, and changes
 some signatures (see the 3.3.3 gotchas in sdk-map.md).
 
@@ -19,7 +22,7 @@ some signatures (see the 3.3.3 gotchas in sdk-map.md).
 - Long-running sessions can die server-side (POST starts returning HTTP 404) — rerun the
   command; `docs-dump` resumes, skipping already-saved files.
 
-## Tools (verified 3.3.0, re-verified 3.3.3)
+## Tools (verified 3.3.0, re-verified 3.3.4)
 
 | Tool | Arguments | Notes |
 |---|---|---|

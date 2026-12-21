@@ -9,11 +9,11 @@ declare module "affinity:dom" {
 
     export interface CurveNodeSubSelectionApi extends SubSelectionApi {
         clone(self: CurveNodeSubSelectionHandle): CurveNodeSubSelectionHandle;
-        cloneAndAddItems(self: CurveNodeSubSelectionHandle, items: CurveNodeSubSelectionItem[]): CurveNodeSubSelectionHandle;
-        cloneAndRemoveCurves(self: CurveNodeSubSelectionHandle, curveIDs: number[]): CurveNodeSubSelectionHandle;
-        cloneAndRemoveItems(self: CurveNodeSubSelectionHandle, items: CurveNodeSubSelectionItem[]): CurveNodeSubSelectionHandle;
+        cloneAndAddItems(self: CurveNodeSubSelectionHandle, items: CurveNodeSubSelectionItem[] | null): CurveNodeSubSelectionHandle;
+        cloneAndRemoveCurves(self: CurveNodeSubSelectionHandle, curveIDs: number[] | null): CurveNodeSubSelectionHandle;
+        cloneAndRemoveItems(self: CurveNodeSubSelectionHandle, items: CurveNodeSubSelectionItem[] | null): CurveNodeSubSelectionHandle;
         cloneAsCurveNodeSubSelection(self: CurveNodeSubSelectionHandle): CurveNodeSubSelectionHandle;
-        create(items: CurveNodeSubSelectionItem[]): CurveNodeSubSelectionHandle;
+        create(items: CurveNodeSubSelectionItem[] | null): CurveNodeSubSelectionHandle;
         enumerateItems(self: CurveNodeSubSelectionHandle, callback: (item: CurveNodeSubSelectionItem) => EnumerationResult): void;
         enumerateItemsWithCurveID(self: CurveNodeSubSelectionHandle, curveID: number, callback: (item: CurveNodeSubSelectionItem) => EnumerationResult): void;
         fromSubSelection(subSelection: SubSelectionHandle): CurveNodeSubSelectionHandle;

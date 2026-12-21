@@ -2,11 +2,13 @@
 
 const { EnumerationResult } = require('affinity:common');
 const { ContentType, LineStyleInterfaceApi } = require('affinity:dom');
+const { LineStyleMask } = require('affinity:linestyles');
 const { FillDescriptor } = require('/fills.js');
 const { HandleObject } = require('/handleobject.js');
-const { LineStyleDescriptor} = require('/linestyle.js');
+const { LineStyle, LineStyleDescriptor} = require('/linestyle.js');
 
 // cyclics:
+const CommandsModule = require('/commands.js');
 const NodesModule = require('/nodes.js');
 
 // Transforms:
@@ -101,7 +103,7 @@ class LineStyleInterface extends HandleObject {
         return LineStyleInterfaceApi.enumerateLineStyleDescriptors(this.handle, callback);
     }
 
-    enumerateDescriptors(callback, obeyScaleWithObject) {
+    enumerateDescriptors(callback, obeyScaleWithObject = true) {
         if (typeof callback === 'function') {
             function wrapped(fillDescriptorHandle, lineStyleDescriptorHandle) {
                 return callback(new FillDescriptor(fillDescriptorHandle), new LineStyleDescriptor(lineStyleDescriptorHandle));
@@ -129,10 +131,20 @@ class LineStyleInterface extends HandleObject {
         return this.lineStyleDescriptor.lineStyle;
     }
 
+    #withContentType(options) {
+        return { contentType: this.contentType, ...options };
+    }
+
+    #setLineStyleField(mask, setField) {
+        const lineStyle = LineStyle.createDefault();
+        setField(lineStyle);
+        this.setCurrentLineStyle(lineStyle, { lineStyleMask: mask }, false);
+    }
+
     setCurrentLineStyle(lineStyle, options, preview) {
         const node = this.node;
         const doc = node.document;
-        doc.setLineStyle(lineStyle, node, options, preview);
+        doc.setLineStyle(lineStyle, node, this.#withContentType(options), preview);
     }
     
     set lineStyle(lineStyle) {
@@ -142,7 +154,7 @@ class LineStyleInterface extends HandleObject {
     setCurrentFillDescriptor(fillDescriptorOrColour, options, preview) {
         const node = this.node;
         const doc = node.document;
-        doc.setPenFillDescriptor(fillDescriptorOrColour, node, options, preview);
+        doc.setPenFillDescriptor(fillDescriptorOrColour, node, this.#withContentType(options), preview);
     }
     
     set penFillDescriptor(fillDescriptorOrColour) {
@@ -152,7 +164,7 @@ class LineStyleInterface extends HandleObject {
     setCurrentLineStyleDescriptor(descriptor, options, preview) {
         const node = this.node;
         const doc = node.document;
-        doc.setLineStyleDescriptor(descriptor, node, options, preview);
+        doc.setLineStyleDescriptor(descriptor, node, this.#withContentType(options), preview);
     }
     
     set lineStyleDescriptor(descriptor) {
@@ -164,9 +176,7 @@ class LineStyleInterface extends HandleObject {
     }
 
     set lineWeight(pixels) {
-        const node = this.node;
-        const doc = node.document;
-        doc.setLineWeight(pixels, node, false);
+        this.#setLineStyleField(LineStyleMask.Weight, lineStyle => { lineStyle.weight = pixels; });
     }
 
     get lineWeightPts() {
@@ -177,9 +187,8 @@ class LineStyleInterface extends HandleObject {
     }
 
     set lineWeightPts(pts) {
-        const node = this.node;
-        const doc = node.document;
-        doc.setLineWeightPts(pts, node, false);
+        const pointsToPixels = this.node.document.dpi / 72;
+        this.#setLineStyleField(LineStyleMask.Weight, lineStyle => { lineStyle.weight = pts * pointsToPixels; });
     }
 
     get lineType() {
@@ -187,9 +196,7 @@ class LineStyleInterface extends HandleObject {
     }
 
     set lineType(type) {
-        const node = this.node;
-        const doc = node.document;
-        doc.setLineType(type, node, false);
+        this.#setLineStyleField(LineStyleMask.Type, lineStyle => { lineStyle.type = type; });
     }
 
     get lineCap() {
@@ -197,9 +204,7 @@ class LineStyleInterface extends HandleObject {
     }
 
     set lineCap(cap) {
-        const node = this.node;
-        const doc = node.document;
-        doc.setLineCap(cap, node, false);
+        this.#setLineStyleField(LineStyleMask.Cap, lineStyle => { lineStyle.cap = cap; });
     }
 
     get lineJoin() {
@@ -207,9 +212,7 @@ class LineStyleInterface extends HandleObject {
     }
 
     set lineJoin(join) {
-        const node = this.node;
-        const doc = node.document;
-        doc.setLineJoin(join, node, false);
+        this.#setLineStyleField(LineStyleMask.Join, lineStyle => { lineStyle.join = join; });
     }
 
     get dashPhase() {
@@ -217,9 +220,7 @@ class LineStyleInterface extends HandleObject {
     }
 
     set dashPhase(phase) {
-        const node = this.node;
-        const doc = node.document;
-        doc.setDashPhase(phase, node, false);
+        this.#setLineStyleField(LineStyleMask.DashPhase, lineStyle => { lineStyle.dashPhase = phase; });
     }
 
     get dashPattern() {
@@ -227,9 +228,7 @@ class LineStyleInterface extends HandleObject {
     }
 
     set dashPattern(pattern) {
-        const node = this.node;
-        const doc = node.document;
-        doc.setDashPattern(pattern, node, false);
+        this.#setLineStyleField(LineStyleMask.DashPattern, lineStyle => { lineStyle.dashPattern = pattern; });
     }
 
     get hasBalancedDashes() {
@@ -237,9 +236,7 @@ class LineStyleInterface extends HandleObject {
     }
 
     set hasBalancedDashes(balanced) {
-        const node = this.node;
-        const doc = node.document;
-        doc.setBalancedDashes(balanced, node, false);
+        this.#setLineStyleField(LineStyleMask.BalancedDashes, lineStyle => { lineStyle.hasBalancedDashes = balanced; });
     }
 
     get strokeAlignment() {
@@ -248,8 +245,8 @@ class LineStyleInterface extends HandleObject {
 
     set strokeAlignment(alignment) {
         const node = this.node;
-        const doc = node.document;
-        doc.setStrokeAlignment(alignment, node, false);
+        const cmd = CommandsModule.DocumentCommand.createSetStrokeAlignment(node.selfSelection, alignment, this.#withContentType(null));
+        node.document.executeCommand(cmd, false);
     }
 
     getAllFillDescriptors(obeyScaleWithObject = true) {
@@ -285,7 +282,7 @@ class LineStyleInterface extends HandleObject {
     setIsAnchoredToSpread(anchored, applyToAllFills, preview) {
         const node = this.node;
         const doc = node.document;
-        return doc.setPenFillIsAnchoredToSpread(anchored, node, {applyToAllFills: applyToAllFills}, preview);
+        return doc.setPenFillIsAnchoredToSpread(anchored, node, this.#withContentType({applyToAllFills: applyToAllFills}), preview);
     }
 
     set isAnchoredToSpread(value) {

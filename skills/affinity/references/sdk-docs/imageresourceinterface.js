@@ -3,6 +3,7 @@
 const { FileType, ImagePlacement, ImageResourceInterfaceApi } = require('affinity:dom');
 const { RasterFormat } = require('affinity:raster');
 const { HandleObject} = require('/handleobject.js');
+const { createTypedRasterObject } = require('/rasterobject.js');
 
 // cyclics:
 const NodesModule = require('/nodes.js');
@@ -84,12 +85,12 @@ class ImageResourceInterface extends HandleObject {
         return ImageResourceInterfaceApi.getMasterPage(this.handle);
     }
     
-    getSmallThumbnail(format, colourProfileSet) {
-        return ImageResourceInterfaceApi.getSmallThumbnail(this.handle, format, colourProfileSet.handle);
+    getSmallThumbnail() {
+        return createTypedRasterObject(ImageResourceInterfaceApi.getSmallThumbnail(this.handle));
     }
     
-    getLargeThumbnail(format, colourProfileSet) {
-        return ImageResourceInterfaceApi.getLargeThumbnail(this.handle, format, colourProfileSet.handle);
+    getLargeThumbnail() {
+        return createTypedRasterObject(ImageResourceInterfaceApi.getLargeThumbnail(this.handle));
     }
     
     get resourceNode() {
@@ -105,8 +106,12 @@ class ImageResourceInterface extends HandleObject {
         return ImageResourceInterfaceApi.createFileTypeName(this.handle);
     }
     
+    /**
+    * @deprecated This function is no longer in use
+    */
     saveOriginalFile(filename) {
-        return ImageResourceInterfaceApi.saveOriginalFile(this.handle, filename);
+        console.warn("Using deprecated ImageResourceInterface.saveOriginalFile() function. This no longer does anything.");
+        return '';
     }
 
     get node() {

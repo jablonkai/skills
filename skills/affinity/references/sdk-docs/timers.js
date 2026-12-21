@@ -24,6 +24,10 @@ class Timer extends HandleObject {
         TimerApi.cancelAll();
     }
     
+    static sleep(ms) {
+        TimerApi.sleep(ms);
+    }
+    
     static get now() {
         return TimerApi.getNow();
     }
@@ -137,7 +141,12 @@ function setImmediate(callback, ...args) {
     return timer;
 }
 
+function sleep(ms) {
+    Timer.sleep(ms);
+}
+
 module.exports.Timer = Timer;
+module.exports.sleep = sleep;
 module.exports.setImmediate = setImmediate;
 module.exports.setTimeout = setTimeout;
 module.exports.setInterval = setInterval;

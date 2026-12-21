@@ -9,7 +9,7 @@ declare module "affinity:dom" {
     import { StoryRange } from "affinity:story";
 
     export interface TextSelectionApi extends SubSelectionApi {
-        create(storyRanges: StoryRange[]): TextSelectionHandle;
+        create(storyRanges: StoryRange[] | null): TextSelectionHandle;
         enumerateRanges(self: TextSelectionHandle, callback: (range: StoryRange) => EnumerationResult): void;
         fromSubSelection(subSelection: SubSelectionHandle): TextSelectionHandle;
         getAnchor(self: TextSelectionHandle): number;

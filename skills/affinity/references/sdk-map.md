@@ -1,6 +1,6 @@
 # Affinity SDK map — curated digest of `sdk-docs/`
 
-Distilled from the vendored SDK source (Affinity 3.3.0; updated for 3.3.3). Use this file to find the right
+Distilled from the vendored SDK source (Affinity 3.3.0; updated for 3.3.4). Use this file to find the right
 module and API shape *before* grepping `sdk-docs/`; grep only for exact signatures/params.
 All modules load as `require('/name.js')` or `require('/name')` (vendored file `name.js`
 mirrors the module).
@@ -89,7 +89,8 @@ adjustments, live filters), `EmbeddedDocumentNode`.
 - Traversal: `node.children` (lazy `Collection` — `filter/map/take/toArray/at(i)`, also
   iterable with `for…of`; `app.documents.all` by contrast is a plain Array); there is
   no descendants getter, so recurse through `children` for a deep walk. Also `nextSibling`,
-  `spread`, `document`; reorder with `moveToFirstChild/moveToParent/…`; `delete()`,
+  `spread`, `document`; reorder with `DocumentCommand.createMoveNodes(sel, target, moveType, childListType)`
+  (the `moveTo*` node methods were removed in 3.3.4); `delete()`,
   `duplicate(transform?)`.
 - Geometry: `spreadBaseBox`, `localVisibleBox`, `getExactSpreadVisibleBox()`,
   `transform` / `transformInterface`, `baseToSpreadTransform`.
@@ -198,7 +199,10 @@ nodes with `Selection.create(doc, nodesArray)` (verified) or `node.selfSelection
 it to `doc.set*` / `doc.boolOp*`. Sub-selections
 (curve nodes/edges, fill mesh, table cells, text ranges): `CurveNodeSubSelection`,
 `TableSubSelection`, `TextSelection`… — mostly consumed by curve-editing commands
-(`createDeleteCurveNodes`, `createSetCurveNodeStyle`, knife/scissor cuts).
+(`createDeleteCurveNodes`, `createSetCurveNodeStyle`, knife/scissor cuts). 3.3.4: cut, split
+and add-node take `(position, CurvePositionMode)` — `LengthFraction` (default), `Length`,
+`Parameter` from `/geometry` — e.g. `createScissorCut(node, pci, ci, pos, mode)`,
+`curve.cut(120, CurvePositionMode.Length)` to cut at an absolute length.
 
 ## UI, files, misc
 
@@ -209,16 +213,22 @@ it to `doc.set*` / `doc.boolOp*`. Sub-selections
   (exists/copy/remove/createDirectories…). Sandbox: Desktop only (`app.userDesktopPath`).
 - **network.js** — `HttpRequest` exists but script networking is normally disabled.
   3.3.3: `doAsync(callback)` is Node-style `(err, result)`; `HttpResponse.isSuccess`.
+  3.3.4: read bodies with `getContentString(enc)` / `getContentBytes()` (Buffer),
+  `contentSize`, `contentCharset`; `.content` is deprecated.
 - **resource.js** (3.3.3) — `Environment.resources` → `ResourceBundle` of files bundled with a
   library script (no filesystem permission needed); `Bitmap.loadFromResource`,
   `File.createFromResource`.
 - **locale.js** (3.3.3) — `Locale.current` (`id`, `isoCode`), `userPreferredLanguageIDs`.
 - **timers.js** — `setTimeout/setInterval/setImmediate` (scripts can be async;
-  console output only while script runs).
+  console output only while script runs); 3.3.4 adds a blocking `sleep(ms)` (verified).
 - **collection.js** — node `.children` (and most node-list getters) are lazy `Collection`s:
   `filter/map/some/reduce/take/toArray/at(i)`, iterable with `for…of`. Exception:
   `app.documents.all` is a plain JS Array (no `toArray`). When unsure, `[...x]` works on both.
-- **buffer.js** — Node-like `Buffer` for pixel/file IO.
+- **buffer.js** — Node-like `Buffer` for pixel/file IO; `Buffer.alloc(n)`, `byteLength` (3.3.4).
+- **common.js** (3.3.4) — `BlendMode`, `EnumerationResult`, `ErrorCode` (replaces
+  `require('affinity:common')` in examples).
+- **refcontrol.js** (3.3.4) — `RefControl.create()` → `ref/unref/hasRef/cancel/isCancelled`,
+  a cancellation/keep-alive token.
 - **environment.js** (3.3) — `Environment.permissions` (`{fileSystem, network, genAI}`),
   `.fileSystemRoots`, `.sdkVersionStr`, `.configuration`, `.getHeapStatistics()`.
 - **os.js** (3.3) — `OS.platform/arch/osName/osVersion/Eol`.
@@ -227,7 +237,8 @@ it to `doc.set*` / `doc.boolOp*`. Sub-selections
 - **inspect.js** (3.3) — `inspect(value, opts)`, `format(...)` (Node-style); see the tip at
   the top.
 - **configuration.js** (3.3) — `ConfigurationItem.createFromJsonString(str)` — typed JSON
-  tree the app uses for settings.
+  tree the app uses for settings. 3.3.4 still loads the module but no longer serves its doc
+  topic (listed, "File not found"), so it is not vendored; same for `ts/brushes.d.ts`.
 - **exportconfig.js** — per-node export setup (`ExportConfig`/`ExportFormat`/`ExportScale`),
   applied with `DocumentCommand.createSetExportConfig(selection, cfg)`; for one-off exports
   prefer `doc.export`.
@@ -254,6 +265,15 @@ it to `doc.set*` / `doc.boolOp*`. Sub-selections
   `…ShadowColour`, `…Azimuth/Depth/Elevation/Soften`; `Gradient.getStop(i)` returns a
   `ColourStop`; `QRPayloadVCard.getpPrefixes()` → `.prefixes`; `VectorBrush` removed.
   `tests/` is no longer shipped.
+- 3.3.4 changes that break older scripts/hints: the `(isParametric, distance)` pair of
+  `Curve.cut`, `createScissorCut`, `createSplitCurve` and `createAddCurveNode` became
+  `(position, CurvePositionMode)`; `Node.moveTo*` removed (use `createMoveNodes`);
+  `createSetShape` option `allowReplaceLikeShapes` → `onlyReplaceLikeShapes`;
+  `doublePageStart`/`isDoublePageStart` → `isFullSpreadStart` (old names warn);
+  `getSmall/LargeThumbnail()` take no arguments; `FillDescriptor.fillType` removed.
+- 3.3.4 additions: `QRPayloadDataMerge` (QR code bound to a data-merge field, `shapes.js`);
+  spread page-layout getters `isFacingPages`, `isFullSpreadStart`, `modelPageCount`,
+  `spreadToModelPageOffset` (`nodes.js`); `Collection.at(-1)` takes negative indices.
 - Enum classes expose `keys`/`values`/`entries` as **properties**; log
   `SomeEnum.keys` to discover valid values.
 - Param bounds live in `param_ranges.min.json` / `struct_ranges.min.json` — check before
@@ -277,7 +297,7 @@ it to `doc.set*` / `doc.boolOp*`. Sub-selections
 | Artboards, spreads, pages | `artboardinterface.js`, `artboardproperties.js`, `pageboxinterface.js`, `marginsinterface.js`, `physicalroot*.js` |
 | UI dialogs | `dialog.js` |
 | Files, network, timers | `fs.js`, `network.js`, `timers.js` |
-| Runtime, permissions, debugging | `environment.js`, `os.js`, `logging.js`, `inspect.js`, `configuration.js`, `locale.js`, `resource.js` |
+| Runtime, permissions, debugging | `environment.js`, `os.js`, `logging.js`, `inspect.js`, `common.js`, `refcontrol.js`, `locale.js`, `resource.js` |
 | Native API signatures | `ts/<module>.d.ts`, `ts/dom/<ApiName>.d.ts`, `ts/dom.d.ts`, `ts/handles.d.ts` |
 | Node aspect interfaces | `baseboxinterface.js`, `blendmodeinterface.js`, `transforminterface.js`, `transparencyinterface.js`, `visibilityinterface.js`, `taginterface.js`, `descriptioninterface.js`, `editabilityinterface.js`, `imageresourceinterface.js`, `pictureframeinterface.js`, `compoundoperationinterface.js`, `exportableinterface.js` |
 | Embedded documents | `nodes.js` (`EmbeddedDocumentNode`) |

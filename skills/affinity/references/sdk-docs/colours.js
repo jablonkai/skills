@@ -798,10 +798,14 @@ function convertColourStop(stop) {
     else
         newStop.colour = stop.colour;
     newStop.position = stop.position;
+    if (newStop.position == null)
+        newStop.position = 0;
     newStop.midpoint = stop.midpoint;
     if (newStop.midpoint == null)
         newStop.midpoint = 0.5;
     newStop.smoothness = stop.smoothness;
+    if (newStop.smoothness == null)
+        newStop.smoothness = 0;
     return newStop;
 }
 

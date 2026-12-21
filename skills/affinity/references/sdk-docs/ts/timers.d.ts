@@ -16,6 +16,7 @@ declare module "affinity:timers" {
         moveExpiry(self: TimerHandle, durationMs: number): void;
         setExpiry(self: TimerHandle, expiryTimeMs: number): void;
         setExpiryFromNow(self: TimerHandle, durationMs: number): void;
+        sleep(durationMs: number): void;
         waitAsync(self: TimerHandle, callback: (error: Error | null) => void): void;
     }
     export const TimerApi: TimerApi;

@@ -10,7 +10,7 @@ declare module "affinity:hatches" {
 
     export interface HatchLineApi {
         clone(self: HatchLineHandle): HatchLineHandle;
-        create(origin: Point, rot: number, step: Vector, pattern: number[]): HatchLineHandle;
+        create(origin: Point, rot: number, step: Vector, pattern: number[] | null): HatchLineHandle;
         enumeratePattern(self: HatchLineHandle, callback: (dash: number) => EnumerationResult): void;
         getOrigin(self: HatchLineHandle): Point;
         getPatternDash(self: HatchLineHandle, index: number): number;
@@ -19,7 +19,7 @@ declare module "affinity:hatches" {
         getStep(self: HatchLineHandle): Vector;
         isSolid(self: HatchLineHandle): boolean;
         setOrigin(self: HatchLineHandle, origin: Point): void;
-        setPattern(self: HatchLineHandle, pattern: number[]): void;
+        setPattern(self: HatchLineHandle, pattern: number[] | null): void;
         setRotation(self: HatchLineHandle, rotationRads: number): void;
         setStep(self: HatchLineHandle, step: Vector): void;
     }
@@ -27,7 +27,7 @@ declare module "affinity:hatches" {
 
     export interface HatchPatternApi {
         appendHatchLine(self: HatchPatternHandle, hatchLine: HatchLineHandle): void;
-        appendHatchLineData(self: HatchPatternHandle, origin: Point, rot: number, step: Vector, pattern: number[]): void;
+        appendHatchLineData(self: HatchPatternHandle, origin: Point, rot: number, step: Vector, pattern: number[] | null): void;
         clearHatchLines(self: HatchPatternHandle): void;
         clone(self: HatchPatternHandle): HatchPatternHandle;
         createDefault(): HatchPatternHandle;
@@ -37,7 +37,7 @@ declare module "affinity:hatches" {
         getHatchLine(self: HatchPatternHandle, index: number): HatchLineHandle;
         getHatchLineCount(self: HatchPatternHandle): number;
         insertHatchLine(self: HatchPatternHandle, index: number, hatchLine: HatchLineHandle): void;
-        insertHatchLineData(self: HatchPatternHandle, index: number, origin: Point, rot: number, step: Vector, pattern: number[]): void;
+        insertHatchLineData(self: HatchPatternHandle, index: number, origin: Point, rot: number, step: Vector, pattern: number[] | null): void;
     }
     export const HatchPatternApi: HatchPatternApi;
 

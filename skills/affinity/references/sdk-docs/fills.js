@@ -691,10 +691,6 @@ class FillDescriptor extends HandleObject {
     static create(fill, scaleWithObject, transform, blendMode, anchoredToSpread) {
         return new FillDescriptor(FillDescriptorApi.create(fill.handle, scaleWithObject, transform, blendMode, anchoredToSpread));
     }
-
-    get fillType() {
-        return this.fill.fillType;
-    }
 }
 
 function makeFillDescriptor(fillDescriptor) {
