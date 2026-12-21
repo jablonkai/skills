@@ -1,6 +1,6 @@
-# Command ids by task (pinned to TextureCraft 0.7.3)
+# Command ids by task (pinned to TextureCraft 0.7.4)
 
-The registry holds 251 commands in 0.7.3, as in 0.7.0 and 0.7.2 (177 in 0.6.1; every id below is unchanged). These are the ones a headless texturing job needs. For
+The registry holds 257 commands in 0.7.4 (251 in 0.7.0 to 0.7.3, 177 in 0.6.1; every id below is unchanged). These are the ones a headless texturing job needs. For
 anything else, or when a pinned id fails after an update:
 
 ```sh
@@ -65,8 +65,8 @@ exactly (`tc_build.py` checks them).
 | Id | Params |
 |---|---|
 | `material.list` | `{}`: 93 ids, such as `steel rust iron_rusted steel_painted_worn copper_patina wood_oak wood_weathered concrete_dirty plastic_scuffed leather_worn …` |
-| `material.apply` | `{material: id or label, above?, inside?, below?, top?, index?}`. Adds a group to the active set and returns `{"layer": id}`. The selection then sits **inside** the group, so a following `layer.add.*` lands in it (0.7.0). |
-| `material.save` / `material.load` | `.tcmat` files. `material.load {path, above?, inside?, below?, top?, index?}` also takes a MaterialCraft `.mcmat` or `.mcraft` (0.3.0; since 0.7.0 `.mcmat` must be version 3, and from 0.7.0 to 0.7.3 the cook fails on macOS, see [gotchas.md](gotchas.md#materialcraft)) and returns `{"layer": id}`: a fill layer linked to the graph, named after the material. |
+| `material.apply` | `{material: id or label, above?, inside?, below?, top?, index?}`. Adds a group to the active set (a one-layer material such as `steel` adds a plain fill instead, 0.7.4) and returns `{"layer": id}`. The selection then sits **inside** the group, so a following `layer.add.*` lands in it (0.7.0). |
+| `material.save` / `material.load` | `.tcmat` files. `material.load {path, above?, inside?, below?, top?, index?}` also takes a MaterialCraft `.mcmat` or `.mcraft` (0.3.0; since 0.7.0 `.mcmat` must be version 3, and from 0.7.0 to 0.7.4 the cook fails on macOS, see [gotchas.md](gotchas.md#materialcraft)) and returns `{"layer": id}`: a fill layer linked to the graph, named after the material. |
 | `material.link.set` | `{layer?, id, value, cook?: true}`: sets an exposed input of a linked MaterialCraft layer and re-cooks it. `value` is a number, a list, a bool, `"#rrggbb"` or `{t, v}`. |
 | `material.link.preset` / `material.link.cook` | `{layer?, name, cook?}` / `{layer?}`. A cook uses the set's resolution and baked mesh maps, so bake first. |
 | `material.link.saveSource` | `{layer?, path}`: writes the layer's `.mcmat`, `.mcraft` or `.sbs` source back out for MaterialCraft. |
@@ -77,7 +77,7 @@ exactly (`tc_build.py` checks them).
 | Id | Params |
 |---|---|
 | `bake.settings` | `{ts?, resolution?, antialiasing?: 1\|2\|4\|8, dilation?, maps?: [ids], ao?: {rays?, maxDistance?, …}, useLowAsHigh?, maxFrontal?, maxRear?, averageNormals?, lowSuffix?, highSuffix?, …}`, plus (0.7.0) `model` (the full nested settings) and `patch` (nested fields to change, e.g. `{"cage": {"kind": "CustomFile"}}`). With only `ts` it returns `[{model, …}]`, the nested settings in snake_case. |
-| `bake.run` | `{ts?: index\|[indices]\|"all"\|"selected", cpu?: true, …any bake.settings key}`, giving `{baked, tracer}`. Settings given here persist. |
+| `bake.run` | `{ts?: index\|[indices]\|"all"\|"selected", cpu?: true, …any bake.settings key except exactTargets}`, giving `{baked, tracer}`. Settings given here persist and reach the sets synced with `bake.sync`; only the requested sets bake. `bake.settings {exactTargets: true}` edits only the named sets. |
 | `bake.log` / `bake.autoRebake` / `bake.sync` / `bake.copy` / `bake.tile.set` / `bake.cage.paint` / `bake.skew.*` | New in 0.7.0: per-map bake state, auto-rebake, shared or copied settings across sets, UDIM tile selection, a painted cage and skew correction. |
 | `bake.highPoly.add` / `.remove` / `.list` | `{path}` / `{index?\|name?\|all?}` |
 | `bake.cage.set` / `bake.cage.clear` | `{path}`, a mesh with the low poly's triangles. |
