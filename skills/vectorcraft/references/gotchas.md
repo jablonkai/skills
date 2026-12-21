@@ -1,4 +1,4 @@
-# Gotchas (VectorCraft 0.26.0)
+# Gotchas (VectorCraft 0.27.0)
 
 ## Paint and geometry
 
