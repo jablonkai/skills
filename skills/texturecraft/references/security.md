@@ -17,7 +17,7 @@ mesh and copy it into the project.
 
 ## `serve` and `mcp` (not used by the skill)
 
-These were checked against 0.7.3:
+These were checked against 0.7.4:
 
 - `texturecraft-cli serve` speaks JSON lines on stdio. `serve --port P` listens on
   **127.0.0.1 only** and writes a fresh token to
@@ -26,7 +26,7 @@ These were checked against 0.7.3:
   stays after the server stops; it opens nothing once the port is closed. (#32)
 - A plain HTTP request, which is what a web page's cross-origin `fetch` sends, gets no HTTP
   response (only the JSON `authenticate first` line), so a browser page can neither read the channel nor present the token. (#17)
-- `--read-root` and `--write-root` limit `serve` and headless `mcp` to those folders. Give
+- `--read-root` and `--write-root` (aliases `--automation-read-root`/`--automation-write-root` in 0.7.4) limit `serve` and headless `mcp` to those folders. Give
   them only the task's folders when a client is attached.
 - `texturecraft-cli mcp` drives the open TextureCraft window when there is one (0.7.0;
   `--headless` forces a windowless session, `--when-closed` picks open/headless/error, and
@@ -34,7 +34,7 @@ These were checked against 0.7.3:
   while the app allows agents (Edit › Settings › AI Agents › Let AI agents use this window,
   or ArtCraft Launcher › Settings › AI agents with the suite's AI-MCP flag); its files are
   then opened and saved only in the agent folders (`Documents/ArtCraft/Agents/TextureCraft`
-  by default), which `--read-root`/`--write-root` replace (0.7.3 help). The token comes
+  by default), which `--read-root`/`--write-root` replace (0.7.4 help). The token comes
   from `--token`, `TEXTURECRAFT_CONTROL_TOKEN` or the file the app wrote. Use the live
   route only when the user asks to change their open project, and never print, log or pass the token anywhere: keep it out of reports
   and out of prompts to delegate tools.

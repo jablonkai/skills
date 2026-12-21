@@ -84,11 +84,18 @@ def registry():
             cid, label, rest = m.groups()
             sig = _first_braces(rest)
             _REG[cid] = {"label": label, "sig": rest, "keys": _sig_keys(sig)}
-        # "...any bake.settings parameter": the command also takes the other one's keys
+        # The command also takes another one's keys: "...any bake.settings parameter" (up to
+        # 0.7.3), "...bake.settings parameters except exactTargets" (0.7.4), "plus the params
+        # of export.plan".
+        ref = re.compile(r"(?:any |\.\.\.)([a-zA-Z]+\.[a-zA-Z.]+) param[a-z]*"
+                         r"(?: except ([A-Za-z_, ]+?)(?=[}\u2192)]|\s+\u2192|$))?"
+                         r"|params of ([a-zA-Z]+\.[a-zA-Z.]*[a-zA-Z])")
         for cid, r in _REG.items():
-            for other in re.findall(r"any ([a-zA-Z]+\.[a-zA-Z.]+) param", r["sig"]):
-                if other in _REG:
-                    r["keys"] |= _REG[other]["keys"]
+            for other, excl, other2 in ref.findall(r["sig"]):
+                other = other or other2
+                if other in _REG and other != cid:
+                    excluded = set(re.findall(r"[A-Za-z_]+", excl or ""))
+                    r["keys"] = (r["keys"] | _REG[other]["keys"]) - excluded
     return _REG
 
 
