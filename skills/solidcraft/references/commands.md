@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.67.0)
+# Command ids by task (pinned to 0.68.0)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.67.0, which
-has 1181 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.68.0, which
+has 1188 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed schema, where there is one;
@@ -30,6 +30,35 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.68.0:** the registry grew from 1181 to 1188 ids. The command bindings in the
+vendor's 0.67.0 and 0.68.0 Python wheels add 9 ids and remove none; they leave out 43
+`drawing.*` ids (many `….planned` placeholders), so the net 7 suggests two such unbound ids
+went away, which the wheels cannot show. Every id this file and the scripts pin is still
+present. For the pinned ids the only new parameters are options, listed from their help text
+(only `visible_only` was exercised):
+- `file.export` and `file.export_step`/`_stl`/`_3mf`/`_obj` `visible_only?`: only the bodies
+  the view shows; refused together with a non-empty `bodies` and when no body is visible;
+- `solid.extrude`, `solid.revolve`, `solid.sweep`, `solid.pipe`, `solid.coil`, `solid.emboss`
+  `target_features?`, `solid.combine` `tool_features?`, and `solid.move`, `solid.align`,
+  `solid.scale`, `solid.remove` `body_features?`: name upstream features instead of bodies,
+  taking the bodies they create; `solid.combine` `target`/`tools`, `surface.thicken`
+  `bodies`/`thickness` and the `bodies` of `solid.align`/`solid.remove`/`solid.scale` became
+  optional to allow that;
+- `construct.plane.offset` `reverse?` (the plane faces the other way);
+- `solid.thread` `start_on_face?` (default true: the groove starts on the cylinder's own
+  frame and turns with the part; false keeps the older world-axis start).
+
+Added ids, not exercised, so look them up with `sc_commands.py --id ID` first:
+`solid.parting_draft` (drafts every wall away from a parting plane, optionally splitting the
+body), `frame.joint_plate{,.check}`, `drawing.revision`, `drawing.revision_table` and
+`form.prototype.{freeze,smooth,isolate,detach_surface}`. New CLI flag: `run`/`eval
+--fail-on-import-warnings` (see [cli.md](cli.md)). The MCP tool list is unchanged.
+
+Recipes 1 to 6, the eval `--param` preview (13042.9 mm³), the curved-face primitive cuts,
+the parameter-name, unknown-key, mesh-to-STEP and OBJ gotchas and the cleanup of the headless
+server after success, error, SIGTERM, Ctrl-C and SIGKILL give the documented numbers and
+errors. The big-fillet and slot-width checks were not re-run for this release.
 
 **Changed in 0.67.0:** the registry grew from 1172 to 1181 ids (none removed), diffed
 through the command bindings in the vendor's 0.66.0 and 0.67.0 Python wheels. Every id this
