@@ -1,4 +1,4 @@
-# Gotchas (HandBrakeCLI 1.11.2, macOS)
+# Gotchas (HandBrakeCLI 1.12.0, macOS)
 
 Each item was reproduced on this machine unless it says otherwise.
 

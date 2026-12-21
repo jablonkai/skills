@@ -13,7 +13,7 @@ python3 scripts/hb-preset.py --resolve "H.265 MKV 1080p30"   # what it really do
 ```
 
 Pass the name **without** its folder: `-Z "Fast 1080p30"`. Names are case-sensitive.
-The folders on 1.11.2:
+The folders on 1.12.0:
 
 | Folder | What for |
 |---|---|

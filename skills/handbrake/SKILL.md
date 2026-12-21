@@ -3,7 +3,7 @@ name: handbrake
 description: 'Transcode and compress video with HandBrakeCLI (free, open-source HandBrake): scan files, DVD/Blu-ray folders or ISOs for titles, audio and subtitle tracks; encode one file or whole folders with built-in presets or presets exported from the HandBrake GUI; H.265/H.264/AV1 with a quality (RF) target and max resolution; keep chosen audio tracks by number or language, burn in or keep subtitles; resumable, stoppable batches checked with ffprobe. Use for "convert this folder to H.265 1080p", "shrink these videos with HandBrake", "rip the main feature from this VIDEO_TS", "burn in the Hungarian subtitles and keep English and Hungarian audio", "use my HandBrake preset on all of these". Not for Apple Compressor or ProRes/Apple pipeline deliverables (use compressor), rendering an editor timeline (use davinci-resolve or final-cut-pro), plain ffmpeg trims, cuts, concatenation or frame grabs, screen recording (use obs), or copy-protected discs.'
 summary: "transcode and compress video with HandBrakeCLI — file and folder batches, DVD/Blu-ray title selection, built-in and GUI-exported presets, H.265/AV1 quality targets, audio and subtitle track picking with burn-in, ffprobe-verified outputs"
 category: video
-compatibility: "Built for HandBrakeCLI 1.11.2 (Homebrew, arm64) on macOS."
+compatibility: "Built for HandBrakeCLI 1.12.0 (Homebrew, arm64) on macOS."
 risk: low
 tags:
     - handbrake
@@ -13,7 +13,7 @@ tags:
     - subtitles
 license: GPL-3.0-only
 metadata:
-  version: "1.0.4"
+  version: "1.1.0"
   author: "Tamás Jablonkai"
 ---
 
@@ -23,7 +23,7 @@ HandBrake is driven through **`HandBrakeCLI`**, the command-line encoder built f
 same libhb as the GUI. The GUI has no scripting interface, and **HandBrake.app does
 not contain the CLI**. Install it separately (`brew install handbrake`, or
 `HandBrakeCLI-<version>.dmg` from handbrake.fr/downloads2.php). Verified against
-**HandBrake 1.11.2** (Homebrew build, arm64) on macOS.
+**HandBrake 1.12.0** (Homebrew build, arm64) on macOS.
 
 The scripts wrap the CLI's sharp edges: they scan before encoding, resolve tracks,
 force square pixels, write outputs atomically, and parse the JSON progress.
@@ -46,7 +46,7 @@ force square pixels, write outputs atomically, and parse the JSON progress.
   with their key settings, lists built-ins (`--builtin GREP`), and prints the
   effective settings of one preset (`--resolve NAME`).
 - [references/cli-reference.md](references/cli-reference.md): the raw flags, grouped
-  by task, checked against `--help` on 1.11.2.
+  by task, checked against `--help` on 1.12.0.
 - [references/presets.md](references/presets.md): built-in presets, the GUI export
   steps, the JSON layout, and overriding preset settings.
 - [references/recipes.md](references/recipes.md): worked examples for batches, discs,
@@ -90,12 +90,14 @@ python3 $H/hb-verify.py --summary OUT/hb-summary.json [expectations]   # 4. prov
 | "quality 22" / "RF 22" / "good quality" | `--quality 22`. x265: 20–24 for HD at good quality, 26–28 for small files. x264: 18–22. SVT-AV1: 25–35. **VideoToolbox (`vt_*`) is reversed: higher = better**, around 50–65 |
 | "1080p" / "max 720p" | `--max-res 1080p`. It scales down only, keeps the aspect ratio, and never upscales. Each file uses its own orientation: 4K → 1920x1080, and a portrait phone clip → 1080x1920 (rotation metadata is applied). For a fixed box, use `--max-height 1080`, which gives 608x1080 for that clip |
 | "keep English and Hungarian audio" | `--audio eng,hun` (first track of each, in that order). Every English track: `eng*`. By number: `--audio 1,3` |
-| "pass the audio through untouched" | `--aencoder copy` (each track is copied when the container accepts its codec, including FLAC in MP4 on 1.11. Otherwise it is re-encoded with the fallback, AAC) |
+| "pass the audio through untouched" | `--aencoder copy`. Each track is copied when the container accepts its codec **and** the codec is in the copy mask. Otherwise it is re-encoded with the fallback, AAC. Built-in presets leave FLAC out of their mask, so add `-- --audio-copy-mask flac,aac,ac3,eac3` for FLAC in MP4 |
 | "burn in the Hungarian subtitles" | `--subtitle hun --burn` |
 | "keep subtitles as selectable tracks" | `--subtitle eng,hun` (text subtitles → MP4 tx3g or MKV. Bitmap PGS/VobSub subtitles need MKV or `--burn`) |
 | "use my preset" | `--preset-file export.json --preset "Name"` (see [presets.md](references/presets.md)) |
 | "the main movie from this DVD" | `--main-feature`. Specific titles: `--title 2,5` (disc sources only) |
 | "MKV" / "MP4" | `--format mkv` (default: the `-o` extension, then the preset's container, then mp4) |
+
+| "normalise the loudness" / "even out the volume" | `-- --loudnorm` (EBU R128, default −24 LUFS; `--loudnorm=i=-16` for −16) and `--acompressor=light\|moderate\|strong`, both since 1.12. See [cli-reference.md](references/cli-reference.md) |
 
 Flags you pass override the preset's value for that setting only. Anything else
 HandBrakeCLI supports goes after `--`, for example
