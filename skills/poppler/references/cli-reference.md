@@ -1,4 +1,4 @@
-# CLI reference — poppler 26.12.0 and qpdf 12.4.3
+# CLI reference — poppler 26.12.0 and qpdf 12.4.4
 
 The flags that matter, checked against the installed `-h` / `--help=` output. Full
 help: `pdftotext -h`, `qpdf --help=all`, <https://qpdf.readthedocs.io>.
