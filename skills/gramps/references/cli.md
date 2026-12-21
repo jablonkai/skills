@@ -1,4 +1,4 @@
-# Gramps CLI reference (6.0)
+# Gramps CLI reference (6.0 and 6.1)
 
 All calls go through `scripts/gramps.sh`, which adds `-y -q`, closes stdin, forces
 English output and strips progress bars. Raw flags pass straight through.
@@ -47,7 +47,8 @@ a path with spaces needs the whole `-p` argument quoted.
 | `.wft` | no | yes | Web Family Tree |
 | `.grdb`, `.def` | yes | no | legacy Gramps 2.x / Pro-Gen |
 
-GEDCOM 7 is not in core Gramps 6.0 (it is an addon). Import into a fresh tree to see
+GEDCOM 7 is not in core Gramps 6.0 or 6.1 (it is an addon; 6.1.0-beta2 rejects a
+`VERS 7.0` header with "GEDCOM version not supported"). Import into a fresh tree to see
 what a file contains; the import prints a "GEDCOM import report" line with the count
 of lines it could not interpret.
 
@@ -134,7 +135,7 @@ whole tree can take minutes; restrict it with `filter`.
 
 ## Tools
 
-`bash $G -O TREE -a tool -p name=ID` — CLI-capable tools in 6.0:
+`bash $G -O TREE -a tool -p name=ID` — CLI-capable tools in 6.0 and 6.1:
 
 | ID | What it does | Writes? |
 |---|---|---|

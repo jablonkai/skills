@@ -1,10 +1,10 @@
-# Gramps Python API inside run_script.sh (6.0)
+# Gramps Python API inside run_script.sh (6.0 and 6.1)
 
 A script run by `scripts/run_script.sh TREE script.py [args]` executes inside the
-Gramps app's own Python 3.13 with these globals: `db` (the open tree), `dbstate`,
+Gramps app's own Python (3.14 in 6.1, 3.13 in 6.0) with these globals: `db` (the open tree), `dbstate`,
 and `user` (a quiet CLI `User` for APIs that want one). `sys.argv[1:]` holds the
 arguments. An uncaught exception makes run_script.sh print a traceback and exit 1.
-Every snippet below was run against Gramps 6.0.8.
+Every snippet below was run against Gramps 6.0.8 and again against 6.1.0-beta2.
 
 ## Contents
 - [Object model](#object-model)
@@ -101,7 +101,8 @@ Useful rules: `IsAncestorOf`, `IsDescendantOf`, `IsDescendantFamilyOf`,
 `HasCommonAncestorWith([id])`, `HasIdOf([id])`, `HasNameOf`, `HasBirth`,
 `HasDeath`, `IsMale`, `IsFemale`, `HasUnknownGender`, `Disconnected`,
 `MatchesFilter([saved filter name])`. Arguments are always a list of strings.
-Saved custom filters live in `~/Library/Application Support/gramps/gramps60/custom_filters.xml`
+Saved custom filters live in `~/Library/Application Support/gramps/gramps6N/custom_filters.xml`
+(`gramps60`, `gramps61`, … after the installed version)
 (`gramps.gen.filters.CustomFilters.get_filters("Person")`).
 
 ## Relationships

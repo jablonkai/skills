@@ -3,7 +3,7 @@ name: gramps
 description: 'Work with Gramps genealogy family trees headless on macOS through the Gramps CLI and its Python API: import GEDCOM or Gramps XML into a tree, convert formats, back up and restore; run any Gramps report (ancestor and descendant reports and charts, family group sheets, fan charts, relationship graphs, narrated website) to PDF/ODT/HTML/SVG/PNG; query people, ancestors, descendants and how two people are related; audit data quality and find duplicates; add or bulk-edit people, families, events, places and sources with backup, dry run and read-back; merge duplicates; export a subset without living people to share. Use for "import this GEDCOM into Gramps", "ancestor chart PDF for my grandfather", "how are these two related", "who has no birth date", "add my great-grandparents", "export my tree without living people", family tree, genealogy, .gramps, .ged. Not for online genealogy sites (FamilySearch, Ancestry, MyHeritage) or DNA analysis.'
 summary: "work with Gramps family trees headless — GEDCOM/Gramps XML import, export and backup, every Gramps report as PDF/ODT/HTML/SVG/PNG, ancestor, descendant and relationship queries, data-quality audits, people and family edits with dry run and read-back, duplicate merges, and privacy-filtered exports without living people"
 category: research
-compatibility: "Built for Gramps 6.0.8 (macOS app bundle, embedded Python 3.13, SQLite backend) on macOS."
+compatibility: "Built for Gramps 6.1.0-beta2 (macOS app bundle, embedded Python 3.14, SQLite backend) on macOS; earlier verified on 6.0.8, and run_script.sh installs its plugin for whichever 6.x is installed."
 risk: medium
 tags:
   - gramps
@@ -14,7 +14,7 @@ tags:
   - reports
 license: GPL-3.0-only
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   author: "Tamás Jablonkai"
 ---
 
@@ -31,7 +31,7 @@ Gramps is driven two ways, both headless and both one short process per call:
   so this is the only way to the API. Queries, edits, merges and filtered exports
   all go this way.
 
-Verified against **Gramps 6.0.8** (macOS app bundle) on macOS.
+Verified against **Gramps 6.1.0-beta2** (macOS app bundle) on macOS, earlier against 6.0.8.
 
 - [references/cli.md](references/cli.md): flags, file formats, tree management,
   every report with its centre option and formats, tools, exit-code traps. **Read it
@@ -105,7 +105,9 @@ bash $G report TREE navwebpage ~/Sites/family pid=I0044 living_people=0
 The format comes from the output extension. `report` fails (exit 1) when Gramps
 ignores an option, cannot find the centre person, or writes nothing: Gramps itself
 exits 0 in all three cases. Look up the person's Gramps ID first
-(`gramps_query.py find`); never guess it.
+(`gramps_query.py find`); never guess it. Gramps 6.1 gives new and GEDCOM-imported
+records five-digit IDs (`I00001`, `F00001`), while trees from older files keep theirs
+(`I0044`).
 
 Traps: `descend_chart` and `family_descend_chart` take a **family** ID in `pid`;
 `family_group` takes `family_id`; the meaning of `filter=N` differs per report
