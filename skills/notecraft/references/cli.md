@@ -1,0 +1,74 @@
+# notecraft-cli 0.0.42 reference
+
+There is no `--help` and no `help`; `notecraft-cli` alone prints the usage line. Only the
+`import` subcommands have `--help`.
+
+```text
+notecraft-cli commands | run ID key=value ... | tree | check NOTEBOOK | search TEXT | sample
+            | open PATH [--connect PORT] | import onenote [SOURCE] | import joplin SOURCE.jex
+            | import obsidian VAULT | mcp [--connect PORT]        (add --notebooks FOLDER)
+```
+
+| Subcommand | Does |
+|---|---|
+| `commands` | the registry as text: id, label, indented params (~17 KB; use `nc_commands.py`) |
+| `run ID k=v …` | one engine command; values with spaces need shell quotes (`body="…"`, `$'…\n…'` for newlines) |
+| `tree` | every notebook, indented: `Title  [kind, md\|html]  path`. Ignores a PATH argument |
+| `check NB` | `notebook.check`: `checked N nodes, 0 problems` |
+| `search TEXT` | page title + absolute path + a lower-cased snippet |
+| `sample` | writes demo notebooks (Archive, My Notebook) into `--notebooks` |
+| `open PATH` | shows a page in a window; needs the app binary beside the CLI (`/Applications/NoteCraft.app/Contents/MacOS/`) or `--connect PORT` |
+| `import …` | see below |
+| `mcp` | stdio MCP server over `--notebooks` (what `nc_session.py` drives) |
+
+`--notebooks DIR` can go before or after the subcommand. `NOTECRAFT_NOTEBOOKS=DIR` does the
+same. Neither given: `~/Documents/NoteCraft`, the person's own notes. Settings live in
+`$XDG_CONFIG_HOME/notecraft/settings.toml` (default `~/.config/notecraft/`), or the file
+`NOTECRAFT_SETTINGS` names; set `XDG_CONFIG_HOME` to a scratch folder in tests so the
+person's recent-notebook list and default format are not touched.
+
+`run` exit codes: 0 ok, 1 with `error: …` on stderr. Outputs are plain: `node.create` and
+`notebook.create` print the absolute folder made, `page.save` the saved timestamp,
+`page.load` a header line `cmgfm page "Title" (N characters)` then the body.
+
+## Imports
+
+All three read the source only and write into `--to FOLDER` (default `--notebooks`), and
+all take `--format html|cmgfm` (default **html**: pass `cmgfm` for Markdown pages),
+`--existing skip|keep|replace` (default skip), `--only WORD` (repeatable) and `--dry-run`.
+
+- `import obsidian VAULT [--notebook NAME]`: one notebook named after the folder; a folder
+  of notes → section, of folders → section group; notes beside subfolders go in a section
+  **Notes**. `[[Wikilinks]]` become page links, embeds are copied into `assets/`; front
+  matter and `%%comments%%` are dropped; `.obsidian`, `.trash` skipped.
+- `import joplin SOURCE.jex [--notebook NAME]`: top-level Joplin notebooks → notebooks,
+  resources → `assets/`.
+- `import onenote [SOURCE] [--all-versions]`: a folder of `.one` files (searched all the
+  way down), one `.one`, or a `.onepkg`. OneNote 2016-style files only; on macOS SOURCE
+  is required.
+
+The importer prints `notebooks made / sections / pages`, then `pictures / attached files /
+links between pages`: compare them with the source count.
+
+## Folder format
+
+```text
+<notebooks>/<notebook>/_node.toml         kind, title, id, format, created
+            <section-group>/_node.toml    kind, title, id, order
+              <section>/_node.toml
+                <page>/index.md | index.html   + assets/  + subpage folders
+```
+
+A Markdown page has YAML front matter (`id`, `title`, `order`, `created`, `updated`,
+`tags`, `authors`, `edited-by`); an HTML page carries them as
+`<meta name="notecraft:…">` in `<head>`. NoteCraft edits only the body. Folder names are
+lower-case slugs of the title (accents kept), max 64 chars; a repeated title gets `-2`.
+Order follows `order` (10, 20, …; `node.renumber` respaces them).
+
+## MCP tools (`notecraft-cli mcp`)
+
+`list_commands`, `execute {command, params}`, `tree {path}`, `search {query, limit}`,
+`read_page {path}`, `write_page {path, body}`, `new_notebook`, `new_node`, `check`, `open`,
+and window-only `inspect`, `close_dialog`, `screenshot` (need `--connect`). Resources:
+`notecraft://commands`, `notecraft://page/{path}`. Through `execute`, `page.load`,
+`notebook.check`, `backup.now`, `backup.list` and `export.prepare` answer in JSON.
