@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.68.0)
+# Command ids by task (pinned to 0.69.1)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.68.0, which
-has 1188 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.69.1, which
+has 1209 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed schema, where there is one;
@@ -30,6 +30,28 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.69.1:** the registry grew from 1188 to 1209 ids. The command bindings in the
+vendor's 0.68.0 and 0.69.1 Python wheels add 22 ids and remove none (`drawing.revision_table`
+is in the wheels but not the registry, which may explain the net 21). Every id this file and
+the scripts pin is still present. New options on pinned ids, all exercised:
+- `inspect.holes` `within?: {min:[x,y,z], max:[x,y,z]}` (world mm): only holes whose entry
+  point lies in the box are listed and counted; `outside_within` says how many were left out;
+- `inspect.interference` `limit?`: list only the largest N overlaps; `count` still counts
+  all of them and `omitted` plus `total_volume_mm3` are added (`limit: 0` lists none);
+- `timeline.reorder` / `timeline.reorder_many` `before?` / `after?` (a feature id or name)
+  instead of `position`, exactly one of the three; a move that would break a later feature
+  is still refused unless `allow_errors`.
+
+Also new, not exercised: `file.export_step` `named_selections?` (saved face-only selections
+as STEP names, flat file), the `screenshot` MCP tool's `fit?`. Added ids, look them up with
+`sc_commands.py --id ID` first: `body.mass` (leave a body out of the mass), `sketch.helix`,
+`solid.convert_blend` (fillet ↔ chamfer), `surface.tspline{,.merge,.move_points,.net,.split}`,
+`surface.edit_face`, `form.edit_face`, `form.prototype.{make_circular,pull}`,
+`browser.{show_all,swap_visibility,expand_visible}`, `drawing.parts_list.renumber` and
+`weld.{sequence,suppress,to_bodies}`, `weld.symbol.{delete,look,visibility}`. Mesh export can
+print an informational `face N: reaches the 25° asked …` line on stderr; it is not an error.
+The MCP tool list is unchanged.
 
 **Changed in 0.68.0:** the registry grew from 1181 to 1188 ids. The command bindings in the
 vendor's 0.67.0 and 0.68.0 Python wheels add 9 ids and remove none; they leave out 43
