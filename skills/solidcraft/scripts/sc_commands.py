@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Filtered lookup in SolidCraft's command registry (1209 commands in 0.69.1) and its bundled docs.
+"""Filtered lookup in SolidCraft's command registry (1223 commands in 0.70.0) and its bundled docs.
 
   sc_commands.py WORD…                 commands whose id or label contains every word
   sc_commands.py --prefix solid.       every command under a prefix
-  sc_commands.py --id solid.hole       one command spelled out: full params, typed schema if any
+  sc_commands.py --id solid.hole       one command spelled out: full params and typed signature
+  sc_commands.py --id solid.hole --schemas   the same with full input/output JSON Schemas
   sc_commands.py --doc                 SolidCraft's bundled agent docs, listed
   sc_commands.py --doc solidcraft-modeling[/reference.md]   one of them
 
@@ -26,6 +27,7 @@ def main():
     ap.add_argument("--prefix")
     ap.add_argument("--id")
     ap.add_argument("--doc", nargs="?", const="")
+    ap.add_argument("--schemas", action="store_true", help="with --id: add the full JSON Schemas")
     ap.add_argument("--limit", type=int, default=40)
     ap.add_argument("--width", type=int, default=220, help="cut lines after N chars (0: never)")
     a = ap.parse_args()
@@ -36,7 +38,8 @@ def main():
         try:
             with Session() as s:
                 if a.id:
-                    print(json.dumps(s.tool("describe_command", {"id": a.id}), indent=2, ensure_ascii=False))
+                    args = {"id": a.id, "schemas": True} if a.schemas else {"id": a.id}
+                    print(json.dumps(s.tool("describe_command", args), indent=2, ensure_ascii=False))
                 elif not a.doc:
                     for d in DOCS:
                         # an unknown file name is refused with the list of the skill's files

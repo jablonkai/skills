@@ -1,10 +1,11 @@
-# Command ids by task (pinned to 0.69.1)
+# Command ids by task (pinned to 0.70.0)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.69.1, which
-has 1209 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.70.0, which
+has 1223 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
-- `sc_commands.py --id ID` for the full text and the typed schema, where there is one;
+- `sc_commands.py --id ID` for the full text and the typed signature, `--schemas` for the
+  full JSON Schemas;
 - `sc_commands.py --doc solidcraft-modeling/reference.md` for worked shapes and traps.
 
 In the parameter shapes, `expr` means a number in mm, or text such as `"thickness"`,
@@ -30,6 +31,34 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.70.0:** the registry grew from 1209 to 1223 ids, diffed against the 0.69.1
+CLI's own registry: 14 added, none removed, and every id this file and the scripts pin is
+still present. Most changed signatures on pinned ids only spell out `name`, `body_name`
+and `body_names` in full. New options on pinned ids, exercised:
+- `solid.pattern.rectangular` / `solid.pattern.circular` `faces: [[x,y,z] | face names]`
+  with `body?`: repeat a pocket, hole or boss by its faces, cut from or joined to its body;
+- `timeline.rollback` `feature: id|name` (the marker goes right after it) instead of
+  `position`; `timeline.roll_to` takes one of the two as well;
+- `parameters.add` / `parameters.change` `value`, another name for `expression`.
+
+Also new, not exercised: `solid.rib` / `solid.web` `draft?` and `pull?` (the vendor notes
+a mirrored copy can taper the wrong way), `view.apply` `camera?: {eye, target, up?, fov?,
+roll?}`, `edit.restore_checkpoint` `expected_revision?`, `material.assign` /
+`appearance.assign` `entry` (a library entry), `file.export_step` with a component as
+root, `sketch.offset` `free_ends?`, `construct.plane.tangent` `point?`,
+`assembly.constraint.create` `center_faces?`. Added ids, look them up with
+`sc_commands.py --id ID` first: `solid.solid_sweep` (carry a body along a path and keep,
+join or cut what it passes through; the vendor notes a swept ring can lose volume, so
+check it), `surface.from_net`, `form.extrude`, `inspect.distance_to_body`,
+`timeline.use_rebuilt`, `view.quick_measure`, `view.wireframe`,
+`drawing.dimension.{attach,snaps}`, `drawing.dimension_spacing.set` and
+`library.entry.{favorite,picks,status,update}`.
+
+Behaviour changes in the release notes that touch this skill: a fillet that would swallow
+a hole or boss it cannot keep is now refused, naming where it is (0.69 could drop it
+silently); a `Reduce` fillet can now come out larger; designs saved by 0.69 with more than
+about 14 MB of design text don't open. All six recipes rebuilt to the same volumes.
 
 **Changed in 0.69.1:** the registry grew from 1188 to 1209 ids. The command bindings in the
 vendor's 0.68.0 and 0.69.1 Python wheels add 22 ids and remove none (`drawing.revision_table`

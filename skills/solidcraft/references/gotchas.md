@@ -1,4 +1,4 @@
-# Gotchas (SolidCraft 0.69.1)
+# Gotchas (SolidCraft 0.70.0)
 
 ## Silent failures
 
@@ -39,9 +39,13 @@
   so the volume differs from older releases (r4 on a 2 mm thick plate: 1519.4 against 1476.5 mm³).
   Pass `overflow: "roll_past"` for the old shape; a fillet in a design saved before 0.62.0 keeps
   rolling past when it rebuilds.
+- **A fillet that would swallow a hole or boss is refused since 0.70.0**, and the message
+  says where that hole or boss is; 0.69 could drop it without a word. Use a smaller radius
+  or move the feature. A `Reduce` fillet can now come out larger than before; if a later
+  `solid.offset_face` or `solid.shell` then fails, try a smaller radius.
 - **A primitive cut against curved faces** (`solid.box`/`solid.cylinder` with
   `operation: cut`) can fail with `planar faces only`, according to the vendor's
-  modeling reference. In 0.69.1 a box through a cylinder, a cylinder through a sphere
+  modeling reference. In 0.70.0 a box through a cylinder, a cylinder through a sphere
   and a slot through a fillet all cut correctly, so try the primitive first; if that
   error appears, use a sketch profile and an extrude cut instead.
 - **A plain number in a sketch doesn't follow parameters.** Drive positions with
@@ -85,6 +89,6 @@
   `--in`, and refuses `--connect` (`exec doesn't take --connect`; earlier releases
   ignored the flag silently).
 - **The CLI on PATH may be older than the app** (0.22.1 against 0.25.0 once, 0.57.0
-  against 0.58.0 later; matching from 0.59.0 to 0.69.1). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
+  against 0.58.0 later; matching from 0.59.0 to 0.70.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
   designs saved by the newer app (`format 41; reads up to 36`). Use the app's copy,
   which `sclib.cli()` picks.
