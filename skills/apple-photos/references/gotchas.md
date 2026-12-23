@@ -16,9 +16,9 @@ rechecked on 0.78.3, unless noted.
   Error -1743 means it was denied.
 - `open -a Photos some-folder` doesn't open a library: Photos shows it as an **import
   source**. Only a real `.photoslibrary` bundle switches libraries.
-- Shared albums on macOS 26 and later need osxphotos 0.77.2+, and libraries touched by
-  macOS 27.3 need 0.78.1+ (older versions fail with `no such table: Z_34ASSETS`). Fix
-  both with `uv tool upgrade osxphotos`.
+- Current Photos libraries need osxphotos 0.78.1+ (older versions fail with `no such
+  table: Z_34ASSETS`), and shared albums need at least 0.77.2. Fix both with
+  `uv tool upgrade osxphotos`.
 
 ## Querying
 
