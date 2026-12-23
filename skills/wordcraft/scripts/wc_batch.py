@@ -23,8 +23,8 @@ from wclib import inspect, pdf_pages, refuse_existing, run_cli, run_script  # no
 READABLE = (".docx", ".doc", ".odt", ".rtf", ".html", ".htm", ".md", ".markdown", ".tex", ".txt",
             ".json", ".xml")
 
-# references.toc at the very start leaves an empty heading-styled paragraph above the
-# TOC, and deleting it merges the TOC heading away; so open a Normal paragraph first.
+# Older versions left an empty heading-styled paragraph above a TOC inserted at the very
+# start (gone by 0.21.0). Opening a Normal paragraph first is clean on every version.
 TOC_PREFIX = ["caret.docStart", "text.newParagraph", "caret.up",
               {"command": "para.style", "params": {"style": "Normal"}}]
 

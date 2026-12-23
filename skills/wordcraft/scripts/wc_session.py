@@ -18,7 +18,7 @@ STEPS is a JSON list; each step is one of
 
 Each step prints one JSON line; a failed step stops the run with exit 1. Headless file
 access is confined to the roots (default: the current directory). The session is always
-headless (`mcp --headless`), even when ArtCraft Launcher AI agents is on. --connect is kept
+headless (`mcp --headless`), even when the app lets AI agents use its window. --connect is kept
 for old callers and fails: wordcraft-cli refused it in 0.20.0-0.20.1 and ignores it since 0.20.2.
 """
 import argparse

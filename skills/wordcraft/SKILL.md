@@ -3,22 +3,22 @@ name: wordcraft
 description: 'Automate WordCraft, the Word-style word processor, headless with wordcraft-cli: fill .docx templates and {{placeholders}} (headers and footers too) without losing formatting, build documents from Markdown or an outline with heading styles, tables and an updated table of contents, add tracked changes and comments by a named author, export markup PDFs, refresh fields, mail-merge from CSV, and convert docx/doc/odt/rtf/html/md to docx/pdf one file or a folder at a time, checked by inspect read-back and a page render. Use when the user mentions WordCraft or wordcraft-cli, or wants a Word document filled, reviewed, built or converted with it: "fill this docx template with WordCraft", "add my edits as tracked changes by Legal", "turn these markdown notes into docx with a TOC", "refresh the TOC". Not for Apple Pages (pages), headless LibreOffice/soffice (libreoffice), python-docx/OOXML code without WordCraft (docx), extracting documents to Markdown (markitdown), e-books (calibre) or PDF merge/split (pdf).'
 summary: "automate WordCraft with wordcraft-cli — docx template fill with formatting kept (headers and footers too), documents from Markdown with heading styles, tables and an updated TOC, tracked changes and comments by a named author, markup PDFs, docx/odt/rtf/html/md/pdf conversion and folder batches, inspect read-back verified"
 category: office
-compatibility: "Built for WordCraft 0.21.0 and wordcraft-cli 0.21.0 (mcp --connect ignored since 0.20.2 and announced for removal in the next release; the live app is reached through ArtCraft Launcher AI agents instead, not verified by this skill); helper scripts need Python 3.9+. Pre-1.0, so command ids may change."
+compatibility: "Built for WordCraft 0.22.0 and wordcraft-cli 0.22.0 (mcp --connect ignored since 0.20.2 and announced for removal in the next release; the live app is reached through File › Options › Agents instead, not verified by this skill); helper scripts need Python 3.9+. Pre-1.0, so command ids may change."
 risk: medium
 tags: [wordcraft, word, docx, templates, tracked-changes, comments, toc, markdown, conversion, headless]
 license: GPL-3.0-only
 metadata:
-  version: "1.5.0"
+  version: "1.6.0"
   author: "Tamás Jablonkai"
 ---
 
 # WordCraft via wordcraft-cli
 
 WordCraft is a Word-style word processor. Every ribbon button, dialog and keystroke is a
-command in one registry: 685 of them in 0.21.0. The same commands run headless from
+command in one registry: 686 of them in 0.22.0. The same commands run headless from
 `wordcraft-cli`, in a headless MCP session, and in the desktop app. This skill works
 **headless by default**, so no window opens, and checks every result by reading the
-document back. It is verified against **WordCraft 0.21.0 / wordcraft-cli 0.21.0**. The
+document back. It is verified against **WordCraft 0.22.0 / wordcraft-cli 0.22.0**. The
 software is pre-1.0: when a pinned id fails, look it up rather than guess.
 
 ```sh
@@ -27,8 +27,8 @@ wordcraft-cli --version
 export WORDCRAFT_REGION=en-US   # paper size otherwise follows the locale (A4 vs Letter)
 ```
 
-`wordcraft-cli <subcommand> --help` only prints the global help, and there is no
-`describe`: look commands up with `wc_commands.py`.
+`wordcraft-cli <subcommand> --help` lists that subcommand's flags (since 0.22.0), but not the
+registry commands, and there is no `describe`: look those up with `wc_commands.py`.
 
 ## Pick the route
 
@@ -39,7 +39,7 @@ export WORDCRAFT_REGION=en-US   # paper size otherwise follows the locale (A4 vs
 | Convert one file, refresh fields, print markup | `wordcraft-cli convert IN OUT [--update-fields] [--markup]` |
 | Edit a document: tracked changes, comments, styles, tables, TOC | `wordcraft-cli run --script steps.json --author NAME` |
 | Steps that need a read mid-way (comment ids, positions) | `scripts/wc_session.py steps.json` |
-| Work in the open app the user is looking at | Not through the scripts. Since 0.20.2 `wordcraft-cli mcp` without `--headless` drives the open window when the person has turned on ArtCraft Launcher › Settings › AI agents (see [security.md](references/security.md)); the skill stays headless and shows rendered pages |
+| Work in the open app the user is looking at | Not through the scripts. Since 0.20.2 `wordcraft-cli mcp` without `--headless` can drive the open window when the person has turned on File › Options › Agents (see [security.md](references/security.md)); the skill stays headless and shows rendered pages |
 | Check the result | `scripts/wc_verify.py doc OUT.docx`, `wordcraft-cli render OUT.docx p1.png --page 1` |
 
 ## Scripts
@@ -60,7 +60,7 @@ a full `--help`. All refuse to overwrite without `--overwrite` and never write a
   script then exits 1 with the CLI's reason.
 - **`wc_live.py start|status|stop`**: launches a separate app instance with its
   authenticated control port, and quits only that instance. Kept for when the CLI
-  bridge returns; from 0.20.0 to 0.21.0 nothing can drive that instance.
+  bridge returns; from 0.20.0 to 0.22.0 nothing can drive that instance.
 - **`wc_verify.py`**: `doc` (blocks, styles, tables, headers and footers, placeholders
   left, revisions and comments **with their authors**, TOC entries; `--author`,
   `--style`, `--no-placeholders` turn it into a check), `files`, `hash`.
@@ -81,7 +81,7 @@ a full `--help`. All refuse to overwrite without `--overwrite` and never write a
    `render` takes documents, not PDFs; to see comments and revision marks, use
    `wordcraft-cli convert OUT.docx /tmp/markup.png --markup` (page 1 with the margin).
    For deliverable PDFs add `--strict` to `convert`/`render`: it writes nothing and exits
-   3 if a glyph can't be drawn or a picture is missing (JSON report on stderr).
+   1 (3 up to 0.21.0) if a glyph can't be drawn or a picture is missing (JSON report on stderr).
 6. **Report** paths, page counts and what the read-back confirmed.
 
 ## `run --script`: the main edit tool
@@ -113,8 +113,10 @@ writes both, after any script saves.
 - **`^` codes in replacement text are live** by default: `^p` breaks the paragraph,
   `^&` re-inserts the match, and straight quotes turn curly. Pass `"special": false` for
   literal values.
-- **TOC at `caret.docStart`** leaves an empty heading-styled paragraph above it
-  (deleting it broke the TOC up to 0.16.0). Open a Normal paragraph first (see recipes).
+- **Don't "clean up" above a TOC**: `references.toc` at `caret.docStart` leaves nothing
+  above it, so a following `text.delete` eats the "C" of "Contents".
+- **`template` takes a built-in name only** since 0.22.0 (`blank`, `letter`, …); a .dotx path
+  is an error. Start from a file with `file.newFromTemplate {"path"}`.
 - **A TOC or other field is empty or stale until updated**: `references.updateFields {"all": true}`
   in the script, or `convert --update-fields` (it also picks up headings added later).
 - **Markup PDFs**: `convert IN out.pdf --markup` (or `file.printMarkup` before saving);
@@ -128,7 +130,7 @@ More, with fixes: [gotchas.md](references/gotchas.md).
 
 - [cli.md](references/cli.md): subcommands, flags, the script schema, formats, `inspect`
   JSON, MCP tools.
-- [commands.md](references/commands.md): pinned 0.21.0 command ids by task.
+- [commands.md](references/commands.md): pinned 0.22.0 command ids by task.
 - [recipes.md](references/recipes.md): template fill, review pass, Markdown with TOC,
   folder conversion, mail merge, styles, tables, headers and footers.
 - [gotchas.md](references/gotchas.md): every trap found while building this skill.
