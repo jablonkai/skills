@@ -99,14 +99,23 @@ fi
 # resolve is only a warning to Godot, but the node is gone, so count it as an error.
 error_re='^(SCRIPT ERROR|USER SCRIPT ERROR|ERROR|USER ERROR|Parse Error|GD-CHECK FAIL|TIMEOUT|WARNING: Parent path .* has vanished)'
 warning_re='^(WARNING|USER WARNING)'
-errors=$(grep -cE "$error_re" "$log" || true)
+# The import, check and run steps each report the same broken script, so show an error
+# with the same text and location once. Up to 3 detail lines follow each error.
+error_blocks=$(awk -v re="$error_re" '
+  function flush() { if (block != "" && !(key in seen)) { seen[key] = 1; printf "%s", block } block = "" }
+  $0 ~ re { flush(); key = $0; block = $0 "\n"; left = 3; next }
+  left > 0 && /^## / { left = 0 }
+  left > 0 && NF { if (left == 3) key = key $0; block = block $0 "\n" }
+  left > 0 { left-- }
+  END { flush() }' "$log")
+errors=$(grep -cE "$error_re" <<<"$error_blocks" || true)
 warnings=$(grep -E "$warning_re" "$log" | grep -cvE "$error_re" || true)
 
 # Step headers, the parse-check summary, and what a test script prints as TEST/PASS/FAIL.
 grep -E '^(## |GD-CHECK [0-9]|TEST|PASS|FAIL)' "$log" || true
 if [[ $errors -gt 0 ]]; then
   echo "--- errors ---"
-  grep -A3 -E "$error_re" "$log" | grep -vE '^\s*$' | head -n 60
+  head -n 60 <<<"$error_blocks"
 fi
 if [[ $warnings -gt 0 ]]; then
   echo "--- warnings ---"

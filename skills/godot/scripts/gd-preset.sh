@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Add a complete export preset to export_presets.cfg (created if missing), in the
-# form Godot 4.7 accepts without "Couldn't find the given section" errors.
+# form Godot 4 accepts without "Couldn't find the given section" errors.
 #
 #   bash gd-preset.sh PROJECT_DIR web|macos|windows|linux [options]
 #
