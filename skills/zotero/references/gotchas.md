@@ -21,6 +21,12 @@
 - **Default quick search misses tags and abstracts.** `q=` without `qmode=everything`
   only looks at title, creators and year. A topic search that skips `--everything`
   and `--tag` finds a fraction of the relevant items.
+- **Search-bar syntax doesn't work over the API.** Zotero 11's search bar understands
+  `by:lecun`, `year:2015` or `creator is lecun`; the API's `q=` treats them as literal
+  text and returns an empty list with no error. Don't read that as "not in the library".
+- **ISBNs can't be found reliably by quick search.** Zotero stores them hyphenated
+  (`978-0-262-04630-5`), and `q=9780262046305` doesn't match that. `add` compares
+  normalised ISBNs instead.
 - **`--everything` over-matches.** It also hits notes, abstracts and full-text PDFs,
   so a single word can pull in unrelated items. Judge each hit.
 - **Collections don't include subcollections** in the API. Use `-r`.

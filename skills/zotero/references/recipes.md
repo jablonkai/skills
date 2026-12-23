@@ -45,6 +45,29 @@ Z search --tag pruning
 4. Present a table: authors, year, title, venue (journal or proceedings), item type,
    collection, key. Say how many items you searched and how you matched them.
 
+## Search by creator, date or other fields
+
+For a small result set, run `Z search` and filter the rows' `creators` and `year`. For
+real conditions, let Zotero run a temporary saved search. It makes two writes, so it
+needs a key granted with *Always Allow*. The search shows up briefly in the user's
+sidebar until `finally` removes it:
+
+```bash
+python3 - <<'EOF'
+import sys; sys.path.insert(0, "scripts")
+from zotero import Zotero
+z = Zotero(need_key=True)
+key = z.write("POST", "/searches", [{"name": "tmp-skill-search", "conditions": [
+    {"condition": "creator", "operator": "contains", "value": "hinton"},
+    {"condition": "date", "operator": "isAfter", "value": "2016"}]}])["success"]["0"]
+try:
+    for it in z.get_json("/searches/%s/items" % key):
+        print(it["key"], it["data"].get("date"), it["data"].get("title"))
+finally:
+    z.write("DELETE", "/searches/" + key, None, z.get_json("/searches/" + key)["version"])
+EOF
+```
+
 ## Reading list from DOIs
 
 ```bash
