@@ -1,21 +1,32 @@
-# wordcraft-cli reference (0.21.0)
+# wordcraft-cli reference (0.22.0)
 
-All behaviour below was verified against wordcraft-cli 0.21.0 on macOS. `-h` on any
-subcommand prints this same global help; there is no per-command help and no `describe`.
+All behaviour below was verified against wordcraft-cli 0.22.0 on macOS. Since 0.22.0
+`<subcommand> --help` prints that subcommand's own flags. There is still no `describe` for
+registry commands: use `scripts/wc_commands.py`.
+
+## Exit codes (changed in 0.22.0)
+
+| Code | Meaning |
+|---|---|
+| 0 | success; `validate`: PASS |
+| 1 | the command failed: unknown id, bad command params, missing file, a `--strict` refusal (3 up to 0.21.0), `validate` FAIL or INCOMPLETE (2 and 3 up to 0.21.0) |
+| 2 | usage error: unknown flag, `--page 0`, `--cmd` params that aren't a JSON object, unknown template name, `convert --strict` to something other than pdf/png, `mcp` without both roots, no arguments |
+
+Errors read `error: …` on stderr (`wordcraft-cli: …` up to 0.21.0); `wrote PATH` goes to stdout.
 
 ## Subcommands
 
 | Command | What it does |
 |---|---|
-| `convert IN OUT [--markup] [--update-fields] [--strict] [--format wordml2003\|flatopc]` | Format conversion by extension. `--update-fields` refreshes unlocked fields first. `--markup` adds comments beside each page and revision marks in pdf/png, or a comment list in html/md/txt. `--strict` (pdf/png output only, 0.19.0+) writes nothing and exits 3 if a character can't be drawn or a picture is missing or undecodable; the report is one JSON line on stderr |
+| `convert IN OUT [--markup] [--update-fields] [--strict] [--format wordml2003\|flatopc]` | Format conversion by extension. `--update-fields` refreshes unlocked fields first. `--markup` adds comments beside each page and revision marks in pdf/png, or a comment list in html/md/txt. `--strict` (pdf/png output only, 0.19.0+) writes nothing and exits 1 if a character can't be drawn or a picture is missing or undecodable; the report is one JSON line on stderr |
 | `info FILE` | JSON: pages, words, paragraphs, sections, comments, trackChanges, properties |
-| `text FILE` | Plain body text. Tracked deletions are left out; headers and footers are not included |
+| `text FILE [--include-stories]` | Plain body text. Tracked deletions are left out. `--include-stories` (0.22.0+) adds headers, footers and comments under `[header 2]`, `[footer 3]`, `[comment 0]` labels |
 | `inspect FILE` | Structure JSON (below) |
 | `render FILE OUT.png [--page N] [--scale S] [--strict]` | One page to PNG. Pages are 1-based; scale is px per pt (default 2). `--strict` as for `convert` |
-| `run [--file F \| --template T] [--script FILE\|-] --cmd 'id={json}' … [--save OUT …] [--page N] [--scale S] [--print] [--author NAME]` | Runs commands headless, then saves. `--save` repeats (0.20.0+). `--print` prints each command's result. A PNG save uses `--page` (default 1) and `--scale` (default 2) |
-| `commands [--json]` | The registry (685 ids in 0.21.0). Filter it with `scripts/wc_commands.py` |
+| `run [--file F \| --template NAME] [--script FILE\|-] --cmd 'id={json}' … [--save OUT …] [--page N] [--scale S] [--print] [--author NAME]` | Runs commands headless, then saves. `--save` repeats (0.20.0+). `--print` prints each command's result. A PNG save uses `--page` (default 1) and `--scale` (default 2) |
+| `commands [--json]` | The registry (686 ids in 0.22.0). Filter it with `scripts/wc_commands.py` |
 | `parity [--markdown]` | Feature-catalogue coverage |
-| `validate FILE [--json]` | Structural integrity check of a .docx package. Exit 0 pass, 1 fail, 2 incomplete, 3 usage/IO. `--json` gives `verdict`, `findings`, `checks_run` |
+| `validate FILE [--json]` | Structural integrity check of a .docx package. Exit 0 for PASS, 1 for anything else (read `verdict` to tell FAIL from INCOMPLETE). `--json` gives `verdict`, `findings`, `checks_run` |
 | `mcp --automation-read-root DIR --automation-write-root DIR [--author NAME]` | MCP server on stdio with a headless session. Both roots are required since 0.20.0 (also with `--headless`); `--connect HOST:PORT` is ignored (see below) |
 | `zotero <command> FILE …` | Zotero citation commands (needs Zotero running) |
 
@@ -36,16 +47,17 @@ Password-protected files take `--password-file PATH` or `WORDCRAFT_PASSWORD`. A
 - `--script FILE` runs first, then any `--cmd`:
 
 ```json
-{"file": "in.docx",            // or "template": "t.dotx" (new untitled doc from it); neither = blank
+{"file": "in.docx",            // or "template": "report" (built-in name); neither = blank
  "commands": [{"command": "id", "params": {}}, "id-without-params"],
  "save": ["out.docx", "out.pdf"]}
 ```
 
-- Relative `file`/`template`/`save` paths in the script resolve against the script file's folder. With `--script -` (stdin), use absolute paths.
+- `template` and `--template` take only `blank`, `sample`, `letter`, `resume` or `report` since 0.22.0; a file path, accepted up to 0.21.0, is a usage error. For a .dotx/.docx template, make the first command `file.newFromTemplate {"path"}` (relative to the cwd), or use `file` and save elsewhere.
+- Relative `file`/`save` paths in the script resolve against the script file's folder. With `--script -` (stdin), use absolute paths.
 - Paths **inside command params** (`mailings.recipients {"path"}`, `mailings.finish {"path"}`, `file.open {"path"}`, …) resolve against the shell's cwd, not the script's folder: run from that folder or pass absolute paths.
 - `--author NAME` sets the author of new tracked changes and comments. Without it they are "WordCraft User". The `file.setAuthor` command does the same.
 - `file.new` and `file.open` open another document and make it the active one; later commands and the `save` list act on the active document. `view.switchWindows` lists the open documents and, with `{"id": N}`, activates one.
-- An unknown id stops the run with exit 1: `wordcraft-cli: font.bold: unknown command `font.bold``.
+- An unknown id stops the run with exit 1: ``error: font.bold: unknown command `font.bold` ``.
 
 ## `inspect` JSON
 
@@ -94,5 +106,5 @@ header part 1. Story-scoped commands (`references.updateFields` without `all`, a
 - File access is confined to `--automation-read-root` / `--automation-write-root`. Since 0.20.0 both must be given, or `mcp` exits at once (`give both --automation-read-root DIR and --automation-write-root DIR`); the same folder may be both. A path outside a root is refused with `automation path rejected`.
 - `scripts/wc_session.py` is a ready client.
 - Since 0.20.2 a session can hold several documents: `new_document` / `open_document` open another beside the first, `list_documents` lists them, and `doc: ID` on `execute`, `batch`, `type_text`, `select_text`, `get_text`, `inspect_document`, … targets one. `file.closeDocument {"id"?, "force"?}` closes one (unsaved changes are an error without `force`).
-- **Open-app route (0.20.2+):** plain `mcp` drives the open WordCraft window while the person has turned on ArtCraft Launcher › Settings › AI agents, working in the app's agent folder (File › Options › Agents); `--when-closed launch|headless|error` decides what happens while the app is closed. `--headless` forces a headless session whatever that setting says, so `wclib.Session` always passes it. Not verified here (re-checked on 0.21.0: the setting was off, and plain `mcp` then behaves as headless, roots required).
-- `--connect HOST:PORT` is deprecated and ignored since 0.20.2: it prints a warning and the address is not used; 0.21.0 warns that it "will be removed in the next release", so expect a usage error after that. 0.20.0 and 0.20.1 refused it; up to 0.19.1 it bridged to an app started with `--control`.
+- **Open-app route (0.22.0+):** plain `mcp` drives the open WordCraft window while the person has turned on File › Options › Agents › Let AI agents use this window (off by default) **and** both roots are the window's agent folders (`Documents/ArtCraft/Agents/WordCraft` by default); otherwise it is a headless session in the roots. In 0.20.2 and 0.21.0 the switch was ArtCraft Launcher › Settings › AI agents. `--when-closed launch|headless|error` decides what happens while the app is closed. `--headless` forces a headless session whatever that setting says, so `wclib.Session` always passes it. Not verified here: the switch is the person's to turn on.
+- `--connect HOST:PORT` is deprecated and ignored since 0.20.2: it prints a warning and the address is not used; since 0.21.0 the warning says it "will be removed in the next release" (0.22.0 still accepts it), so expect a usage error later. 0.20.0 and 0.20.1 refused it; up to 0.19.1 it bridged to an app started with `--control`.

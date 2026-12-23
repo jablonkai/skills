@@ -4,9 +4,9 @@
     wc_fill.py TEMPLATE DATA.json OUT.docx [OUT.pdf …] [--allow-missing] [--overwrite]
 
 DATA is a flat JSON object {"name": "value", …}; each {{name}} is replaced with its value.
-Replaces in the body, table cells, and every header, footer, footnote and text box (a
-plain edit.replaceAll reaches only the story the caret is in, so headers and footers keep
-their placeholders). Values are literal: ^p, ^t, ^& in a value are not expanded. A
+Replaces in the body, table cells, and every header, footer, footnote and text box (up
+to 0.20.1 a plain edit.replaceAll reaches only the story the caret is in, so headers and
+footers keep their placeholders). Values are literal: ^p, ^t, ^& in a value are not expanded. A
 placeholder split across differently formatted runs is still found, and the replacement
 takes the formatting of the placeholder's first character.
 

@@ -1,4 +1,4 @@
-# Recipes (verified with WordCraft 0.21.0)
+# Recipes (verified with WordCraft 0.22.0)
 
 `S=<skill>/scripts`. Set `export WORDCRAFT_REGION=en-US` (or the user's region) so the
 paper size doesn't depend on the machine.
@@ -77,7 +77,7 @@ It runs one script per file:
 ```
 
 - The result is TOCHeading "Contents", then TOC1/TOC2 entries, then one empty Normal paragraph, then the first Heading1.
-- The empty paragraph sits *between* the TOC and the content, which is harmless. Don't try to delete the paragraph *above* the TOC (see gotchas).
+- The empty paragraph sits *between* the TOC and the content, which is harmless. There is nothing *above* the TOC to delete (see gotchas).
 - `"title"` renames "Contents".
 
 ## Convert a folder
@@ -134,7 +134,7 @@ python3 $S/wc_batch.py reports/ refreshed/ --to docx --update-fields
 
 `mcp --connect` was refused in 0.20.0 and 0.20.1 and is ignored since 0.20.2, so this
 recipe last worked on 0.19.1. Since 0.20.2 the open window is reached by plain
-`wordcraft-cli mcp` once the person turns on ArtCraft Launcher › Settings › AI agents
+`wordcraft-cli mcp` once the person turns on File › Options › Agents › Let AI agents use this window
 (see [cli.md](cli.md#mcp-server-wordcraft-cli-mcp)); the skill's scripts don't use that
 route. Work headless and show the user rendered pages.
 

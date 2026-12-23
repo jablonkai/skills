@@ -1,4 +1,4 @@
-# Gotchas (WordCraft 0.21.0)
+# Gotchas (WordCraft 0.22.0)
 
 Each of these was hit while building or testing this skill. Most fail **silently**: the
 command succeeds and the document is wrong.
@@ -35,16 +35,16 @@ command succeeds and the document is wrong.
   inside the braces. `wc_fill.py` sorts by length.
 
 ## Table of contents and fields
-- **`references.toc` at `caret.docStart` leaves an empty Heading1-styled paragraph
-  above the TOC.** A Heading1 with no text can still show in navigation.
-- **Deleting that paragraph (`caret.docStart` + `text.delete`)** broke the TOC up to
-  0.16.0 (the heading merged into Heading1 and "Contents" listed itself). Since 0.17.0 the
-  TOC survives the delete and a field update, but the Normal-paragraph route below is
-  still the one verified end to end. Open a Normal paragraph first: `caret.docStart`,
-  `text.newParagraph`, `caret.up`, `para.style Normal`, then `references.toc`.
+- **`references.toc` at `caret.docStart` puts the TOC cleanly at the top** (checked on 0.21.0
+  and 0.22.0, with a heading or body text first). Older versions left an empty
+  heading-styled paragraph above it. Don't carry over the old cleanup: `caret.docStart` +
+  `text.delete` now deletes the "C" of "Contents".
+- `wc_batch.py --toc` still opens a Normal paragraph first (`caret.docStart`,
+  `text.newParagraph`, `caret.up`, `para.style Normal`, then `references.toc`). That works on
+  every version and leaves one empty Normal paragraph between the TOC and the content.
 - A TOC after edits needs `references.updateFields {"all": true}` (or
   `convert --update-fields`). Otherwise it shows stale entries: `references.toc` lists the headings that exist when
-  it is inserted, and a TOC inserted before any heading shows only "Contents". In
+  it is inserted, and a TOC inserted before any heading shows only "Contents". Since
   0.21.0 `updateFields {"all": true}` (and `convert --update-fields`) then adds headings
   written later and fills a TOC inserted first. `updateFields`
   without `all` updates only the caret's story.
@@ -72,9 +72,16 @@ command succeeds and the document is wrong.
 - Ids are not always the obvious ones: `format.bold` (not `font.bold`),
   `para.style {"style": "Heading 1"}`. An unknown id stops `run` with
   ``unknown command `x` ``. Check with `wc_commands.py`.
-- `wordcraft-cli <sub> --help` prints the global help only. Command params are in the
+- `wordcraft-cli <sub> --help` lists CLI flags only. Command params are in the
   registry (`wc_commands.py --id ID`), not in the CLI help.
 - Run offsets in `inspect` are UTF-8 **bytes**: `€` counts as 3.
+- **Misspelt keys are only partly caught.** Since 0.22.0 `edit.replaceAll` rejects an
+  unknown option, and `--cmd` rejects params that aren't a JSON object. A wrong key on a
+  script step (`"parms"`) is still ignored, and the command runs with its defaults.
+- **Scripts that test exit codes need updating for 0.22.0**: a `--strict` refusal is 1, not
+  3, and `validate` no longer uses 2 or 3 for its verdict (see [cli.md](cli.md)).
+- **`"template": "t.dotx"` stopped working in 0.22.0** (``unknown template `t.dotx` ``, exit
+  2): only built-in names are accepted. Use `file.newFromTemplate {"path"}` as the first command.
 
 ## Environment
 - Paper size follows the locale (A4 vs Letter), and so do page counts. Set

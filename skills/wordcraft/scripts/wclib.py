@@ -13,7 +13,7 @@ import sys
 import tempfile
 import zipfile
 
-PINNED_VERSION = "0.21.0"
+PINNED_VERSION = "0.22.0"
 PLACEHOLDER = re.compile(r"\{\{\s*([^{}]+?)\s*\}\}")
 
 
@@ -149,8 +149,8 @@ class Session:
             # session the caller did not ask for. Fail with the reason instead.
             raise ToolError("--connect no longer reaches the app (refused in wordcraft-cli 0.20.0-0.20.1, "
                             "ignored since 0.20.2): the open window is driven by plain `wordcraft-cli mcp` "
-                            "while ArtCraft Launcher > Settings > AI agents is on. Work headless instead.")
-        # --headless: never the open window, even when AI agents is on in the launcher.
+                            "while File > Options > Agents > Let AI agents use this window is on. Work headless instead.")
+        # --headless: never the open window, even when the app lets AI agents use it.
         args = [cli(), "mcp", "--headless",
                 "--automation-read-root", os.path.realpath(read_root or os.getcwd()),
                 "--automation-write-root", os.path.realpath(write_root or read_root or os.getcwd())]
