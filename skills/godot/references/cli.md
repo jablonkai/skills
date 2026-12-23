@@ -21,11 +21,12 @@ export), and the others run the project.
 | `--minimized` | start the window minimized | Movie Maker still renders frames |
 | `--export-release PRESET OUT` *editor* | export with a preset from `export_presets.cfg` | needs export templates; exit 1 on failure; `OUT` is relative to the **project folder**, not the cwd, and its directory must exist |
 | `--export-debug PRESET OUT` *editor* | debug export | same; like `--export-pack`, implies `--import` |
-| `--export-pack PRESET OUT` *editor* | data only, `.pck` or `.zip` | no templates needed |
 | `--log-file FILE` | write the log here too | the skill redirects stdout/stderr instead |
 | `--quiet` / `--no-header` | less stdout | errors are still printed |
 | `-- ARGS…` | user arguments, read with `OS.get_cmdline_user_args()` | everything after a bare `--` |
 | `--version` | `4.8.stable.official.6b1d9928d` | `.mono.` in the string = .NET build; a release with no patch number has none in the string either (templates folder `4.8.stable`) |
+| `--export-pack PRESET OUT` *editor* | game data only, `.pck` or `.zip` | no templates needed; run it with `--main-pack OUT` |
+| `--patches A.pck,B.pck --export-patch PRESET OUT` *editor* | a pack with only the files that changed since the listed packs | without `--patches` it writes a **full** pack and reports no error |
 
 ## Exit codes and logs
 

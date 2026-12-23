@@ -3,13 +3,16 @@
 # build artifacts exist. Checks the preset name and the export templates first,
 # because Godot's own errors for both are easy to miss in the log.
 #
-#   bash gd-export.sh PROJECT_DIR PRESET OUT_PATH [--debug] [--pack] [--timeout SEC]
+#   bash gd-export.sh PROJECT_DIR PRESET OUT_PATH [--debug] [--pack | --patch BASE.pck] [--timeout SEC]
 #
 #   OUT_PATH  Web: build/web/index.html   macOS: build/mac/Game.zip | .app | .dmg
 #             Windows: build/win/Game.exe  Linux: build/linux/Game.x86_64
 #             A relative OUT_PATH is relative to PROJECT_DIR, as with Godot itself.
 #   --debug   debug build (--export-debug) instead of release
 #   --pack    data only (--export-pack), OUT_PATH ending in .pck or .zip
+#   --patch BASE[,PATCH…]  only the files that changed since BASE.pck (plus earlier
+#             patches, oldest first), OUT_PATH ending in .pck. Paths are relative to
+#             PROJECT_DIR. No templates needed, as with --pack.
 #
 # Exit codes: 0 artifacts present, 1 export failed, 2 usage/preset/template problem,
 #             124 timeout.
@@ -22,11 +25,12 @@ usage() { awk 'NR > 1 && !/^#/ { exit } NR > 1 { sub(/^# ?/, ""); print }' "${BA
 [[ $# -ge 3 ]] || usage
 project=$1 preset=$2 out=$3
 shift 3
-mode=--export-release timeout=600
+mode=--export-release timeout=600 patches=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --debug) mode=--export-debug; shift ;;
     --pack) mode=--export-pack; shift ;;
+    --patch) [[ $# -ge 2 ]] || usage; mode=--export-patch patches=$2; shift 2 ;;
     --timeout) timeout=$2; shift 2 ;;
     -h | --help) usage ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
@@ -50,7 +54,7 @@ platform=$(awk -v want="name=\"$preset\"" '
   $0 == want { hit = 1 }
   hit && /^platform=/ { gsub(/^platform="|"$/, ""); print; exit }' "$cfg")
 
-if [[ "$mode" != --export-pack ]]; then
+if [[ "$mode" != --export-pack && "$mode" != --export-patch ]]; then
   check=$(bash "$here/godot.sh" --check)
   if grep -q 'export templates: MISSING' <<<"$check"; then
     grep -A4 'export templates' <<<"$check" >&2
@@ -59,6 +63,21 @@ if [[ "$mode" != --export-pack ]]; then
 fi
 
 project=$(cd "$project" && pwd)
+extra=()
+if [[ -n "$patches" ]]; then
+  # Fail early with the resolved path; Godot reports a missing base only in the log.
+  abs_patches=""
+  IFS=',' read -r -a packs <<<"$patches"
+  for p in "${packs[@]}"; do
+    [[ "$p" == /* ]] || p="$project/$p"
+    if [[ ! -s "$p" ]]; then
+      echo "base pack not found: $p" >&2
+      exit 2
+    fi
+    abs_patches+="${abs_patches:+,}$p"
+  done
+  extra=(--patches "$abs_patches")
+fi
 case "$out" in
   /*) abs_out=$out ;;
   *) abs_out="$project/$out" ;;
@@ -75,7 +94,7 @@ fi
 log=$(mktemp -t gd-export)
 rc=0
 (perl -e 'alarm shift; exec @ARGV' "$timeout" bash "$here/godot.sh" --headless \
-  --path "$project" -l en "$mode" "$preset" "$abs_out" >"$log" 2>&1 || exit $?) 2>/dev/null || rc=$?
+  --path "$project" -l en ${extra[@]+"${extra[@]}"} "$mode" "$preset" "$abs_out" >"$log" 2>&1 || exit $?) 2>/dev/null || rc=$?
 perl -pi -e 's/\e\[[0-9;]*m//g' "$log"
 if [[ $rc -eq 142 ]]; then
   echo "export timed out after ${timeout}s; log: $log" >&2
@@ -87,7 +106,7 @@ base="${abs_out%.*}"
 missing=()
 require() { [[ -s "$1" || -d "$1" ]] || missing+=("$1"); }
 require "$abs_out"
-if [[ "$mode" != --export-pack ]]; then
+if [[ "$mode" != --export-pack && "$mode" != --export-patch ]]; then
   case "$platform" in
     Web) require "$base.wasm"; require "$base.pck"; require "$base.js" ;;
     Windows\ Desktop | Linux) [[ "$abs_out" == *.zip ]] || require "$base.pck" ;;
@@ -102,6 +121,10 @@ if [[ $rc -ne 0 || ${#missing[@]} -gt 0 ]]; then
   exit 1
 fi
 echo "exported \"$preset\" ($platform, ${mode#--export-}) -> $abs_out"
+if [[ "$mode" == --export-patch ]]; then
+  echo "files in the patch (an unchanged .tscn here has no unique_id on its nodes):"
+  sed -n 's/.*Storing File: /  /p' "$log"
+fi
 if [[ -d "$abs_out" ]]; then
   du -sh "$abs_out"
 else

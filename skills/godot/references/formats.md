@@ -107,7 +107,8 @@ Rules:
   editor save.
 - **Nodes**: the first node is the root and has no `parent`. Scenes saved by 4.6+
   also carry `unique_id=<int>` in each node header. Leave it out when you write a
-  scene; Godot assigns ids on the next save. Every other node's
+  scene, since Godot assigns ids on the next save, unless the game will ship
+  [patch packs](recipes.md#patch-packs). Every other node's
   `parent` is its path relative to the root: `"."` for the root's children,
   `"Coins/Coin1"` for deeper ones. A parent must appear **before** its children, and
   sibling names must be unique.

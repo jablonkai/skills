@@ -76,6 +76,14 @@ Each item below was hit or confirmed on Godot 4.7.2 or 4.8 on macOS.
   *Cannot export … ETC2 ASTC texture format is disabled*. `gd-new.sh` sets it.
 - **Export templates are per exact version.** Templates for 4.7.2 do not serve 4.8; a release with no patch number uses the folder `4.8.stable`.
   `godot.sh --check` names the folder it expects.
+- **`--export-patch` needs `--patches`.** Without it Godot writes a full pack and logs
+  nothing. `gd-export.sh --patch BASE.pck` always passes it. When nothing changed since
+  the base, the export fails with *No files or changes to export* and leaves a stub
+  `.pck` of about 100 bytes; don't ship that file.
+- **An unchanged scene can end up in a patch.** Nodes without `unique_id` get random ids
+  each time Godot converts the scene with a fresh `.godot/` cache, so the file differs
+  from the base. Put `unique_id=<int>` on every node before the base release. Don't use
+  `exclude_filter` to keep the scene out: the patch then deletes it from the game.
 - The exported `.app` is named after `config/name`, not after the output file.
 
 ## Scope

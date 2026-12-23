@@ -13,7 +13,7 @@ tags:
     - export
 license: GPL-3.0-only
 metadata:
-  version: "1.0.4"
+  version: "1.1.0"
   author: "Tamás Jablonkai"
 ---
 
@@ -32,12 +32,12 @@ with `-h` to list its options.
 | Script | Does |
 |---|---|
 | `godot.sh --check` | Godot path and version, .NET or not, export templates. Any other arguments go straight to Godot. |
-| `gd-new.sh DIR --wasd --size 640x360` | New project with the Compatibility renderer, WASD+arrow actions, `build/.gdignore`, and the macOS texture setting. Then imports. |
+| `gd-new.sh DIR --wasd --size 640x360 [--3d]` | New project with the Compatibility renderer, WASD+arrow actions, `build/.gdignore`, and the macOS texture setting. Then imports. |
 | `gd-run.sh DIR` | import → scene lint → parse-check every `.gd` → run 120 frames. Exits non-zero on **any** error in the log. |
 | `gd-run.sh DIR --no-import --test res://tests/t.gd` | Runs a headless test script; its `quit(code)` is the verdict. |
 | `gd-capture.sh DIR out.png --frame 90 [-- --demo]` | Renders frame N to PNG with Movie Maker (a minimized window). Args after `--` go to the game. |
 | `gd-preset.sh DIR web\|macos\|windows\|linux` | Appends a complete export preset. `macos` also enables the texture setting macOS needs. |
-| `gd-export.sh DIR PRESET build/web/index.html` | Checks the preset and templates, exports, then checks the artifacts. |
+| `gd-export.sh DIR PRESET build/web/index.html` | Checks the preset and templates, exports, then checks the artifacts. `--pack` writes only the game data; `--patch build/base.pck` only the files changed since that pack. Neither needs templates. |
 | `gd-verify.py DIR` / `--png f.png --png-size WxH` | Scene lint without Godot, and a PNG size/blankness check. |
 | `godot.sh --headless --path DIR --script "$B/gd-settings.gd" -- --action jump=Space,W --set KEY=VALUE` | Edits `project.godot` through Godot. Use it for input actions, whose serialized form is too long to write by hand. |
 
@@ -105,7 +105,8 @@ shape = SubResource("CircleShape2D_coin")
 
 - **Order:** header, `ext_resource`, `sub_resource`, nodes, connections. Each parent
   comes before its children. Leave out `load_steps` (deprecated since 4.6), and
-  `uid`/`unique_id`, which Godot adds when it saves.
+  `uid`/`unique_id`, which Godot adds when it saves. Exception: a game that will ship
+  patch packs needs `unique_id=<int>` on every node (see Patch packs in the recipes).
 - **Nodes:** the root has no `parent`. The others use a path from the root that leaves
   out the root's name: `"."`, `"HUD"`, `"Coins/Coin1"`.
 - **ids** are any unique strings.
@@ -130,6 +131,13 @@ shape = SubResource("CircleShape2D_coin")
   `var ok: bool = …`.
 - Read input through actions (`Input.get_vector("move_left", "move_right", "move_up",
   "move_down")`), so that tests can press them.
+- Changed in 4.8:
+  - `SpinBox.prefix`/`suffix` are deprecated in favour of `format`. `suffix` put a space
+    before the text, so `suffix = "%"` becomes `format = "%s %%"`. Avoid `%d`: it cuts
+    2.5 to 2.
+  - `Image.compress()` takes a `CompressProfile` as its third argument, and the old
+    constants are a parse error: `ASTC_FORMAT_4x4` → `COMPRESS_PROFILE_MAX_QUALITY`,
+    `ASTC_FORMAT_8x8` → `COMPRESS_PROFILE_MAX_COMPRESSION`.
 - Web export needs the `gl_compatibility` renderer, which `gd-new.sh` sets.
 
 ## Test script template
@@ -155,6 +163,23 @@ func _initialize() -> void:
 	quit(0 if ok else 1)
 ```
 
+`Input.action_press` and `pressed.emit()` skip the key bindings and the click itself. To
+cover those too, send real events; both work headless:
+
+```gdscript
+var key := InputEventKey.new()
+key.physical_keycode = KEY_D
+key.pressed = true                       # send again with false to release
+Input.parse_input_event(key)
+
+for down in [true, false]:
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = button.get_global_rect().get_center()
+	click.pressed = down
+	root.push_input(click, true)
+```
+
 To test a custom signal, connect a lambda that appends to an array, fire the trigger,
 and assert on the array.
 
@@ -174,9 +199,9 @@ overwrite a project the user has open with unsaved editor changes.
 - [formats.md](references/formats.md) — full `.tscn`/`.tres`/`project.godot` grammar
   and hand-edited `export_presets.cfg` keys. Read it for unusual syntax: editable
   instance children, custom Resource scripts, `binds`.
-- [recipes.md](references/recipes.md) — complete tested projects: a 2D collect game
-  and a UI with signals and a test. Read it when you want a whole working example to
-  adapt.
+- [recipes.md](references/recipes.md) — complete tested projects: a 2D collect game,
+  a 3D scene with physics, and a UI with signals and a test, plus patch packs. Read it
+  when you want a whole working example to adapt.
 - [cli.md](references/cli.md) — every flag, with an exit-code table. Read it before
   calling `godot` directly instead of through the scripts.
 - [gotchas.md](references/gotchas.md) — the longer explanation of the list above.
