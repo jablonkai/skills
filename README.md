@@ -31,6 +31,7 @@ portable beyond a single tool.
 - `photocraft`: automate PhotoCraft headless with photocraft-cli — layered compositions with text, shape and adjustment layers and styles, filters, PSD template edits, layer-comp, layer and CSV data-set export, folder batches from JSON actions, .atn sets or droplets, info read-back verified
 - `pixelmator-pro`: remote-control Pixelmator Pro via AppleScript — layered compositions with image, text and shape layers, adjustments and effects, ML Super Resolution, Remove Background and Enhance, .pxd template fill, and single-file or folder-batch export to PNG, JPEG, HEIC, WebP and PSD
 - `rebelle`: remote-control Rebelle and Rebelle Motion IO with JSON events — live WebSocket painting in Rebelle Pro, batch-rendered painted animation frames, and visual verification through canvas exports
+- `stencilcraft`: automate StencilCraft headless with stencilcraft-cli — cut files from a spec with shapes, live text, imported art and traced images on cut, score, draw and engrave layers, offsets, welds, weeding boxes, stickers and kerf, SVG/DXF/PDF/PNG and laser G-code export, sheet tiling with marks, mat layout and cutter dry runs that never touch hardware, read-back verified
 - `vectorcraft`: automate VectorCraft headless with vectorcraft-cli — vector art on multiple artboards from a spec, text and colour edits, CSV data-set variants, per-artboard PNG, outlined SVG, multi-page PDF and AI/EPS/DXF export, folder conversion, info read-back verified
 
 #### Documents & publishing
