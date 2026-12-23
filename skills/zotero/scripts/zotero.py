@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Search, export, cite and add to a Zotero 10 library through Zotero's local API.
+"""Search, export, cite and add to a Zotero 10+ library through Zotero's local API.
 
 Talks to the running Zotero desktop app on http://127.0.0.1:23119 (stdlib only,
 Python 3.9+). Reads need the local API switched on; writes also need a key the
@@ -416,7 +416,9 @@ def html_to_text(s):
     entries = chunks[1:] if len(chunks) > 1 else chunks
     lines = []
     for chunk in entries:
-        t = html.unescape(re.sub(r"<[^>]+>", " ", chunk))
+        # only block tags separate words: "<i>60</i>(6)" is "60(6)"
+        t = re.sub(r"</?(?:div|p|br)\b[^>]*>", " ", chunk)
+        t = html.unescape(re.sub(r"<[^>]+>", "", t))
         t = re.sub(r"\s+", " ", t).strip()
         t = re.sub(r"\s+([.,;:)\]])", r"\1", t)
         if t:
@@ -551,25 +553,42 @@ def item_from_isbn(isbn):
     return item
 
 
+# every item type with an ISBN field; quick search can't find an ISBN reliably, because
+# Zotero stores it hyphenated and matches the text literally
+ISBN_TYPES = "book || bookSection || conferencePaper || dictionaryEntry || " \
+             "encyclopediaArticle || map || audioRecording || videoRecording || " \
+             "computerProgram || report || standard || thesis"
+
+
 def find_existing(z, field, value):
-    """Keys of library items whose DOI/ISBN equals value (also DOI stored in Extra)."""
+    """Library items whose DOI/ISBN equals value (also DOI stored in Extra)."""
+    if field == "ISBN":
+        if not hasattr(z, "isbn_items"):  # one scan per run
+            z.isbn_items = [it for it in z.get_json("/items/top", {"itemType": ISBN_TYPES})
+                            if it["data"].get("ISBN")]
+        return [it for it in z.isbn_items if isbn13(value) in isbns_of(it["data"]["ISBN"])]
     keys = z.get_text("/items", {"q": value, "qmode": "everything", "format": "keys"}).split()
     hits = []
     for it in fetch_items(z, keys):
         d = it["data"]
-        if field == "DOI":
-            have = (d.get("DOI") or doi_from_extra(d.get("extra", "")) or "").lower()
-            if have == value.lower():
-                hits.append(it)
-        else:
-            isbns = [norm_digits(x) for x in re.split(r"[\s,;]+", d.get("ISBN", "")) if x]
-            if norm_digits(value) in isbns:
-                hits.append(it)
+        have = (d.get("DOI") or doi_from_extra(d.get("extra", "")) or "").lower()
+        if have == value.lower():
+            hits.append(it)
     return hits
 
 
-def norm_digits(s):
-    return re.sub(r"[^0-9X]", "", s.upper())
+def isbns_of(text):
+    """All ISBNs in a field ("978-0-262-04630-5, 0262046303") as ISBN-13."""
+    return {isbn13(x) for x in re.split(r"[\s,;]+", text) if x}
+
+
+def isbn13(s):
+    """Digits of an ISBN, with ISBN-10 converted to its ISBN-13 equivalent."""
+    s = re.sub(r"[^0-9X]", "", s.upper())
+    if not re.match(r"^\d{9}[\dX]$", s):
+        return s
+    core = "978" + s[:9]
+    return core + str(-sum(int(d) * (3 if n % 2 else 1) for n, d in enumerate(core)) % 10)
 
 
 def create_objects(z, path, objs):
@@ -762,6 +781,9 @@ def cmd_add(a):
              [("ISBN", norm_isbn(i)) for i in split_keys(a.isbn)]
     if not wanted:
         raise Fail(EXIT_NOTFOUND, "give at least one --doi or --isbn")
+    # the same work given twice (also as ISBN-10 and ISBN-13) is added once
+    wanted = list({(f, isbn13(v) if f == "ISBN" else v.lower()): (f, v)
+                   for f, v in reversed(wanted)}.values())[::-1]
     run = uuid.uuid4().hex[:8]
     col, col_created = None, False
     if a.collection:

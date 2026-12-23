@@ -1,6 +1,6 @@
 # Zotero local API reference
 
-Everything here was probed against Zotero 10.0.10 (schema 44) unless marked otherwise.
+Everything here was probed against Zotero 11.0 (schema 48) unless marked otherwise.
 The official docs are the [Local API page](https://www.zotero.org/support/dev/web_api/v3/local_api)
 and the [Web API v3 basics](https://www.zotero.org/support/dev/web_api/v3/basics) it
 mirrors.
@@ -41,6 +41,7 @@ mirrors.
 | `/collections/trash` | trashed collections |
 | `/tags`, `/items/<key>/tags` | tags |
 | `/searches`, `/searches/<key>/items` | saved searches; the second *executes* one (local-only feature) |
+| `/settings`, `/settings/<name>` | synced library settings such as `tagColors` (Zotero 11+): `{name: {value, version}}`, `{}` when none are set, 404 for an unset name |
 | `/items/<key>/fulltext` | indexed full text of an attachment |
 | `/items/<key>/file/view/url` | `file://` URL of the attachment as text |
 
@@ -50,9 +51,9 @@ mirrors.
 
 | Param | Effect |
 |-------|--------|
-| `q=` | quick search. Default `qmode=titleCreatorYear` matches only title, creators and year |
+| `q=` | quick search. Default `qmode=titleCreatorYear` matches only title, creators and year. The value is literal text: the search bar syntax of Zotero 11 (`by:smith after:2020`) is **not** parsed and matches nothing |
 | `qmode=everything` | all fields + tags + notes + indexed full text. Needed to find a topic mentioned only in an abstract or tag |
-| `tag=x` | exact tag; repeat for AND; `tag=a \|\| b` for OR; `tag=-x` excludes |
+| `tag=x` | whole tag, ignoring case and accents since Zotero 11 (`sleep` also finds `Sleep`); repeat for AND; `tag=a \|\| b` for OR; `tag=-x` excludes |
 | `itemType=book` | type filter; `-note` excludes; `book \|\| thesis` OR |
 | `itemKey=A,B,C` | up to 50 keys |
 | `since=<version>` | changed since |
@@ -70,13 +71,14 @@ mirrors.
 | `bibtex`, `biblatex` | Zotero's built-in translators. Keys come from the item's `citationKey`. **Within one request** colliding keys get `a`, `b` suffixes. Notes are skipped |
 | `csljson` | array of CSL items with `id` = `citation-key` when one is stored, **else the item URI**. **Child notes of exported items come back as extra `type: document` entries with a URI id**; the helper strips them |
 | `ris` | one `TY … ER` record per item |
-| `bib` | formatted bibliography as HTML (`<div class="csl-bib-body">…<div class="csl-entry">`). Sorted per the style. Params `style=<csl id>` (default `chicago-note-bibliography`), `locale=en-US`, `linkwrap=1` |
+| `bib` | formatted bibliography as HTML (`<div class="csl-bib-body">…<div class="csl-entry">`). Sorted per the style. Params `style=<csl id>` (default `chicago-shortened-notes-bibliography`), `locale=en-US`, `linkwrap=1` |
 | `citation` | **400** as a format. Use `format=json&include=citation&style=…` instead; the result has `"citation": "(Smith, 2020)"` per item. `include=bib,citation,data` combine |
 | `atom` | 501 locally |
 
 Styles: ids from the [Zotero Style Repository](https://www.zotero.org/styles).
-Installed ones live in `~/Zotero/styles/*.csl`. Others are downloaded from
-zotero.org on first use; an unknown id gives `400 Invalid style`. Common ids: `apa`,
+Installed ones live in `~/Zotero/styles/*.csl` and work offline. Others, given as an id
+or a full URL, are downloaded from zotero.org and cached; since Zotero 11 they are not
+installed. An unknown id gives `400 Invalid style`, and so does a failed download. Common ids: `apa`,
 `chicago-author-date`, `chicago-notes-bibliography`, `modern-language-association`,
 `ieee`, `nature`, `harvard-cite-them-right`, `elsevier-harvard`,
 `american-medical-association`, `nlm-citation-sequence`, `vancouver`.
@@ -89,6 +91,8 @@ All writes need the key and `Zotero-Server-ID`.
 |------|------|--------|
 | `POST /items` | array (≤ 50) of item JSON | `{"successful": {"0": {key, version, …}}, "success": {"0": key}, "unchanged": {}, "failed": {"1": {code, message}}}`. Index = position in the array |
 | `POST /collections` | `[{"name": "X", "parentCollection": "KEY"}]` | as above |
+| `POST /searches` | `[{"name": "X", "conditions": [{"condition": "creator", "operator": "contains", "value": "hinton"}]}]` | as above; run it with `GET /searches/<key>/items` |
+| `PUT /settings/<name>` | `{"value": …}`, plus `"version"` if the setting exists (Zotero 11+) | 204; `DELETE` clears it |
 | `PATCH /items/<key>` | partial data, e.g. `{"collections": [...]}`, `{"deleted": 1}` (→ trash), `{"citationKey": "x"}` | 204 |
 | `PATCH /collections/<key>` | `{"deleted": true}` → trash, `{"name": …}`, `{"parentCollection": …}` | 204 |
 | `DELETE /items/<key>` | — | 204, **permanent** (bypasses the trash). Prefer `deleted: 1` |
@@ -116,7 +120,7 @@ All writes need the key and `Zotero-Server-ID`.
 Container field per type: `journalArticle.publicationTitle`,
 `conferencePaper.proceedingsTitle`, `bookSection.bookTitle`, `preprint.repository`
 (+ `archiveID`), `thesis.university` (+ `thesisType`), `report.institution`,
-`book.publisher` (+ `place`, `ISBN`, `numPages`). `citationKey` is a native field in Zotero 10, and
+`book.publisher` (+ `place`, `ISBN`, `numPages`). `citationKey` is a native field since Zotero 10, and
 every exporter uses it when set. **Plain Zotero leaves it empty.** The BibTeX/BibLaTeX
 exporters then generate `lastname_firstword_year` per export, and CSL-JSON uses the
 item URI (`http://zotero.org/users/local/…/items/KEY`) as `id`; the helper replaces

@@ -3,7 +3,7 @@ name: zotero
 description: 'Search, export, cite and add to a Zotero library from the command line through the running Zotero app''s local API: find items by topic, tag, author or collection and summarise their metadata, export a collection to BibTeX, BibLaTeX, CSL-JSON or RIS for LaTeX, Typst or Pandoc with validated citation keys, render bibliographies and in-text citations in any CSL style (APA, Chicago, IEEE, MLA …), and add papers by DOI or books by ISBN to a collection without duplicates, with undo. Uses Better BibTeX when installed. Use for "export my Thesis collection to refs.bib", "what do I have in Zotero on transformer pruning", "APA bibliography of my sleep papers", "add these three DOIs to my Reading collection", "cite these in IEEE style", "make a .bib from my reference manager for Typst". Not for Mendeley, EndNote or JabRef, fixing a .bib with no Zotero library involved, searching arXiv or Google Scholar for new papers, converting PDFs (markitdown), or writing the paper itself.'
 summary: "search, export and grow a Zotero library via its local API — topic and collection searches with metadata summaries, BibTeX/BibLaTeX/CSL-JSON export for LaTeX and Typst, CSL-styled citations and bibliographies, adding papers by DOI and books by ISBN with undo"
 category: research
-compatibility: "Built for Zotero 10.0.10 with Better BibTeX 9.0.81 on macOS."
+compatibility: "Built for Zotero 11.0 with Better BibTeX 9.0.81 on macOS."
 risk: medium
 tags:
     - zotero
@@ -14,7 +14,7 @@ tags:
     - research
 license: GPL-3.0-only
 metadata:
-  version: "1.0.5"
+  version: "1.1.0"
   author: "Tamás Jablonkai"
 ---
 
@@ -24,7 +24,7 @@ Zotero (free, AGPL) is a reference manager. Since Zotero 7 the desktop app serve
 the user's library on `http://127.0.0.1:23119/api/` in the same shape as the
 zotero.org web API, and from Zotero 10 that local API also accepts writes. This
 skill drives that API through one helper. There's no account, no web API key and no
-sync involved. Verified against **Zotero 10.0.10** with **Better BibTeX 9.0.81** on
+sync involved. Verified against **Zotero 11.0** with **Better BibTeX 9.0.81** on
 macOS.
 
 - [scripts/zotero.py](scripts/zotero.py): the helper (stdlib Python 3.9+). It prints
@@ -70,6 +70,9 @@ Z search -c Thesis -r                     # a collection incl. subcollections
 - Collections can be named by name, path (`skill-eval/Thesis`) or key. An ambiguous
   name exits 3 and lists the candidates, so pick one rather than guessing.
 - Each positional term is a separate quick search, and the results are OR'ed.
+- Terms are literal text. The `by:smith after:2020` syntax of Zotero 11's search bar
+  does **not** work here and silently finds nothing. Filter the output rows by creator
+  or year instead, or run a [structured search](references/recipes.md#search-by-creator-date-or-other-fields).
 - Output rows hold `key, type, title, creators, year, venue, citationKey, DOI, ISBN,
   tags, collections`. Notes and attachments are never returned.
 
@@ -118,8 +121,8 @@ Z cite -k 2XNBDVKL,73WG8K9C -s ieee                    # in-text citation per it
 
 Zotero renders the citations itself, with the same citeproc-js engine its
 word-processor plugins use. `--style` is a CSL id. The common ones are
-installed; others (e.g. `american-sociological-association`) are fetched from
-zotero.org on first use. A bad id exits 2 with `Invalid style`. `--locale`
+installed; others (e.g. `vancouver`, `cell`) are fetched from zotero.org without being
+installed, so they need a network connection. A bad id exits 2 with `Invalid style`. `--locale`
 (default `en-US`) sets the language of terms like "and" and "edited by".
 
 ## 5. Add papers and books
@@ -134,7 +137,7 @@ Z undo                           # trash what the last add created, unlink what 
 - DOIs are resolved via doi.org (Crossref/DataCite CSL-JSON), and ISBNs via Open
   Library. `doi:`/URL prefixes and ISBN hyphens are accepted.
 - **No duplicates:** an item whose DOI or ISBN is already in the library is not
-  re-created. It is added to the target collection instead (status
+  re-created (ISBN-10 and ISBN-13 count as the same book). It is added to the target collection instead (status
   `exists, added to collection`).
 - `--create-collection` creates a missing collection, including a nested one under an
   existing parent. Without it, a missing collection exits 3, so check
