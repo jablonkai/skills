@@ -1,6 +1,6 @@
 # QCAD gotchas
 
-Observed on QCAD 3.33.1 and 27.0.2 (Qt 6, macOS), Pro add-on in trial mode. QCAD 27 is
+Observed on QCAD 3.33.1, 27.0.2 and 27.1 (Qt 6, macOS), Pro add-on in trial mode. QCAD 27 is
 the 3.33 line under calendar versioning (`RSettings.getMajorVersion()` returns 27);
 the scripting API, `-no-gui` runs, the trial delay and DWG-needs-Pro are unchanged.
 
@@ -21,6 +21,8 @@ the scripting API, `-no-gui` runs, the trial delay and DWG-needs-Pro are unchang
   Professional … Your script will start in 15 seconds" and waits. A run costs
   about 18 s even for a one-line script. That is why batch jobs belong in one
   script: `batch-export.js` converts a whole folder in a single launch.
+- The Pro add-on in 27.1 also bundles an MCP server (Misc > MCP) that drives an open QCAD
+  window. This skill does not use or test it: headless scripts need no server.
 - Community-only installs (no Pro plugins) start without the wait; DWG input
   then fails with an import error — convert to DXF elsewhere (ODA File
   Converter) or ask for DXF.

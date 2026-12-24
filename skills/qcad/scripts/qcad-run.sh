@@ -74,7 +74,7 @@ rc=$?
 set -e
 
 # Script output (print) without QCAD's debug chatter and the trial banner.
-grep -v -E '^[0-9:]+: Debug:|^Warning:  Unimplemented code|trial version|qcad.org/shop|purchase the full|productively|Thank you for trying|^$' "$log" || true
+grep -v -E '^[0-9:]+: Debug:|^Warning:  Unimplemented code|trial version|^QCAD version:|Online Shop at:|qcad.org/shop|purchase the full|productively|Thank you for trying|^$' "$log" || true
 
 if [[ $rc -eq 142 ]]; then
   echo "qcad-run: timed out after ${timeout_s}s" >&2; exit 1
