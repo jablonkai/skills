@@ -4,7 +4,7 @@
 document's last-used PDF settings, so set every attribute that matters instead of
 relying on defaults. `L.export_pdf()` does that for the common presets.
 
-## Version codes (`pdf.version`), measured on 1.6.6
+## Version codes (`pdf.version`), measured on 1.6.7
 
 | Code | Output | `GTS_PDFXVersion` |
 |---|---|---|

@@ -2,7 +2,7 @@
 
 Every recipe is a job file, run as
 `python3 <skill>/scripts/scribus.py run job.py --strict -- <args>`, then checked with
-`verify` and `render`. All of them were run against Scribus 1.6.6 as written.
+`verify` and `render`. All of them were run against Scribus 1.6.7 as written.
 
 ## Contents
 1. Fixed-page flyer (fit the copy to 4 pages)
