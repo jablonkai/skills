@@ -1,6 +1,18 @@
 # Sonic Pi gotchas
 
-Verified on Sonic Pi 5.0.0 (SuperSonic engine v0.71) on macOS.
+Verified on Sonic Pi 5.1.0 (SuperSonic engine v0.106) on macOS.
+
+## Changed in 5.1
+
+- **The default tempo is 120 BPM, not 60.** Code without `use_bpm` plays twice as fast
+  as on 5.0. Put `use_bpm 60` at the top to get the old speed.
+- `with_bpm` and `sync` inside `density`/`with_bpm_mul` (or after `use_bpm_mul`) no
+  longer speed the tempo up, so pieces that relied on it play slower.
+- `:rodeo` has its chorus on by default (`use_chorus: 0` for the old sound), and the
+  `:tremolo` FX defaults to a triangle wave (`wave: 4` for the old one).
+- `:blade`'s `vibrato_rate_slide:` and `vibrato_depth_slide:` are in beats.
+- MIDI goes out on channel 1 only; `channel: "*"` sends to all 16.
+- macOS 14.4 or later is required.
 
 ## Timing
 
@@ -17,11 +29,12 @@ Verified on Sonic Pi 5.0.0 (SuperSonic engine v0.71) on macOS.
 
 ## Loops
 
-- A `live_loop` without `sleep`/`sync` raises "did not sleep" and stops.
+- A `live_loop` without `sleep`/`sync` raises "loop did not sleep or sync!" and stops.
 - **An unknown sample name is not an error.** `sample :drum_snare_sof` logs
   "no match found, skipping" and plays nothing. `sp.py run`/`record` print these as
   `WARNING`, and `sp.py logs --errors` includes them. Check the name against
-  [dsl-reference.md](dsl-reference.md).
+  [dsl-reference.md](dsl-reference.md). A missing file path is skipped the same way, but a
+  file that exists and cannot be decoded raises "Could not load sample".
 - Re-running a file re-defines its loops in place. Loops from earlier runs that are
   missing from the new code keep playing. Use `stop` (all jobs), or redefine the
   loop with `stop` as its body.
@@ -36,35 +49,36 @@ Verified on Sonic Pi 5.0.0 (SuperSonic engine v0.71) on macOS.
 
 ## Sessions
 
-- **Orphans live about 90 s.** The daemon's kill switch allows a 40 s grace period
-  and then 5 × 10 s without keep-alives (the source comment saying "3 s" is wrong).
-  `sp.py shutdown` and `sp.py start` reap an orphan at once with `/daemon/exit`.
-- **The bundled `headless-record.rb` writes no file on 5.0.0.** It sends its record
-  command to the engine over UDP, but the engine only listens on TCP. Use
+- **A crashed helper takes its session with it**, within about 2 s: the daemon is
+  started with `--exit-when-stdin-closes`, and the helper holds that pipe. A daemon
+  started without the flag only notices missing keep-alives, after 50–90 s.
+- **The bundled `headless-record.rb` writes no file on 5.1.0** and ends with
+  `ECONNREFUSED`. It talks to the engine over UDP, but the engine listens on TCP. Use
   `sp.py record` (the spider's recorder) instead. See [osc-protocol.md](osc-protocol.md).
 - A headless session and the GUI can run at the same time; each picks free ports.
   Both play on the default output device.
-- **Attach mode is blind.** The GUI owns the reply port, so `run` cannot see errors
-  and `logs` has nothing. Use a headless session when you need feedback.
-- `sp.py attach` reads the token from the spider's command line. After the GUI
-  restarts, the port and token change, so attach again.
+- **An open GUI cannot be driven from outside on 5.1.** The spider now gets its token on
+  stdin instead of its command line, and the log only shows it once the app has quit.
+  `sp.py attach` still works on 5.0, where it is blind: errors show only in the GUI.
 - `osc-cues` (port 4560) is Sonic Pi's **incoming** OSC port for `sync "/osc*/..."`
   from other apps. It is not the code-evaluation port.
 
 ## Security posture
 
-- Every socket is UDP on 127.0.0.1. There is no HTTP endpoint, so browsers cannot
-  reach it (no cross-origin exposure).
+- The control sockets (helper, daemon, spider: UDP; engine: TCP) and the cue port are on
+  localhost. The engine process also holds two UDP sockets on all interfaces, on random
+  ports; they are Sonic Pi's own, and the helper never uses them. There is no HTTP
+  endpoint, so browsers cannot reach the session (no cross-origin exposure).
 - Every spider and daemon message must carry Sonic Pi's per-launch 32-bit token;
   messages without it are logged and ignored.
 - The helper keeps the token in `$TMPDIR/sonic-pi-skill/state.json` (mode 0600,
   directory 0700) and never prints it.
 - **The token is not a strong secret.** Any process running as the same user can
-  read it from `ps` or from that file, and evaluated code is full Ruby with the
+  read it from that file, and evaluated code is full Ruby with the
   user's file and network access. Treat a running session like an open Ruby REPL:
   do not run code from untrusted sources, and `shutdown` when done.
 - **Stop path:**
   - `sp.py stop`: stops all jobs.
   - `sp.py shutdown`: stops jobs and ends the engine. In attach mode it only stops
     jobs and detaches.
-  - Killing the helper: the daemon reaps itself within about 90 s.
+  - Killing the helper: the daemon, spider and engine exit within about 2 s.

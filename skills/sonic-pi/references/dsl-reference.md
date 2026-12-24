@@ -1,6 +1,6 @@
-# Sonic Pi DSL reference (5.0.0)
+# Sonic Pi DSL reference (5.1.0)
 
-The names below were listed from a running 5.0.0 (`synth_names`, `fx_names`,
+The names below were listed from a running 5.1.0 (`synth_names`, `fx_names`,
 `scale_names`, `chord_names`). Sonic Pi code is Ruby: blocks, arrays, `.each`,
 `.map`, string interpolation and `File` all work.
 
@@ -8,7 +8,7 @@ The names below were listed from a running 5.0.0 (`synth_names`, `fx_names`,
 
 | Call | Meaning |
 |------|---------|
-| `use_bpm 80` | sets the beat length for this thread (`sleep 1` = one beat = 0.75 s) |
+| `use_bpm 80` | sets the beat length for this thread (`sleep 1` = one beat = 0.75 s); the default is 120 (60 before 5.1) |
 | `sleep 0.5` | wait half a beat; the **only** thing that advances time |
 | `with_bpm 120 do ... end` | tempo for a block |
 | `sample_duration :loop_amen` | length in beats at the current BPM |
