@@ -3,7 +3,7 @@ name: libreoffice
 description: 'Automate documents with a real office engine: headless LibreOffice and its UNO API. Batch-convert between ODF, OOXML (docx/xlsx/pptx), legacy doc/xls/ppt, RTF and PDF including PDF/A; fill a Calc model from CSV, recalculate every formula and export xlsx/ods/PDF with the computed values, or read real recalculated values; fill Writer templates ({{placeholders}}, fields, bookmarks) into one file per record or a combined PDF; export Impress/Draw pages as PNG/SVG. Use whenever a task would run soffice or LibreOffice, or needs rendering fidelity, recalculation or ODF: "convert this folder of docx to PDF/A", "recalculate this xlsx and give me the real totals", "generate letters from this template and CSV", "export every slide as PNG", "convert legacy .doc files". Not for editing docx/xlsx/pptx in Python without an office engine (use docx, xlsx, pptx), documents to Markdown (use markitdown), PDF merging or OCR (use pdf), or Pages, Numbers and Keynote files.'
 summary: "automate documents with headless LibreOffice and UNO — ODF/OOXML/PDF and PDF/A batch conversion, Calc recalculation with real values, Writer template fill and mail merge, Impress/Draw page export"
 category: office
-compatibility: "Built for LibreOffice 26.8.3.1 on macOS."
+compatibility: "Built for LibreOffice 26.8.4.1 on macOS."
 risk: low
 tags:
     - libreoffice
@@ -16,7 +16,7 @@ tags:
     - mail-merge
 license: GPL-3.0-only
 metadata:
-  version: "1.0.7"
+  version: "1.0.8"
   author: "Tamás Jablonkai"
 ---
 
@@ -26,7 +26,7 @@ Every call is one short **headless `soffice` process on the skill's own profile*
 scripts run [scripts/lo_ops.py](scripts/lo_ops.py) *inside* LibreOffice as a Python macro
 (UNO API), pass the request as a private JSON file, and read a JSON result back. Nothing
 listens on a port or pipe, and the user's own LibreOffice window and profile are never
-touched. Verified against **LibreOffice 26.8.3.1** on macOS; the scripts also find
+touched. Verified against **LibreOffice 26.8.4.1** on macOS; the scripts also find
 `soffice` on Linux.
 
 Use the scripts rather than raw `soffice --convert-to`. They encode fixes for behaviour
@@ -86,7 +86,9 @@ python3 $S/lo-convert.py book.odt --to pdf --update-indexes --pdf-opt PageRange=
   `<name>-<Sheet>.csv` per sheet. Rename the files afterwards if the user wants bare sheet
   names.
 - The target must suit the document kind: a spreadsheet can't become `.docx`. `png`/`svg`
-  here renders the first page only; use lo-export-pages for every page.
+  here renders the first page only; use lo-export-pages for every page. `svg` works for
+  Impress and Draw only: Writer and Calc fail with a write error (26.8.4.1), so convert
+  to PDF and run `pdftocairo -svg -f 1 -l 1 in.pdf out.svg` per page instead.
 - Fonts that aren't installed are **substituted**, and the substitute gets embedded. The
   PDF is still valid PDF/A, but its layout can differ from Word's. `pdffonts` shows which
   font was used; mention a substitution when fidelity matters.
@@ -170,8 +172,11 @@ openpyxl and viewers show. `--recalc` checks Calc's own result instead.
 ## Pitfalls (all measured on 26.8)
 
 - **Exit codes lie.** `soffice --convert-to` exits 0 for a corrupt file it rendered as
-  text, and a missing input among several files doesn't stop the rest (26.8.3.1 exits 1
+  text, and a missing input among several files doesn't stop the rest (26.8.3.1 and later exit 1
   for it, 26.8.2.2 exited 0). Judge success by the checked outputs.
+- **Raw txt export can fill the disk.** A Writer document whose last element is a table
+  sends `--convert-to txt` into an endless loop that writes gigabytes a minute. The scripts
+  avoid it; don't run that conversion raw.
 - **One profile, one process.** A second `soffice` on the same profile hands its command
   line to the first. The skill uses its own profile, locks it per call and refuses to
   start while a leftover runs: then run `lo.sh --stop`.

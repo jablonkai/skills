@@ -2,7 +2,7 @@
 
 Checked against the LibreOffice 26.8 Help pages (*PDF export command line parameters*,
 *File conversion filter names*, *CSV filter options*, *Starting LibreOffice with
-parameters*) and run live on 26.8.3.1.
+parameters*) and run live on 26.8.3.1; the conversions, PDF/A levels and encryption re-run on 26.8.4.1.
 
 ## Export filter per document kind
 
@@ -19,6 +19,10 @@ and the output extension. Override it with `--filter NAME`.
 The Help pages also list `Office Open XML Text`, `Calc Office Open XML` and
 `Impress Office Open XML`. Those write the ISO/strict flavour; the `MS … 2007 XML`
 filters write what Microsoft Office itself writes, so the scripts use those.
+
+`writer_svg_Export` and `calc_svg_Export` fail on 26.8.4.1 with a write error
+(`0xc10 … Write Code:16`), raw or through the scripts; the Impress SVG export works. For a
+Writer or Calc page as SVG, export a PDF and run `pdftocairo -svg`.
 
 Import filters are detected. Force one with `--infilter`, e.g.
 `--infilter "Text (encoded):UTF8"` or `--infilter "Calc Office Open XML"`.
@@ -60,7 +64,7 @@ soffice -env:UserInstallation=file:///tmp/lo-profile --headless \
 
 The JSON form: each key is `{"type": "long|boolean|string", "value": "<as string>"}`.
 Always pass a private `-env:UserInstallation`. Never judge the result by the exit code,
-because it is 0 even for a missing input.
+because it is 0 for a corrupt file rendered as text (and, before 26.8.3, for a missing input).
 
 ## CSV (`Text - txt - csv (StarCalc)`) FilterOptions
 

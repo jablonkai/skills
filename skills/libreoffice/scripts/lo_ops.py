@@ -194,6 +194,21 @@ def export_filter(kind, ext, override=None):
     return table[ext]
 
 
+def end_with_paragraph(doc):
+    """Append an empty paragraph when the body ends with a table.
+
+    The plain-text export loops forever on such a document (docx files can end that
+    way) and fills the disk through its temp file. Only the loaded copy changes."""
+    text = doc.getText()
+    last = None
+    items = text.createEnumeration()
+    while items.hasMoreElements():
+        last = items.nextElement()
+    if last is not None and last.supportsService("com.sun.star.text.TextTable"):
+        text.insertTextContentAfter(
+            doc.createInstance("com.sun.star.text.Paragraph"), last)
+
+
 def store(doc, dst, kind=None, pdf=None, filter_name=None, filter_options=None,
           filter_data_extra=None):
     kind = kind or kind_of(doc)
@@ -209,6 +224,8 @@ def store(doc, dst, kind=None, pdf=None, filter_name=None, filter_options=None,
         args["FilterData"] = filter_data(data)
     d = os.path.dirname(os.path.abspath(dst))
     os.makedirs(d, exist_ok=True)
+    if kind == "writer" and name.startswith("Text"):
+        end_with_paragraph(doc)
     doc.storeToURL(url(dst), props(args))
     if not os.path.exists(dst) or os.path.getsize(dst) == 0:
         # CSV with the sheet token -1 writes <stem>-<Sheet>.csv per sheet instead

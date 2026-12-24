@@ -32,7 +32,7 @@ def tool(name, *args, check=True):
 
 def calibredb(library, *args, check=True):
     """calibredb against a library path or Content server URL. A lock refusal exits 6,
-    even for reads, which calibredb itself reports with exit status 0."""
+    even for reads, which calibredb before 9.21 reported with exit status 0."""
     rc, out, err = tool("calibredb", "--with-library", library, *args, check=False)
     if LOCK_MSG in out + err:
         fail(6, "library is open in the calibre GUI or calibre-server; close it, or pass "

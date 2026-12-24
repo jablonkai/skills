@@ -18,6 +18,7 @@ Also a small CLI:
 Standard library only; runs on the macOS system python3 (3.9) and on Linux.
 """
 import fcntl
+import glob
 import json
 import os
 import shutil
@@ -235,6 +236,22 @@ def pin_locale():
         f.write(text)
 
 
+def drop_partial_outputs(args, pid):
+    """Remove what a killed soffice left next to its outputs: its temp files
+    (lu<pid>….tmp, gigabytes after a hung export) and the lock file of the output."""
+    left = []
+    for j in args.get("jobs", []):
+        if j.get("dst"):
+            d, name = os.path.split(j["dst"])
+            left += glob.glob(os.path.join(glob.escape(d), "lu%d*.tmp" % pid))
+            left.append(os.path.join(d, ".~lock.%s#" % name))
+    for f in set(left):
+        try:
+            os.remove(f)
+        except OSError:
+            pass
+
+
 def run_ops(op, args=None, timeout=None):
     """Run one lo_ops operation; returns its result dict or raises LOError."""
     soffice = find_soffice()
@@ -264,6 +281,7 @@ def run_ops(op, args=None, timeout=None):
         except subprocess.TimeoutExpired:
             os.killpg(proc.pid, signal.SIGKILL)
             proc.wait()
+            drop_partial_outputs(args or {}, proc.pid)
             raise LOError("soffice did not finish within %ss (LO_TIMEOUT) and was killed"
                           % (timeout or TIMEOUT))
         lines = [line for line in out.decode("utf-8", "replace").splitlines()
