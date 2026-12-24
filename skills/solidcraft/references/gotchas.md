@@ -1,4 +1,4 @@
-# Gotchas (SolidCraft 0.70.0)
+# Gotchas (SolidCraft 0.71.0)
 
 ## Silent failures
 
@@ -18,6 +18,23 @@
 - **Extrude takes every closed region by default.** A loop inside another becomes a hole,
   which is how the plate's Ø4 holes work, and a loop inside that hole is solid again. An
   unintended region changes the volume, not the exit code.
+- **Write numbers without a thousands separator.** `2 500 mm` is refused since 0.71.0 in
+  parameters and feature fields (0.70.0 read it as 2 × 500 = 1000 mm), but `timeline.edit`
+  still reads it as 1000 mm with exit 0. The vendor lists sketch point coordinates,
+  counterbore and countersink sizes and imported parameter tables as well. A comma is a
+  decimal sign: `2,500 mm` is 2.5 mm. Write `2500 mm`.
+- **Known wrong parts without a warning in 0.71.0** (from the vendor's release notes, not
+  reproduced here). Measure the volume and take a section after these:
+  - a fillet or chamfer along the foot of a wall with a hole, pin or tube in its way: make
+    the fillet first, then the hole;
+  - a shell of a block with slots or holes running into each other or close to the open
+    face, which can stay partly solid;
+  - a sweep around a closed path with sharp corners when the profile stands on a corner:
+    draw it at the middle of a side;
+  - a negative or symmetric `surface.thicken` on a curved slot or arch shape;
+  - joins and cuts where two faces all but touch, or between pieces of one ball: let the
+    parts overlap clearly;
+  - two overlapping holes through a sheet-metal bend: cut one slot instead.
 
 ## Picks and geometry
 
@@ -45,7 +62,7 @@
   `solid.offset_face` or `solid.shell` then fails, try a smaller radius.
 - **A primitive cut against curved faces** (`solid.box`/`solid.cylinder` with
   `operation: cut`) can fail with `planar faces only`, according to the vendor's
-  modeling reference. In 0.70.0 a box through a cylinder, a cylinder through a sphere
+  modeling reference. In 0.71.0 a box through a cylinder, a cylinder through a sphere
   and a slot through a fillet all cut correctly, so try the primitive first; if that
   error appears, use a sketch profile and an extrude cut instead.
 - **A plain number in a sketch doesn't follow parameters.** Drive positions with
@@ -62,6 +79,9 @@
 - **A failing feature makes `run` and `sc_run.py` exit 1 and write nothing.** Read the
   step number in the error, fix that one step and rerun the whole script. A `batch` is
   checked before its first step, so a key error means nothing ran.
+- **Keep a copy of a design before saving it in 0.71.0.** The vendor says 0.70.0 warns when it
+  opens the newer file and may miss something. A join that would lose part of a body, and a
+  cut that would leave the body whole with the tool inside it, are now refused.
 - **`--save` must not be the input file.** Write `NAME-v2.solidcraft`. `file.save {}` in a
   session also overwrites the opened file.
 - **Saving over an existing design leaves `NAME.sc.bak` beside it** (the previous file),
@@ -89,6 +109,6 @@
   `--in`, and refuses `--connect` (`exec doesn't take --connect`; earlier releases
   ignored the flag silently).
 - **The CLI on PATH may be older than the app** (0.22.1 against 0.25.0 once, 0.57.0
-  against 0.58.0 later; matching from 0.59.0 to 0.70.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
+  against 0.58.0 later; matching from 0.59.0 to 0.71.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
   designs saved by the newer app (`format 41; reads up to 36`). Use the app's copy,
   which `sclib.cli()` picks.
