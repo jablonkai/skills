@@ -1,4 +1,4 @@
-# Gotchas (measured on Scribus 1.6.6, macOS)
+# Gotchas (measured on Scribus 1.6.7, macOS)
 
 ## Running headless
 
@@ -7,7 +7,7 @@
 | The job "succeeded" (exit 0) but no PDF was written | An uncaught exception in a `-py` script still exits 0; the traceback goes to stderr only | Use `scribus.py run`, which wraps the job and exits 1 with the traceback |
 | `print()` shows nothing | Script stdout is swallowed | Set `RESULT = {...}` in the job; the runner prints it |
 | "File … does not exist, aborting" | Scribus parses its own argv: `--` (and anything after it) is taken as a document to open, and `-x` as an option | The runner passes job arguments via the environment; inside the job they are in `sys.argv[1:]` |
-| The run hangs until `--timeout` | A modal dialog in a headless run. Not seen with missing fonts or images on 1.6.6, but possible with damaged files or `saveDoc()` on an unsaved doc | Use `saveDocAs`; the runner kills the process group on timeout (exit 3) |
+| The run hangs until `--timeout` | A modal dialog in a headless run. Not seen with missing fonts or images on 1.6.7, but possible with damaged files or `saveDoc()` on an unsaved doc | Use `saveDocAs`; the runner kills the process group on timeout (exit 3) |
 | `QPixmap::setMask…` and `scpaths:` lines on stderr | Harmless startup noise | The runner filters them |
 | A job changes prefs the GUI later uses | Headless runs share `~/Library/Preferences/Scribus/` with the GUI | Don't call preference-changing functions; nothing in this skill does |
 | Relative paths in arguments fail | — | The runner keeps your working directory. `.sla` files store image paths relative to the `.sla` itself |
@@ -38,7 +38,7 @@ run per record.
 - **Margins tuples differ**: `newDocument` takes (left, right, top, bottom), while
   `getPageMargins`/`getPageNMargins` return (top, left, right, bottom).
 - **`saveDoc()`** on a never-saved doc may open a file dialog. Use `saveDocAs(path)`.
-- **`getInfo()` returns an empty tuple** on 1.6.6, even right after `setInfo()`. Read the
+- **`getInfo()` returns an empty string** on 1.6.7, even right after `setInfo()`. Read the
   `.sla`'s `DOCUMENT` attributes (`AUTHOR`, `TITLE`, `COMMENTS`) instead.
 - **`closeDoc()` changes the working directory** to `~/Documents`, so relative paths in
   the rest of the job break. `L.reopen()`/`L.open_doc()` restore it; when calling

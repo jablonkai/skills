@@ -1,6 +1,6 @@
 # Scribus 1.6 scripter API — curated by task
 
-The `scribus` module exists only inside Scribus. It has 558 public names in 1.6.6, and
+The `scribus` module exists only inside Scribus. It has 558 public names in 1.6.7, and
 this page covers the ones layout jobs need. The authoritative text is each function's
 docstring. To dump them all, run a job that writes `help()`-style output to a file
 (`print()` is lost):
@@ -44,7 +44,7 @@ Conventions:
 | `haveDoc()` | 0/1 |
 | `setUnit(UNIT_MILLIMETERS)` / `getUnit()` | Do this after `openDoc`, because a saved doc keeps its own unit. |
 | `setBleeds(l, r, t, b)` / `getBleeds()` | Document bleeds, in the doc unit. |
-| `setInfo(author, title, description)` | Document metadata; the 2nd value becomes the PDF Title. `getInfo()` returns `()` on 1.6.6. |
+| `setInfo(author, title, description)` | Document metadata; the 2nd value becomes the PDF Title. `getInfo()` returns `''` on 1.6.7. |
 | `setRedraw(False)` | Speeds up big jobs in the GUI; it makes no difference headless. |
 
 ## 2. Pages and master pages

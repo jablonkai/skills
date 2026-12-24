@@ -18,7 +18,7 @@ import scribus
 
 MM = scribus.UNIT_MILLIMETERS
 
-# PDFfile().version codes, measured against Scribus 1.6.6
+# PDFfile().version codes, measured against Scribus 1.6.7
 PDF_VERSIONS = {"x4": 10, "x1a": 11, "x3": 12, "1.3": 13, "1.4": 14, "1.5": 15, "1.6": 16}
 ALIGN = {"left": 0, "center": 1, "right": 2, "justify": 3, "forced": 4}
 
@@ -385,7 +385,7 @@ def export_pdf(path, preset="x4", bleed=None, marks=False, mark_offset=3.0, page
 
 
 def _doc_info():
-    """(author, title, description). getInfo() returns () on 1.6.6, so fall back to the
+    """(author, title, description). getInfo() returns '' on 1.6.7, so fall back to the
     attributes of the .sla on disk (empty for a new, unsaved document)."""
     info = tuple(scribus.getInfo() or ())
     if len(info) == 3:

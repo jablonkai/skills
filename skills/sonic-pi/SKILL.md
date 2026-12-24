@@ -1,9 +1,9 @@
 ---
 name: sonic-pi
-description: 'Live-code music with Sonic Pi 5 from the command line: boot a headless Sonic Pi session (no GUI needed), write and run Sonic Pi Ruby-DSL code (live_loop, synths, samples, FX, chords and scales), re-evaluate a running live_loop to change it without stopping the music, record exact-length takes to WAV, stop jobs, and report runtime and syntax errors with line numbers; can also send code to an already open Sonic Pi window. Use for "make a lo-fi beat in Sonic Pi and save it as a WAV", "live code a techno loop", "change the bass line in the running loop", "turn this CSV into sound", "sonify this data", "why does my Sonic Pi code throw an error". Not for transcoding or compressing existing audio/video files (use handbrake), editing or mixing audio in a video timeline (use davinci-resolve or final-cut-pro), screen or stream recording (use obs), generic Ruby scripts, or DAW projects (GarageBand, Logic, Ableton).'
+description: 'Live-code music with Sonic Pi 5 from the command line: boot a headless Sonic Pi session (no GUI needed), write and run Sonic Pi Ruby-DSL code (live_loop, synths, samples, FX, chords and scales), re-evaluate a running live_loop to change it without stopping the music, record exact-length takes to WAV, stop jobs, and report runtime and syntax errors with line numbers. Use for "make a lo-fi beat in Sonic Pi and save it as a WAV", "live code a techno loop", "change the bass line in the running loop", "turn this CSV into sound", "sonify this data", "why does my Sonic Pi code throw an error". Not for transcoding or compressing existing audio/video files (use handbrake), editing or mixing audio in a video timeline (use davinci-resolve or final-cut-pro), screen or stream recording (use obs), generic Ruby scripts, or DAW projects (GarageBand, Logic, Ableton).'
 summary: "live-code music in Sonic Pi 5 via a headless OSC session — run and live re-evaluate live_loops, record exact-length WAV takes, stop jobs, surface runtime and syntax errors with line numbers"
 category: audio
-compatibility: "Built for Sonic Pi 5.0.0 on macOS (arm64)."
+compatibility: "Built for Sonic Pi 5.1.0 on macOS 14.4+ (arm64)."
 risk: medium
 tags:
     - sonic-pi
@@ -14,7 +14,7 @@ tags:
     - wav
 license: GPL-3.0-only
 metadata:
-  version: "1.0.4"
+  version: "2.0.0"
   author: "Tamás Jablonkai"
 ---
 
@@ -24,7 +24,7 @@ Sonic Pi (free, MIT) is a live-coding music app: Ruby-DSL code is sent to its
 **spider** server, which schedules sound on its audio engine (**SuperSonic** in v5).
 The GUI is only one client, so this skill boots and owns a **headless** Sonic Pi
 session in the background and drives it over local OSC. Verified against **Sonic Pi
-5.0.0** on macOS (arm64).
+5.1.0** on macOS (arm64).
 
 - [scripts/sp.py](scripts/sp.py): the session helper (stdlib Python, no installs).
   `check`, `start`, `attach`, `status`, `run`, `stop`, `record`, `record-start`,
@@ -48,7 +48,7 @@ session in the background and drives it over local OSC. Verified against **Sonic
 ```bash
 S=scripts   # paths are relative to this skill's directory
 python3 $S/sp.py check                       # 1. app present? (exit 2 → install it)
-python3 $S/sp.py start                       # 2. headless session, ready in ~3 s
+python3 $S/sp.py start                       # 2. headless session, ready in ~2–5 s
 python3 $S/sp.py run -f song.rb              # 3. play it; errors → exit 2 with line
 python3 $S/sp.py record -o take.wav --bars 32 --bpm 80 -f song.rb   # 4. exact take
 python3 $S/wav_check.py take.wav --expect-seconds 96               # 5. verify
@@ -102,8 +102,9 @@ python3 $S/sp.py stop
 
 - `sp.py record -o OUT.wav (--seconds S | --bars N --bpm B) -f FILE` stops old jobs,
   lets their notes drain, runs the code and records exactly the music's length
-  (±10 ms). The take starts on the first note. `--tail S` adds release or reverb
-  tail. `--beats-per-bar` defaults to 4. The BPM must match the code's `use_bpm`.
+  (±20 ms). The take starts on the first note (10–30 ms in). `--tail S` adds release or reverb
+  tail. `--beats-per-bar` defaults to 4. The BPM must match the code's `use_bpm`; without
+  one the code plays at Sonic Pi's default of 120.
 - `record-start` / `record-stop OUT.wav` record across several runs (live
   changes). The take includes the ~0.5 s before the first scheduled note.
 - Takes are 48 kHz 24-bit stereo WAV from Sonic Pi's own recorder, taken before the
@@ -121,24 +122,27 @@ Verify every take with `wav_check.py` before calling it done:
 For a live change, compare windows, for example
 `--start 0 --end 8 --highpass 6000` against `--start 9 --end 16 --highpass 6000`.
 
-### Attaching to an open Sonic Pi window
+### When the user has the Sonic Pi window open
 
-If the user has the Sonic Pi app open and wants the code to appear there,
-`sp.py attach` finds the app's port and token from its process list. `run`, `stop`,
-`record*` and `shutdown` then target the GUI. The GUI owns the reply port, so
-**errors and `puts` show in the app's log pane, not here**: say so, and ask the user
-to read it back, or work headless. `shutdown` only stops jobs and detaches; it never
-quits the user's app. Start a headless session instead whenever you need error
-feedback or verifiable takes.
+Sonic Pi 5.1 keeps its session token off the command line, so an open window can no
+longer be driven from outside (`sp.py attach` says so and only works on 5.0). Two ways
+to help instead:
+
+- Test the code in a headless session, which runs fine next to the open app, then hand
+  over the `.rb` file for the user to paste into a buffer.
+- Work headless throughout, and deliver the recorded take.
 
 ## Writing the music
 
+- **Set the tempo:** start every piece with `use_bpm N`. The default was 60 BPM up to
+  5.0 and is 120 since 5.1, so older code without it now plays twice as fast. Add
+  `use_bpm 60` to restore how it sounded.
 - **Bars to seconds:** seconds = bars × beats-per-bar × 60 / BPM. 32 bars of 4/4 at
   80 BPM is 96 s.
 - Inside `use_bpm`, `sleep 1` is one beat. Keep each loop's total sleep a whole
   number of bars, so loops stay in phase.
 - `live_loop` must contain a `sleep` (or `sync`), or it raises
-  "did not sleep".
+  "loop did not sleep or sync!".
 - Put `with_fx` **inside** the `live_loop` body, as in
   [recipes.md](references/recipes.md), so a re-run updates the FX too.
 - Read data files directly (`File.readlines`) or embed the values as a Ruby array.
@@ -147,6 +151,5 @@ feedback or verifiable takes.
 
 ## Clean-up
 
-Always finish with `sp.py shutdown` (it stops jobs, ends the engine, and also reaps
-a session whose helper crashed). If it was not called, an orphaned engine exits by
-itself about 90 s after its helper dies.
+Always finish with `sp.py shutdown`: it stops jobs and ends the engine. The session
+stays up until then. If its background helper crashes, the engine exits with it.

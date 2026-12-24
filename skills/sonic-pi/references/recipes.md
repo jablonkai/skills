@@ -1,6 +1,6 @@
 # Recipes
 
-Every recipe was run and recorded on Sonic Pi 5.0.0. `S=scripts` as in SKILL.md.
+Every recipe was run and recorded on Sonic Pi 5.1.0. `S=scripts` as in SKILL.md.
 
 ## Lo-fi hip-hop beat, exact length
 
@@ -69,6 +69,8 @@ values for a louder master.
 `v1.rb`:
 
 ```ruby
+use_bpm 60
+
 live_loop :drums do
   sample :bd_haus
   sleep 0.5
@@ -78,6 +80,8 @@ end
 `v2.rb`: same loop name, new body.
 
 ```ruby
+use_bpm 60
+
 live_loop :drums do
   sample :bd_haus
   sample :hat_bdu, amp: 1.5

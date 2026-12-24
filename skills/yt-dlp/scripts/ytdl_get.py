@@ -223,7 +223,7 @@ def main():
             summary["failed_checks"].append(f"{m}: reported but missing")
             continue
         entry = {"path": m}
-        if not a.no_verify and m.endswith(MEDIA_EXTS):
+        if not a.no_verify:  # every reported path is media, whatever its extension (.avi, .flv, ...)
             info, fails = verify_media(m, a, expected)
             entry.update(info)
             summary["failed_checks"] += [f"{os.path.basename(m)}: {x}" for x in fails]

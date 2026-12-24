@@ -34,12 +34,13 @@ def family(vcodec):
 
 def run_json(ytdlp, args):
     r = subprocess.run([ytdlp, "--no-warnings", *args], capture_output=True, text=True)
-    if r.returncode != 0 and not r.stdout.strip():
+    records = [json.loads(l) for l in r.stdout.splitlines() if l.strip().startswith("{")]
+    if r.returncode != 0 and not records:  # on failure -J still prints "null", so stdout isn't empty
         print(r.stderr.strip()[-800:], file=sys.stderr)
         for h in error_hints(r.stderr, ytdlp):
             print(f"hint: {h}", file=sys.stderr)
         sys.exit(1)
-    return [json.loads(l) for l in r.stdout.splitlines() if l.strip().startswith("{")]
+    return records
 
 
 def fmt_dur(s):
@@ -125,7 +126,7 @@ def main():
 
     for r in records:
         line = [str(r.get("index", "")).rjust(3) if "index" in r else "", r.get("id") or "", fmt_dur(r.get("duration")),
-                r.get("title") or ""]
+                r.get("title") or r.get("url") or ""]  # some sites' flat playlists carry only URLs
         print("  ".join(x for x in line if x))
         if "_best" in r:
             for fam, v in sorted(r["_best"].items(), key=lambda kv: -kv[1]["height"]):

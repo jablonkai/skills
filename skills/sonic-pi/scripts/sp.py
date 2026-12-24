@@ -3,7 +3,7 @@
 
     sp.py check                         app path, version, bundled ruby, ffmpeg
     sp.py start [--timeout S]           boot a headless session in the background
-    sp.py attach                        target the running Sonic Pi GUI instead
+    sp.py attach                        target a running Sonic Pi 5.0 GUI (not possible on 5.1+)
     sp.py status                        mode, liveness, ping round-trip
     sp.py run (-f FILE | -e CODE | -)   evaluate code; prints errors, exit 2 on error
     sp.py stop                          stop all running jobs (session stays up)
@@ -15,10 +15,9 @@
     sp.py shutdown                      stop jobs and end the owned session
 
 The token and ports live in a 0600 state file under $TMPDIR/sonic-pi-skill/ and are
-never printed. Everything listens and sends on 127.0.0.1 only. If this helper's
-background process dies, Sonic Pi's daemon stops getting keep-alives and reaps its
-engine and server after about 90 s; `sp.py shutdown` (or the next `start`) reaps such
-an orphan at once.
+never printed, and this helper listens and sends on 127.0.0.1 only. If its background
+process dies, the daemon sees its stdin pipe close and takes the engine and server
+down within seconds; `sp.py shutdown` (or the next `start`) clears the stale state.
 """
 
 import argparse
@@ -44,8 +43,9 @@ STATE_FILE = os.path.join(STATE_DIR, "state.json")
 SESSION_LOG = os.path.join(STATE_DIR, "session.jsonl")
 SERVE_LOG = os.path.join(STATE_DIR, "serve.log")
 HOST = "127.0.0.1"
-KEEP_ALIVE_EVERY = 2.0  # the daemon's kill switch fires after ~90 s without one
-SCHED_AHEAD = 0.48  # measured: first note lands ~0.48 s after /run-code on 5.0.0
+KEEP_ALIVE_EVERY = 2.0  # expected by the daemon every few seconds
+DEFAULT_BPM = 120  # Sonic Pi 5.1+; it was 60 up to 5.0
+SCHED_AHEAD = 0.48  # measured: first note lands ~0.48 s after /run-code (5.0.0, 5.1.0)
 DRAIN = 1.0  # stop-all-jobs does not cancel notes already sent to the engine
 
 # Messages the daemon forwards to the GUI that only matter to a GUI.
@@ -54,7 +54,11 @@ NOISY = {"/supersonic/statechange", "/scope/amp", "/supersonic/device-table",
          "/flash", "/live_loop/scope", "/live_loop/scope-ended", "/incoming/osc",
          "/runs/all-completed", "/midi/out-ports", "/midi/in-ports",
          "/link/num-peers", "/link/tempo-change", "/link/start", "/link/stop",
-         "/link-bpm", "/link-num-peers", "/cue", "/version"}
+         "/link-bpm", "/link-num-peers", "/cue", "/version",
+         # 5.1 renamed the engine's messages from /supersonic to /clockwork
+         "/clockwork/statechange", "/clockwork/audio/source", "/clockwork/device-table",
+         "/clockwork/devices", "/clockwork/input-devices", "/clockwork/midi/in-ports",
+         "/clockwork/midi/out-ports", "/clockwork/gamepad/devices-list"}
 
 
 # ---------------------------------------------------------------- OSC codec
@@ -235,7 +239,10 @@ def serve(boot_timeout):
     os.makedirs(STATE_DIR, mode=0o700, exist_ok=True)
     open(SESSION_LOG, "w").close()
 
-    daemon = subprocess.Popen([paths["ruby"], paths["daemon"]], stdin=subprocess.DEVNULL,
+    # This process alone holds the write end of the daemon's stdin, so the session ends
+    # with it however it dies (crash, kill -9). Nothing is ever written to the pipe.
+    daemon = subprocess.Popen([paths["ruby"], paths["daemon"], "--exit-when-stdin-closes"],
+                              stdin=subprocess.PIPE,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     first = daemon.stdout.readline().decode().split()
     if len(first) < 6:
@@ -298,7 +305,7 @@ def serve(boot_timeout):
                 for address, args in messages:
                     if address == "/ack":
                         ready["ack"].set()
-                    elif address == "/supersonic/info" or (
+                    elif address in ("/clockwork/info", "/supersonic/info") or (
                             address == "/log/info" and "Live Coding begin" in str(args[1:2])):
                         ready["engine"].set()
                     if address in NOISY:
@@ -407,7 +414,9 @@ def cmd_attach(_args):
             continue
         match = re.search(r"spider-server\.rb\s+-u\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(-?\d+)", line)
         if not match:
-            continue
+            die("Sonic Pi is running, but 5.1+ no longer exposes its session token, so its "
+                "window cannot be driven from outside. Paste the code into the app, or use "
+                "`sp.py start` for a headless session next to it.")
         pid = int(line.split()[0])
         own = read_state()
         if own and own.get("mode") == "owned" and pid_alive(own.get("pid")):
@@ -556,6 +565,9 @@ def cmd_record(args):
     else:
         die("give --seconds, or --bars with --bpm")
     code = read_code(args)
+    if args.bpm and args.bpm != DEFAULT_BPM and "use_bpm" not in code and "with_bpm" not in code:
+        print(f"WARNING: --bpm {args.bpm:g}, but the code sets no use_bpm and will play at "
+              f"Sonic Pi's default of {DEFAULT_BPM}", file=sys.stderr)
     send(state["gui_send"], "/stop-all-jobs", state["token"])
     time.sleep(DRAIN)  # let already-scheduled notes of the old jobs play out
     offset = log_size()
