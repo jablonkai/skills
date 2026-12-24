@@ -3,12 +3,12 @@ name: stencilcraft
 description: 'Automate StencilCraft, the cutting-prep app for vinyl and paper cutters (Silhouette, Cricut, Graphtec) and lasers, headless with stencilcraft-cli: build cut files from a spec (shapes, live or single-line text, imported SVG/DXF/PDF art, traced images) on cut, score, draw and engrave layers; edit .stencilcraft or .studio files (offset, weld, weeding boxes, stickers, registration marks); apply kerf; export SVG, DXF, PDF, PNG and laser G-code; tile big designs onto sheets; and dry-run a cutter job without touching hardware, read back every time. Use when the user mentions StencilCraft, stencilcraft-cli or a .stencilcraft file, or wants a stencil, vinyl decal, sticker sheet, card with fold lines, laser G-code or cutter job prepared: "make a vinyl decal of this logo with a weeding box", "tile this stencil onto A4 sheets", "dry-run this for my Cameo 4". Not for illustration (vectorcraft, inkscape), 2D CAD drawings (cadcraft, qcad) or PCBs (kicad).'
 summary: "automate StencilCraft headless with stencilcraft-cli — cut files from a spec with shapes, live text, imported art and traced images on cut, score, draw and engrave layers, offsets, welds, weeding boxes, stickers and kerf, SVG/DXF/PDF/PNG and laser G-code export, sheet tiling with marks, mat layout and cutter dry runs that never touch hardware, read-back verified"
 category: design-automation
-compatibility: "Built for StencilCraft 0.1.0 and stencilcraft-cli 0.1.0 on macOS; helper scripts need Python 3.9+. Pre-1.0, so command ids and outputs may change."
+compatibility: "Built for StencilCraft 0.1.1 and stencilcraft-cli 0.1.1 on macOS; helper scripts need Python 3.9+. Pre-1.0, so command ids and outputs may change."
 risk: medium
 tags: [stencilcraft, cutting, vinyl, stencil, silhouette, cricut, laser, gcode, svg, dxf, headless]
 license: GPL-3.0-only
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: "Tamás Jablonkai"
 ---
 
@@ -19,7 +19,7 @@ one *operation* (cut, kiss-cut, die-cut, score, draw, engrave, perforate, print-
 guide) and on one *layer*. The native `.stencilcraft` file is plain JSON (format v2).
 `stencilcraft-cli` exports, tiles, imports, traces and dry-runs; `stencilcraft-cli mcp` is a
 headless session with ~134 tools for everything else. Verified against
-**StencilCraft 0.1.0 / stencilcraft-cli 0.1.0**; pre-1.0, so look ids up rather than guess.
+**StencilCraft 0.1.1 / stencilcraft-cli 0.1.1**; pre-1.0, so look ids up rather than guess.
 
 ```sh
 command -v stencilcraft-cli || ls ~/.local/bin/stencilcraft-cli
@@ -40,7 +40,7 @@ the file plus the command for them to run. The scripts refuse `--device`.
 | New design: shapes, text, imported art, traced image, layers, exports | `scripts/sc_build.py spec.json` |
 | Edit an existing .stencilcraft / .studio (offset, weld, weed box, replicate…) | `scripts/sc_session.py --open IN --save OUT steps.json` |
 | Export one file to SVG/DXF/PDF/PNG/G-code, apply kerf | `stencilcraft-cli run --in F [--apply-kerf MM] --export OUT` |
-| Tile onto sheets | `run --in F --tile-sheet 210x297 --overlap 10 --tile-prefix P --tile-marks --export x.svg`; `tile-preview` for one overview page |
+| Tile onto sheets | `run --in F --tile-sheet 210x297 --overlap 10 --tile-prefix P --tile-marks --export x.svg`; `tile-preview` for one overview page. `--tile-bounds artwork` (preview: `--bounds`) tiles the art instead of the board |
 | Import SVG/DXF/PDF/EPS/AI or trace an image to a new file | `stencilcraft-cli import`, `trace` (see [cli.md](references/cli.md)) |
 | Dry-run for a cutter | `scripts/sc_verify.py dryrun F --model cameo-4 --media vinyl --layer Fold:tool=2` |
 | Read back, compare, render | `scripts/sc_verify.py doc / diff / svg / gcode / tiles / render` |

@@ -1,4 +1,4 @@
-# Commands and tools (0.1.0)
+# Commands and tools (0.1.1)
 
 Two ways in: a dedicated MCP tool (`text_add`, `shapes_offset` …, ~134 of them; find one
 with `scripts/sc_tools.py WORD`, its arguments with `--name TOOL`), or an engine command
@@ -110,7 +110,7 @@ keeps the original), `shapes_weld {ids}` (first id kept), `shape_pathfinder {ids
 **Output**: `kerf_apply {width_mm}`, `export_svg {path, artwork?}`, `export_dxf`, `export_pdf`
 (cut red, engrave blue, no images), `export_image {path, dpi?}`,
 `export_gcode {path, feed?, power?, engrave_power?, passes?, ramp?, mode?}` (score, draw
-and other non-laser operations are skipped with a warning), `tile_run {path (prefix), sheet_w, sheet_h, overlap, marks?}`,
+and other non-laser operations are skipped with a warning), `tile_run {path (prefix), sheet_w, sheet_h, overlap, marks?, bounds?: page|artwork}`,
 `tile_preview`.
 
 **Production and machines**: `machines_list`, `machine_capabilities {model}`,

@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import sys
 
-PINNED_VERSION = "0.1.0"
+PINNED_VERSION = "0.1.1"
 OPERATIONS = ("cut", "kiss-cut", "die-cut", "draw", "score", "engrave", "perforate",
               "print-then-cut", "guide")
 # Flags of `stencilcraft-cli cut` that leave the dry run: --device sends to a cutter.
@@ -227,7 +227,7 @@ class Doc:
 def repair_memberships(session, path):
     """Save to path; give every shape that sits in two operations only its non-cut one.
 
-    In 0.1.0 shape-adding commands (generate_*, text_add, shapes_offset, shape.add-*) also
+    In 0.1.1 shape-adding commands (generate_*, text_add, shapes_offset, shape.add-*) also
     add earlier shapes to a cut operation, so a score or pen line would be cut through.
     Returns a log line per repaired shape; the document is saved again when anything changed."""
     session.call("doc_save", {"path": path})

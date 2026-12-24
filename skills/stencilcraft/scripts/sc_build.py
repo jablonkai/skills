@@ -29,7 +29,8 @@ unless absolute):
   "save": "out/decal.stencilcraft",
   "exports": ["out/decal.svg", "out/decal.dxf", "out/decal.pdf", {"png": "out/decal.png", "dpi": 150},
               {"gcode": "out/decal.gcode", "feed": 1200, "power": 600},
-              {"tiles": "out/tiles/poster", "sheet": [210, 297], "overlap": 10, "marks": true},
+              {"tiles": "out/tiles/poster", "sheet": [210, 297], "overlap": 10, "marks": true,
+               "bounds": "page"},
               {"tile_preview": "out/tiles.svg", "sheet": [210, 297], "overlap": 10},
               {"dry_run": {"model": "cameo-4", "media": "vinyl", "layers": [{"layer": "Fold", "holder": 2}]},
                "transcript": "out/job.txt", "stream": "out/job.bin"},
@@ -42,6 +43,8 @@ Every item may also add "fit": {"width_mm": W} or {"height_mm": H} (uniform scal
 real outline: for text, H is the measured height, so capitals get exactly H) and "align":
 {"left"|"center_x"|"right": X, "top"|"center_y"|"bottom": Y, "below"|"above": ["$other", gap_mm]}
 (moves the measured bounds: centred text lands exactly, side bearings included).
+A tiles or tile_preview export may add "bounds": "artwork" to tile the visible shapes, on or off
+the board, instead of the page (the default).
 A gcode export may add "flip_y": true for machines whose origin is bottom-left (the file is
 y-down; the flip mirrors the design about its own centre for the export only).
 
@@ -205,7 +208,7 @@ REOPEN_AFTER = ("shapes_make_compound",)   # leaves a stale operation member unt
 
 
 def refresh(s, out):
-    """Save and reopen: clears the stale member make-compound leaves behind (0.1.0)."""
+    """Save and reopen: clears the stale member make-compound leaves behind (0.1.1)."""
     os.makedirs(os.path.dirname(out), exist_ok=True)
     s.call("doc_save", {"path": out})
     s.call("doc_open", {"path": out})
@@ -320,7 +323,7 @@ def build(spec, base):
 
 
 def reseat(s, seats, out):
-    """Undo the 0.1.0 sweep: shape-adding commands (generate_*, text_add, shapes_offset, …) also
+    """Undo the 0.1.1 sweep: shape-adding commands (generate_*, text_add, shapes_offset, …) also
     add earlier shapes to the cut operation. Move each placed shape to its layer again, re-apply
     explicit operations, then give any shape still in two operations its non-cut one."""
     log = []
@@ -394,6 +397,8 @@ def export_one(s, key, ex, base, doc, problems, spec=None):
         args = {"path": path, "sheet_w": w, "sheet_h": h, "overlap": ex.get("overlap", 0)}
         if "marks" in ex:
             args["marks"] = bool(ex["marks"])
+        if "bounds" in ex:
+            args["bounds"] = ex["bounds"]
         if key == "tile_preview":
             args.update({k: ex[k] for k in ("columns", "scale") if k in ex})
         r = s.call("tile_run" if key == "tiles" else "tile_preview", args)
