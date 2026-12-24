@@ -41,7 +41,7 @@ try:
 except ImportError as e:  # pragma: no cover - environment problem
     sys.stderr.write(
         f"setup error: kipy not importable ({e}).\n"
-        "  python3 -m venv ~/.venvs/kicad && ~/.venvs/kicad/bin/pip install kicad-python\n"
+        "  python3 -m venv ~/.venvs/kicad && ~/.venvs/kicad/bin/pip install -U kicad-python\n"
         "  then run: ~/.venvs/kicad/bin/python kicad_ipc.py ...\n")
     sys.exit(3)
 
@@ -52,20 +52,20 @@ class SetupError(Exception):
     pass
 
 
-# --------------------------------------------------------------------------- kipy 0.8.0 gaps
+# --------------------------------------------------------------------------- kipy gaps
 
 REFPOINT_URL = "type.googleapis.com/kiapi.board.types.ReferencePoint"
 
 
 def _register_reference_point():
-    """KiCad 10.0.7 sends footprint reference points (kiapi.board.types.ReferencePoint),
-    which kipy 0.8.0 cannot unpack: get_footprints() raises NotImplementedError on any
-    board that has one. Teach kipy a minimal message - only `position` (field 3, absolute
+    """The ReferencePoint wrapper class. kipy has its own since 0.9.0. KiCad >= 10.0.7 sends
+    these footprint children, and kipy 0.8.0 cannot unpack them: get_footprints() raises
+    NotImplementedError on any board that has one. For that version, teach kipy a minimal message - only `position` (field 3, absolute
     Vector2) is declared; every other field survives the round trip as an unknown field."""
     from kipy import board_types
     from kipy.util import proto as kproto
     if REFPOINT_URL in kproto._any_urls:
-        return None
+        return board_types._proto_to_object[kproto._any_urls[REFPOINT_URL]]
     from google.protobuf import descriptor_pb2, descriptor_pool, message_factory
     from kipy.proto.common.types import base_types_pb2
     fdp = descriptor_pb2.FileDescriptorProto(
@@ -103,28 +103,73 @@ def _register_reference_point():
 ReferencePoint = _register_reference_point()
 
 
+def _type_name(item):
+    return item.proto.DESCRIPTOR.name
+
+
+# Children kipy's position and orientation setters both handle themselves.
+KIPY_POSES = {"Field", "Pad", "BoardText", "Zone", "BoardGraphicShape"}
+# Children without an absolute position: footprint-relative models, member-id lists.
+POSITIONLESS = {"Footprint3DModel", "Group"}
+
+
+def _shift(item, delta):
+    """Translate a child that kipy's position setter leaves behind. False if unknown."""
+    name = _type_name(item)
+    if name in KIPY_POSES or name in POSITIONLESS:
+        return True
+    if name in ("ReferencePoint", "Barcode", "ReferenceImage"):
+        item.position = item.position + delta
+    elif name == "BoardTextBox":
+        item.top_left = item.top_left + delta
+        item.bottom_right = item.bottom_right + delta
+    else:
+        return False
+    return True
+
+
+def _turn(item, delta, center):
+    """Rotate a child that kipy's orientation setter would delete. False if unsupported."""
+    name = _type_name(item)
+    if name in KIPY_POSES or name in POSITIONLESS:
+        return True
+    if name not in ("ReferencePoint", "Barcode"):
+        return False
+    item.position = item.position.rotate(delta, center)
+    if name == "Barcode":
+        item.orientation = item.orientation + delta
+    return True
+
+
+def _refuse(fp, verb, names):
+    if names:
+        raise SetupError(f"{ref_of(fp)} contains {', '.join(sorted(set(names)))}, which would be damaged "
+                         f"by a scripted {verb} - do it in the PCB editor (nothing was changed)")
+
+
 def set_pose(fp, pos=None, rot=None):
-    """Move and/or rotate a footprint, carrying along what kipy 0.8.0's setters skip.
-    Footprint children are stored with absolute positions and KiCad keeps exactly the
-    children it is sent: kipy's orientation setter drops 3D models (KiCad then deletes
-    them) and neither setter moves reference points."""
-    from kipy.board_types import Footprint3DModel
-    extra = [i for i in fp.definition.items
-             if isinstance(i, Footprint3DModel) or (ReferencePoint and isinstance(i, ReferencePoint))]
-    points = [i for i in extra if not isinstance(i, Footprint3DModel)]
+    """Move and/or rotate a footprint, carrying along what kipy's setters skip (0.8.0 to
+    0.9.3). Footprint children are stored with absolute positions and KiCad keeps exactly
+    the children it is sent: kipy's position setter leaves reference points, text boxes and
+    barcodes behind, and its orientation setter drops those and the 3D models from the list,
+    so KiCad deletes them. Raises SetupError, before anything is sent, when the footprint
+    holds a child that would be lost: KiCad 10.0.9 deletes a footprint's dimensions on any
+    update_items(), even an unmodified one."""
+    _refuse(fp, "edit", [_type_name(i) for i in fp.definition.items if _type_name(i) == "Dimension"])
     if pos is not None:
         delta = pos - fp.position
         fp.position = pos
-        for p in points:
-            p.position = p.position + delta
+        _refuse(fp, "move", [_type_name(i) for i in fp.definition.items if not _shift(i, delta)])
     if rot is not None:
         rot.normalize180()
         delta = rot - fp.orientation
+        if delta.degrees == 0:
+            return
+        before = list(fp.definition.items)
+        _refuse(fp, "rotation", [_type_name(i) for i in before if not _turn(i, delta, fp.position)])
+        extra = [i for i in before if _type_name(i) not in KIPY_POSES]
         fp.orientation = rot
-        for p in points:
-            p.position = p.position.rotate(delta, fp.position)
-        items = list(fp.definition.items)
-        fp.definition.items = items + [i for i in extra if not any(i is j for j in items)]
+        fp.definition.items = list(fp.definition.items) + extra
 
 
 # --------------------------------------------------------------------------- connection

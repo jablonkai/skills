@@ -1,15 +1,16 @@
 # KiCad IPC API (kicad-python / kipy) and the SWIG fallback
 
 KiCad 9 introduced a protobuf API over a local nng socket; KiCad 10 extends it. The
-Python client is `kicad-python` (import `kipy`), verified with 0.8.0, Python ≥ 3.9. 0.9.3 is on PyPI (Dec 2026) but not yet
-verified here; pin `kicad-python==0.8.0` for the behaviour described below.
-It talks to a **running KiCad GUI**. There is no headless mode.
+Python client is `kicad-python` (import `kipy`), verified with 0.9.3 on KiCad 10.0.9
+(Python ≥ 3.9); the helper also still works with 0.8.0.
+It talks to a **running KiCad GUI**. There is no headless mode: `kipy.server` starts
+`kicad-cli api-server`, a subcommand 10.0.9 does not have.
 
 ## Setup
 
 ```bash
 python3 -m venv ~/.venvs/kicad
-~/.venvs/kicad/bin/pip install kicad-python
+~/.venvs/kicad/bin/pip install -U kicad-python
 ```
 
 - KiCad › Preferences › Plugins › **Enable KiCad API** (stored as
@@ -34,13 +35,13 @@ print(fp.position.x / 1e6, fp.position.y / 1e6, fp.orientation.degrees)  # nm ->
 
 commit = board.begin_commit()           # groups everything into one undo step
 fp.position = Vector2.from_xy_mm(125, 105)   # setter also shifts pads/fields/graphics
-fp.orientation = Angle.from_degrees(90)      # CCW seen from top, normalised to ±180
+fp.orientation = Angle.from_degrees(90)      # CCW, ±180; deletes 3D models etc. - use set_pose()
 board.update_items([fp])                # send the modified items
 board.push_commit(commit, "Move D1")    # or board.drop_commit(commit) on error
 board.save()                            # write the .kicad_pcb
 ```
 
-Other useful `Board` methods (kipy 0.8.0):
+Other useful `Board` methods (kipy 0.9.3):
 
 | Need | Call |
 |------|------|
@@ -55,8 +56,10 @@ Other useful `Board` methods (kipy 0.8.0):
 | Stackup | `get_stackup()` |
 | Zones | `refill_zones(block=True)` |
 | Whole file text | `get_as_string()` |
+| Reload from disk | `revert()` (drops unsaved edits) |
+| Undo | `kicad.run_action("common.Interactive.undo")` (on `KiCad`, not `Board`) |
 
-**Not available in kipy 0.8.0:** a call that loads a footprint from a library into the
+**Not available in kipy 0.9.3:** a call that loads a footprint from a library into the
 board. Footprints come from "Update PCB from Schematic" (F8) in the GUI. Scripts move, rotate and edit what
 is already there.
 
@@ -66,10 +69,12 @@ is already there.
   `(cx, cy)` is `(cx + r cos θ, cy - r sin θ)`.
 - Move and rotate with `set_pose(fp, pos, rot)` from `scripts/kicad_ipc.py`
   (`sys.path.insert(0, <skill>/scripts); from kicad_ipc import set_pose`). It wraps kipy's
-  setters, which shift pads, fields, text and shapes but drop the 3D model on rotation and
-  leave 10.0.7 reference points behind. Copying protos by hand moves no children at all.
-- Importing `kicad_ipc` also teaches kipy 0.8.0 the `ReferencePoint` child type that
-  KiCad 10.0.7 sends; without it `get_footprints()` fails on boards that have one.
+  setters, which shift pads, fields, text and shapes but delete 3D models, reference points,
+  text boxes and barcodes on rotation. It raises `SetupError` for a footprint it can't edit
+  without loss (one containing a dimension or table; for rotation also a text box or image).
+  Copying protos by hand moves no children at all.
+- With kipy 0.8.0, `get_footprints()` fails on boards that have reference points unless
+  `kicad_ipc` was imported first. 0.9.0 and later read them natively.
 - `update_items` outside a commit makes one undo step per call.
 - KiCad answers `AS_BUSY` ("busy performing an operation") while it is mid-operation,
   e.g. an interactive move or a running tool. Ask the user to finish it (Esc), then retry once.

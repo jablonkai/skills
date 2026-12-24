@@ -55,13 +55,15 @@ $PY $K/kicad_ipc.py place-circle D1-D8 --center 125,125 --radius 20 \
 No subcommand; a short kipy script:
 
 ```python
+import sys; sys.path.insert(0, "<skill>/scripts")
+from kicad_ipc import set_pose            # moves every child, unlike kipy's setter
 from kipy import KiCad
 from kipy.geometry import Vector2
 board = KiCad().get_board()
 fps = {f.reference_field.text.value: f for f in board.get_footprints()}
 c = board.begin_commit()
 for i, ref in enumerate(f"R{n}" for n in range(1, 9)):
-    fps[ref].position = Vector2.from_xy_mm(105 + (i % 4) * 5, 135 + (i // 4) * 4)
+    set_pose(fps[ref], Vector2.from_xy_mm(105 + (i % 4) * 5, 135 + (i // 4) * 4))
 board.update_items([fps[f"R{n}"] for n in range(1, 9)])
 board.push_commit(c, "Grid R1-R8")
 ```

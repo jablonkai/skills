@@ -1,4 +1,4 @@
-# KiCad 10 gotchas (measured on 10.0.6, 10.0.7 and 10.0.8, macOS; IPC API items on 10.0.7)
+# KiCad 10 gotchas (measured on 10.0.6 to 10.0.9, macOS; IPC API items on 10.0.7 and 10.0.9)
 
 ## kicad-cli
 
@@ -7,8 +7,8 @@
 | Localised output | Console text **and** JSON `description` fields follow the KiCad UI language (`system.language` in `kicad_common.json`, "Default" = macOS language). `LANG`/`LC_ALL`/`LANGUAGE` change nothing. | Run with `KICAD_CONFIG_HOME` pointing at a temp copy of the user config with `"language": "English"` (what `kicad.py` does). Only `type` keys (`clearance`, `courtyards_overlap`…) are stable across languages. |
 | Partial config | A temp `KICAD_CONFIG_HOME` holding only `kicad_common.json` adds 17 `lib_footprint_issues` (no `fp-lib-table`). | Copy the whole `~/Library/Preferences/kicad/10.0/` directory (≈ 120 KB), then change the language. |
 | DRC exit codes | `--exit-code-violations` → 5 when violations exist; missing file → 3; success → 0. | `kicad.py drc` maps to 0/2/3. |
-| ERC exit code | `sch erc` exits **0** even with 51 violations. | Read the JSON. |
-| ERC JSON coordinates | Up to 10.0.6, `pos` values are **1/100** of `coordinate_units` (J1 at 24.92, 100 mm reported as 0.2492, 1.0; the same in `in` and `mils`). The `--format report` text is right. DRC JSON is right. Fixed in 10.0.7 (still right in 10.0.8). | `kicad.py erc` compares against a text report and rescales (`pos_scale_applied: 100` in the JSON). |
+| ERC exit code | `sch erc` exits **0** even with 51 violations. With `--exit-code-violations` it gives 5 (10.0.9), for warnings too. | Read the JSON. |
+| ERC JSON coordinates | Up to 10.0.6, `pos` values are **1/100** of `coordinate_units` (J1 at 24.92, 100 mm reported as 0.2492, 1.0; the same in `in` and `mils`). The `--format report` text is right. DRC JSON is right. Fixed in 10.0.7 (still right in 10.0.9). | `kicad.py erc` compares against a text report and rescales (`pos_scale_applied: 100` in the JSON). |
 | DRC JSON layout | `violations`, `unconnected_items`, `schematic_parity` are separate arrays. | Report unconnected items separately; they are often the most important errors. |
 | Side files | `pcb drc` on a bare `.kicad_pcb` creates `.kicad_pro`/`.kicad_prl` next to it. The board file is not changed. | Expected; don't treat as a modification. |
 | Gerbers without `-l` | Plots all ~20 layers including User.*, Fab, Courtyard, Margin. | Always pass an explicit list. |
@@ -45,14 +45,21 @@
   fields and graphics by the delta before `update_items()`. Editing the proto directly
   leaves them behind: KiCad keeps every child exactly where the message puts it (measured
   on 10.0.7).
-- **kipy 0.8.0's `fp.orientation` setter deletes the 3D model.** It rebuilds the child
-  list from pads, fields, text, zones and shapes only, and KiCad drops what is missing on
-  `update_items()`. `kicad_ipc.py`'s `set_pose()` re-attaches it.
-- **KiCad 10.0.7 sends `ReferencePoint` children kipy 0.8.0 can't unpack.**
+- **kipy's `fp.orientation` setter deletes footprint children** (0.8.0 to 0.9.3). It rebuilds
+  the child list from pads, fields, text, zones and shapes only, and KiCad drops what is
+  missing on `update_items()`: 3D models, reference points, text boxes, barcodes. Its
+  `fp.position` setter keeps them but leaves all except the 3D model where they were.
+  `kicad_ipc.py`'s `set_pose()` moves and re-attaches them.
+- **KiCad deletes a footprint's dimensions on any `update_items()`**, even when the footprint
+  is sent back unmodified (10.0.9). `set_pose()` refuses such footprints and ones holding a table,
+  and refuses to *rotate* ones holding a text box or image; `place-circle` then changes
+  nothing at all.
+- **kipy 0.8.0 can't unpack `ReferencePoint` children** (sent since KiCad 10.0.7):
   `board.get_footprints()` raises `NotImplementedError: Missing type mapping for
   …ReferencePoint` on any board that has one (7 of 63 footprints on the pic_programmer
-  demo). Importing `kicad_ipc.py` registers a minimal type for it, and `set_pose()` moves
-  and rotates the point with its footprint; its other fields pass through untouched.
+  demo). Fixed in 0.9.0; for 0.8.0, importing `kicad_ipc.py` registers a minimal type.
+- **`kicad.check_version()` raises `FutureVersionError`** with kipy 0.9.3 on KiCad 10.0.9: the
+  library was built against 10.0.8. It is only a warning; everything here works.
 - **Edits aren't saved** until `board.save()`. Unsaved edits are lost if KiCad closes.
 - **External clients send an empty token.** `KICAD_API_TOKEN` is only set for plugins
   KiCad launches itself, so an outside script is not authenticated by a token.
