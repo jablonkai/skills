@@ -2,6 +2,8 @@
 
 Every item was reproduced on LibreOffice 26.8.2.2 and re-checked on 26.8.3.1 (macOS,
 comma-decimal system locale) unless noted; *(26.8.2.2)* marks items not re-run on 26.8.3.1.
+On 26.8.4.1 the scripts and recipes were re-run in full, plus the missing-input exit code,
+`findAll`, ReadOnly formatting, PDF/A and encryption; the rest was last checked on 26.8.3.1.
 Each one says what the scripts do about it.
 
 ## Process and profile
@@ -9,7 +11,7 @@ Each one says what the scripts do about it.
 - **`--convert-to` exit codes are meaningless.** `soffice --convert-to pdf bad.docx`
   exits 0: it imports the corrupt `.docx` **as plain text**, producing a PDF of its
   bytes. A missing input prints `Error: source file could not be loaded`; 26.8.2.2 still
-  exited 0 for it, 26.8.3.1 exits 1, but the other files of the same call are converted
+  exited 0 for it, 26.8.3.1 and later exit 1, but the other files of the same call are converted
   either way, so the code says nothing about which ones succeeded.
   → lo-convert checks each file's container against its extension first. It reports the
   import filter, and fails a document LO could only read as `Text`.
@@ -71,9 +73,15 @@ Each one says what the scripts do about it.
 
 ## Writer
 
+- **The text export loops forever when the body ends with a table** (26.8.4.1; a docx can
+  end that way, an odt normally has a paragraph after it). `SwASCWriter::WriteTable` repeats
+  the table and grows `lu<pid>….tmp` in the output folder by gigabytes a minute. → `store()`
+  adds an empty paragraph after the table in the loaded copy before a text export, and a
+  run killed at `LO_TIMEOUT` removes its own temp and lock files.
+- `.txt` output starts with a UTF-8 BOM; read it with `utf-8-sig`.
 - **`findAll()` with no match aborted soffice** on 26.8.2.2, with SIGABRT in
   `SwXTextRanges::Create` (called from `SwXTextDocument::findAll`). It happened as soon
-  as every placeholder had been replaced. On 26.8.3.1 the same calls (plain and regex,
+  as every placeholder had been replaced. From 26.8.3.1 the same calls (plain and regex,
   before and after `replaceAll`) returned an empty collection. → The scripts keep a
   `findFirst`/`findNext` loop, which is safe on both.
 - *(26.8.2.2)* **User fields are document-global.** In a document concatenated from records, every

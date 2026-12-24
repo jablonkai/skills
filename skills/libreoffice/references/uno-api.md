@@ -80,7 +80,7 @@ call was run on 26.8.3.1. Lengths are in 1/100 mm.
   `SearchString`, `ReplaceString`, `SearchRegularExpression` and `SearchCaseSensitive`,
   then `doc.replaceAll(rd)`. It covers the body, tables, headers, footers and frames.
   **`doc.findAll()` with no match aborted soffice on 26.8.2.2 (SIGABRT in
-  `SwXTextRanges::Create`)**; 26.8.3.1 returns an empty collection. Loop
+  `SwXTextRanges::Create`)**; 26.8.3.1 and later return an empty collection. Loop
   `findFirst`/`findNext(found.getEnd(), sd)` to be safe on both.
 - User fields: `doc.TextFieldMasters.getByName("com.sun.star.text.fieldmaster.User.<name>").Content = "…"`.
   They are document-global, so every instance shows the same value.
