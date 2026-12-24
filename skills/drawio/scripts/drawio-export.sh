@@ -8,6 +8,7 @@
 # (32.8.0+: the diagram model as JSON), or
 # .drawio to convert a Mermaid (.mmd), CSV or Visio (.vsdx) input into an
 # editable, uncompressed diagram. Useful extras: --layout verticalFlow,
+# --normalize (repair generated XML: clipped children, edges without geometry),
 # -b 10 (border), -s 2 (scale), -t (transparent), -a (all pages, pdf),
 # -p 2 (page 2, images), -e (embed the diagram in png/svg/pdf),
 # --optimize-svg (32.8.0+, smaller svg), --all-pages (svg: one view per page,

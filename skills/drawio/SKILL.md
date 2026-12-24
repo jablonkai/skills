@@ -3,7 +3,7 @@ name: drawio
 description: 'Create and edit draw.io (diagrams.net) diagrams — either by remote-controlling the running draw.io desktop app with JavaScript over its DevTools port (shapes appear live in the window the user is looking at, then get laid out, saved and exported), or, when live control is not possible, by writing .drawio XML files directly and rendering them headless with the draw.io CLI. Covers flowcharts, architecture and network diagrams, swimlanes, sequence, UML and ER diagrams, multi-page files, ELK auto-layout, Mermaid/CSV to draw.io conversion, and PNG/SVG/PDF export. Use whenever the user mentions draw.io, diagrams.net, .drawio files, or asks to draw, sketch or diagram an architecture, process, flow, org chart or data model as an editable diagram — even if they do not name the tool. Not for charts of numeric data (use a plotting library) or Obsidian .canvas files.'
 summary: "remote-control the draw.io desktop app with JavaScript over its DevTools port — live shape building, ELK auto-layout, pages, save — or author .drawio XML directly and export PNG/SVG/PDF or convert Mermaid/CSV with the headless CLI"
 category: design-automation
-compatibility: "Built for draw.io desktop 33.0.6 (Electron 45.8.2); needs Node 22+."
+compatibility: "Built for draw.io desktop 33.0.9 (Electron 45.8.2); needs Node 22+."
 risk: medium
 tags:
     - drawio
@@ -13,7 +13,7 @@ tags:
     - scripting
 license: GPL-3.0-only
 metadata:
-  version: "1.2.1"
+  version: "1.3.0"
   author: "Tamás Jablonkai"
 ---
 
@@ -24,7 +24,7 @@ same JavaScript runtime as diagrams.net (mxGraph + `EditorUi`). Started with a
 DevTools port, it can be driven live: a script runs **inside the editor window**, the
 user watches the shapes appear, and every change lands on the normal undo stack. When
 that isn't possible, draw.io files are plain XML and the app's CLI renders them
-headless. Everything here was run against **draw.io 31.5.2** and rechecked on **33.0.6**; needs Node 22+.
+headless. Everything here was run against **draw.io 31.5.2** and rechecked on **33.0.9**; needs Node 22+.
 
 - [scripts/drawio-start.sh](scripts/drawio-start.sh) — launch draw.io with the control
   port, opening or creating a `.drawio` file.
@@ -131,6 +131,8 @@ then change only what was asked — the user's layout is part of their work.
    container plus a message bus or shared database — come out with edges looping round
    the cluster, so place those by hand in tiers (see *Layout by hand* in the format
    reference); that is quicker than repairing an auto-layout.
+   `--normalize` on the same export repairs generated XML: it grows containers that would
+   clip their children and gives edges written without an `<mxGeometry>` the standard one.
 3. Validate: `xmllint --noout final.drawio`, then render
    `drawio-export.sh final.drawio /tmp/check.png -b 10` and look at it.
 4. Hand over the `.drawio` (plus PNG/SVG if asked). `.drawio.svg` / `.drawio.png` with
