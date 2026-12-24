@@ -1,30 +1,32 @@
 # ComfyUI HTTP / WebSocket API
 
-Checked against ComfyUI 0.42.0 (`server.py`, `openapi.yaml` in the checkout). Every route
-is also served under `/api/…` (the editor uses that prefix). No authentication: anything
-that can reach the port can queue work, read outputs and upload files.
+Checked against ComfyUI 0.50.0 (`server.py`, `openapi.yaml` in the checkout). Call every
+route with the `/api` prefix: since 0.50 the unprefixed forms are deprecated (one log
+warning per route) and will be removed. Only `/` and `/ws` stay unprefixed. No
+authentication: anything that can reach the port can queue work, read outputs and upload
+files.
 
 ## Endpoints
 
 | Method + path | Use | Notes |
 |---|---|---|
-| `GET /system_stats` | version, OS, RAM, devices (VRAM), launch `argv` | cheapest liveness probe |
-| `GET /object_info` | the whole node catalog (several MB) | `/object_info/{class}` for one node |
-| `GET /models` | model folder names | `/models/{folder}` lists files in one |
-| `POST /prompt` | queue a workflow | body below; `GET /prompt` = queue size |
-| `GET /queue` | `{queue_running, queue_pending}` | items: `[number, prompt_id, prompt, extra_data, outputs]` |
-| `POST /queue` | `{"delete": [prompt_id…]}` or `{"clear": true}` | `clear` wipes **everyone's** pending prompts |
-| `POST /interrupt` | stop the running prompt | `{"prompt_id": id}` interrupts only that prompt if it runs; `{}` = global. One prompt runs at a time unless the server was started with `--max-concurrent-workflows N` (0.48+), then `queue_running` can hold several |
-| `GET /history[/{prompt_id}]` | finished prompts with outputs and status | `?max_items=N`; `POST /history {"delete": […]}` / `{"clear": true}` |
-| `GET /view?filename=&subfolder=&type=` | download an output/input/temp file | `type` = `output` / `input` / `temp` |
-| `POST /upload/image` | multipart: `image` (file), `type`=`input`, `subfolder`, `overwrite` | returns `{name, subfolder, type}`; the LoadImage value is `subfolder/name` |
-| `POST /upload/mask` | as above plus `original_ref` JSON | merges the mask into the alpha of an uploaded image |
-| `POST /free` | `{"unload_models": true, "free_memory": true}` | releases models between big jobs |
+| `GET /api/system_stats` | version, OS, RAM, devices (VRAM), launch `argv` | cheapest liveness probe |
+| `GET /api/object_info` | the whole node catalog (several MB) | `/api/object_info/{class}` for one node |
+| `GET /api/models` | model folder names | `/api/models/{folder}` lists files in one |
+| `POST /api/prompt` | queue a workflow | body below; `GET /api/prompt` = queue size |
+| `GET /api/queue` | `{queue_running, queue_pending}` | items: `[number, prompt_id, prompt, extra_data, outputs]` |
+| `POST /api/queue` | `{"delete": [prompt_id…]}` or `{"clear": true}` | `clear` wipes **everyone's** pending prompts |
+| `POST /api/interrupt` | stop the running prompt | `{"prompt_id": id}` interrupts only that prompt if it runs; `{}` = global. One prompt runs at a time unless the server was started with `--max-concurrent-workflows N` (0.48+), then `queue_running` can hold several |
+| `GET /api/history[/{prompt_id}]` | finished prompts with outputs and status | `?max_items=N`; `POST /api/history {"delete": […]}` / `{"clear": true}` |
+| `GET /api/view?filename=&subfolder=&type=` | download an output/input/temp file | `type` = `output` / `input` / `temp` |
+| `POST /api/upload/image` | multipart: `image` (file), `type`=`input`, `subfolder`, `overwrite` | returns `{name, subfolder, type}`; the LoadImage value is `subfolder/name` |
+| `POST /api/upload/mask` | as above plus `original_ref` JSON | merges the mask into the alpha of an uploaded image |
+| `POST /api/free` | `{"unload_models": true, "free_memory": true}` | releases models between big jobs |
 | `GET /api/jobs`, `/api/jobs/{id}` | newer job list/status | `POST /api/jobs/{id}/cancel` |
 | `GET /api/workflow_templates` | bundled template index | per custom-node package |
-| `GET /userdata?dir=workflows` | the editor's saved workflows | `GET /userdata/workflows%2F<file>` downloads one |
+| `GET /api/userdata?dir=workflows` | the editor's saved workflows | `GET /api/userdata/workflows%2F<file>` downloads one |
 
-## `POST /prompt`
+## `POST /api/prompt`
 
 ```json
 {"prompt": {"3": {"class_type": "KSampler", "inputs": {"seed": 5, "model": ["4", 0], "...": "..."}}},
@@ -49,7 +51,7 @@ Error `type`s: `prompt_no_outputs`, `prompt_outputs_failed_validation`, `missing
 `custom_validation_failed`, `invalid_dynamic_input`, `dependency_cycle`,
 `exception_during_validation`.
 
-## `/history/{prompt_id}`
+## `/api/history/{prompt_id}`
 
 ```json
 {"<prompt_id>": {
@@ -72,5 +74,5 @@ Types: `status` (queue_remaining), `execution_start`, `execution_cached` (nodes 
 from cache), `executing` (`node`; `node: null` = prompt finished), `progress`
 (`value`/`max` for the current sampler), `progress_state`, `executed` (one node's UI output),
 `execution_success`, `execution_error`, `execution_interrupted`. Messages for a prompt go to
-the `client_id` that queued it. `comfy.py` polls `/history` instead (no WebSocket in the
+the `client_id` that queued it. `comfy.py` polls `/api/history` instead (no WebSocket in the
 standard library); open the socket only when per-step progress matters.

@@ -2,7 +2,7 @@
 
 ## Two formats
 
-| | UI format (editor File ▸ Save, `user/default/workflows/`) | API format (File ▸ Export (API), `/prompt`) |
+| | UI format (editor File ▸ Save, `user/default/workflows/`) | API format (File ▸ Export (API), `/api/prompt`) |
 |---|---|---|
 | Shape | `{nodes: [...], links: [...], definitions: {subgraphs}}` | `{node_id: {class_type, inputs, _meta}}` |
 | Widget values | positional `widgets_values` (+ `widgets_values_named` in new editors) | named `inputs` |
@@ -21,7 +21,7 @@
 - `widgets_values` (what the editor executes) wins over `widgets_values_named`, which can be
   stale after edits — names come from the named map only when the lengths match.
 
-Positional mapping without names follows `/object_info` input order, skipping the hidden
+Positional mapping without names follows `/api/object_info` input order, skipping the hidden
 `control_after_generate` value after a seed and the upload widget after an image combo.
 Exotic custom widgets can still misalign; if `validate` shows a value in the wrong input,
 ask the user for File ▸ Export (API) of that workflow.

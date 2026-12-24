@@ -3,7 +3,7 @@ name: comfyui
 description: 'Drive a local ComfyUI server via its HTTP API with a dependency-free Python client — run workflow templates with overrides (prompt, seed, size, steps, model), batch over prompt lists or image folders with fixed seeds, img2img and inpainting with uploaded inputs, list installed nodes and models, convert editor-saved workflows to API format, validate before queuing, cancel runs, and collect outputs with their parameters. Use whenever the user wants images generated or transformed with ComfyUI or local diffusion models on their own machine (Stable Diffusion, SDXL, FLUX, Qwen-Image, GGUF), or mentions a ComfyUI workflow JSON, node_errors or the ComfyUI queue — e.g. "run my ComfyUI workflow with seeds 1–4", "img2img this folder in ComfyUI", "which checkpoints do I have", "generate variations locally with FLUX". Not for cloud generators (picsart-*, generate-media), painting or retouching in Krita/GIMP/Pixelmator, plain resizing or conversion (imagemagick), or 3D renders (blender).'
 summary: "drive a local ComfyUI server over its HTTP API — parameterised workflow runs, prompt and image-folder batches with seed control, img2img and inpainting uploads, node and model inspection, editor-to-API workflow conversion, pre-queue validation, scoped cancel, outputs with params sidecars and PNG-metadata checks"
 category: design-automation
-compatibility: "Built for ComfyUI 0.49.0 (source install, Python 3.12 venv) on macOS, Apple silicon (MPS); ComfyUI-GGUF for .gguf models. Client scripts need Python 3.9+."
+compatibility: "Built for ComfyUI 0.50.0 (source install, Python 3.12 venv) on macOS, Apple silicon (MPS); ComfyUI-GGUF for .gguf models. Client scripts need Python 3.9+."
 risk: medium
 tags:
     - comfyui
@@ -13,7 +13,7 @@ tags:
     - local-ai
 license: GPL-3.0-only
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
   author: "Tamás Jablonkai"
 ---
 
@@ -21,11 +21,11 @@ metadata:
 
 ComfyUI is a node-graph runner for diffusion models that is itself a local HTTP server
 (`127.0.0.1:8188` by default). A run is one
-**API-format workflow** — `{node_id: {class_type, inputs}}` — posted to `/prompt`; the
-server queues it, executes it, and records outputs under `/history/{prompt_id}`. Everything
+**API-format workflow** — `{node_id: {class_type, inputs}}` — posted to `/api/prompt`; the
+server queues it, executes it, and records outputs under `/api/history/{prompt_id}`. Everything
 here goes through [scripts/comfy.py](scripts/comfy.py), a standard-library client (Python
 3.9+, nothing to install) that prints JSON on stdout, progress on stderr, and exits 1 on
-failure. Verified against **ComfyUI 0.49.0** (macOS, MPS).
+failure. Verified against **ComfyUI 0.50.0** (macOS, MPS).
 
 ```bash
 C=~/.claude/skills/comfyui/scripts/comfy.py     # adjust to where the skill lives
@@ -51,9 +51,9 @@ python3 $C status                                # version, device memory, queue
 4. **Find the knobs** — `inspect WF` lists every node with id, class, title, literal
    inputs and links, plus a `parameters` summary (seeds, steps, size, models, texts).
 5. **Validate** — `validate WF [overrides]` checks classes, required inputs, links and
-   enum/range values against `/object_info` and queues nothing. `run` repeats this check
+   enum/range values against `/api/object_info` and queues nothing. `run` repeats this check
    and refuses to queue on errors; the server then validates again (`node_errors`).
-6. **Run** — `run WF [overrides] --out DIR`: queue, wait (polling `/history`), download
+6. **Run** — `run WF [overrides] --out DIR`: queue, wait (polling `/api/history`), download
    every saved output into DIR, and write `<file>.params.json` (prompt_id, status, seconds,
    overrides, seeds, steps, size, models, prompt texts) plus `runs.jsonl`. A timeout
    (`--timeout`, default 1800 s per prompt) does not cancel the prompt: the server keeps
@@ -65,7 +65,7 @@ python3 $C status                                # version, device memory, queue
 
 | Flag | Sets |
 |---|---|
-| `--prompt T` / `--negative T` | the text feeding the sampler's positive / negative input (exposed subgraph `prompt` param first, else traced from `positive`) |
+| `--prompt T` / `--negative T` | the text feeding the sampler's positive / negative input (exposed subgraph `prompt` / `positive_prompt` param first, with every inner input it feeds; else traced from `positive` through the active switch branch) |
 | `--seed N` | every `seed`/`noise_seed` input |
 | `--steps N` | every `steps` input |
 | `--width W --height H` | width/height on latent/image nodes — replaces a link from a resolution picker |
@@ -89,7 +89,7 @@ python3 $C batch WF --images in/ --set KSampler.denoise=0.55 --seed 7 --out DIR 
 `{"prompt": "...", "set": {"KSampler.cfg": 4}}`. `--images` uploads each file into the
 `LoadImage` node. Items run one after another; each is recorded in `DIR/batch.jsonl`, a
 failed item does not stop the rest, and `--resume` skips items already done and *collects*
-timed-out ones from `/history` instead of rendering them again. Local names
+timed-out ones from `/api/history` instead of rendering them again. Local names
 default to `{stem}` (input image name) or `{stem}_s{seed}`; change with `--name`
 (`{stem} {index} {seed} {orig} {n} {prompt_id}`).
 
@@ -108,8 +108,9 @@ default to `{stem}` (input image name) or `{stem}_s{seed}`; change with `--name`
 `check_outputs.py` reads files only — dimensions for PNG/JPEG/WebP, and in PNGs the
 `prompt` chunk (the exact API graph that ran, seeds included) and `workflow` chunk (editor
 graph; present when the run came from a UI-format file). `--history` re-reads
-`/history/{prompt_id}` from the sidecars and requires `success`. A run counts as done only
-when the count, sizes and seeds check out — not when `run` returned.
+`/api/history/{prompt_id}` from the sidecars and requires `success`. A run counts as done only
+when the count, sizes and seeds check out — not when `run` returned. None of that proves the
+prompt was used: open at least one image and compare it with the request.
 
 ## Stopping
 
@@ -122,7 +123,7 @@ cancels everyone's — only when the user asks. `server stop` stops a server tha
 
 | Need | Read |
 |---|---|
-| Endpoint shapes, `/history` layout, error types, WebSocket messages | [api.md](references/api.md) |
+| Endpoint shapes, `/api/history` layout, error types, WebSocket messages | [api.md](references/api.md) |
 | UI vs API format, subgraphs, graphs for checkpoint / split / GGUF / img2img / inpaint | [workflows.md](references/workflows.md) |
 | Something behaves oddly (no output, OOM, wrong seed, cached run, 0 checkpoints) | [gotchas.md](references/gotchas.md) |
 | Exposing the server, custom nodes, downloaded workflows | [security.md](references/security.md) |

@@ -67,6 +67,7 @@ class Client:
         self._oi = None
 
     def request(self, method, path, body=None, headers=None, raw=False, timeout=30):
+        # Routes without the /api prefix are deprecated since ComfyUI 0.50.
         data = None
         hdrs = dict(headers or {})
         if body is not None and not isinstance(body, bytes):
@@ -74,7 +75,7 @@ class Client:
             hdrs["Content-Type"] = "application/json"
         elif body is not None:
             data = body
-        req = urllib.request.Request(self.url + path, data=data, method=method, headers=hdrs)
+        req = urllib.request.Request(self.url + "/api" + path, data=data, method=method, headers=hdrs)
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 payload = r.read()
@@ -445,13 +446,29 @@ def set_all(wf, names, value, label, oi, out_types=None):
     return hits
 
 
-def find_text_input(wf, role):
-    """Literal text input feeding the sampler's positive/negative conditioning."""
-    labels = {"positive": ("prompt", "positive", "text"), "negative": ("negative", "negative_prompt")}[role]
+def same_param(wf, nid, inp):
+    """The input plus its siblings: one exposed subgraph field can feed several inner inputs."""
+    label = ((wf[nid].get("_meta") or {}).get("params") or {}).get(inp)
+    hits = [(nid, inp)]
+    if label is None:
+        return hits
+    scope = nid.rpartition(":")[0]
+    for other, node in wf.items():
+        if other.rpartition(":")[0] != scope:
+            continue
+        for name, lab in ((node.get("_meta") or {}).get("params") or {}).items():
+            if lab == label and (other, name) != (nid, inp) and isinstance(node["inputs"].get(name), str):
+                hits.append((other, name))
+    return hits
+
+
+def find_text_inputs(wf, role):
+    """Literal text inputs feeding the sampler's positive/negative conditioning."""
+    labels = {"positive": ("prompt", "positive", "positive_prompt", "text"), "negative": ("negative", "negative_prompt")}[role]
     for nid, node in wf.items():
         for inp, label in ((node.get("_meta") or {}).get("params") or {}).items():
             if label.lower() in labels and isinstance(node["inputs"].get(inp), str):
-                return nid, inp
+                return same_param(wf, nid, inp)
     starts = [node["inputs"][role] for node in wf.values() if is_link(node["inputs"].get(role))]
     seen, queue = set(), [str(s[0]) for s in starts]
     while queue:
@@ -460,14 +477,21 @@ def find_text_input(wf, role):
             continue
         seen.add(nid)
         ins = wf[nid]["inputs"]
+        if isinstance(ins.get("switch"), bool):  # If/Else Switch: only the active branch runs
+            name = "on_true" if ins["switch"] else "on_false"
+            if isinstance(ins.get(name), str):
+                return same_param(wf, nid, name)
+            if is_link(ins.get(name)):
+                queue.insert(0, str(ins[name][0]))
+            continue
         for name in TEXT_INPUTS:
             if isinstance(ins.get(name), str):
-                return nid, name
+                return same_param(wf, nid, name)
         for name in TEXT_INPUTS:
             if is_link(ins.get(name)):
                 queue.insert(0, str(ins[name][0]))
         queue.extend(str(v[0]) for k, v in ins.items() if is_link(v) and k not in TEXT_INPUTS)
-    return None
+    return []
 
 
 def unique_class(wf, classes, flag):
@@ -485,11 +509,12 @@ def apply_overrides(wf, args, client, uploads=None):
     for role, text in (("positive", getattr(args, "prompt", None)), ("negative", getattr(args, "negative", None))):
         if text is None:
             continue
-        hit = find_text_input(wf, role)
-        if hit is None:
+        hits = find_text_inputs(wf, role)
+        if not hits:
             raise ComfyError("could not find the %s prompt input; use --set ID.text=..." % role)
-        wf[hit[0]]["inputs"][hit[1]] = text
-        applied.append("%s.%s" % hit)
+        for nid, inp in hits:
+            wf[nid]["inputs"][inp] = text
+            applied.append("%s.%s" % (nid, inp))
     oi = client.object_info()
     size_nodes = {"LATENT", "IMAGE"}  # latent/image generators and scalers, not e.g. bbox editors
     for flag, names, outs in (("seed", ("seed", "noise_seed"), None), ("steps", ("steps",), None),

@@ -157,7 +157,7 @@ def main():
             if not pid:
                 failures.append("%s: no .params.json sidecar with a prompt_id" % row["file"])
                 continue
-            with urllib.request.urlopen("%s/history/%s" % (args.url.rstrip("/"), pid), timeout=30) as r:
+            with urllib.request.urlopen("%s/api/history/%s" % (args.url.rstrip("/"), pid), timeout=30) as r:
                 entry = json.loads(r.read()).get(pid) or {}
             row["history_status"] = (entry.get("status") or {}).get("status_str")
             if row["history_status"] != "success":
