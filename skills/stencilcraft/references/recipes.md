@@ -82,12 +82,13 @@ python3 $S/sc_verify.py tiles out/tiles/mural     # count and size of every shee
 stencilcraft-cli tile-preview --in mural.stencilcraft --sheet 210x297 --overlap 10 --marks --out out/preview.svg
 ```
 
-The preview page draws each sheet upside down with the rows reversed (0.1.0): when the
+The preview page draws each sheet upside down with the rows reversed (0.1.1): when the
 person needs an overview they can trust, compose one from the tile SVGs (nest each file
 in a `<g transform="translate(…) scale(…)">` cell, labelled by its file name) and say so.
 
-A design must lie on the board (shapes past it warn and are not tiled): set the board to
-the design first (`document.set-board`). Number of sheets = ceil((W − overlap)/(sheet −
+By default a design must lie on the board (shapes past it warn and are not tiled). Add
+`--tile-bounds artwork` (builder: `"bounds": "artwork"`) to tile the art's own extent, or set
+the board to the design first (`document.set-board`). Number of sheets = ceil((W − overlap)/(sheet −
 overlap)) per axis.
 
 ## Sticker sheet (print then cut)

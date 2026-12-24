@@ -11,7 +11,7 @@ In args, "$label" is replaced by the ids that step answered (a list element expa
 them, a scalar takes the first), "$1" by step 1's ids, "$all" by every selectable shape.
 
 Before saving, every shape that ended up in two operations keeps only its non-cut one (the
-0.1.0 sweep: shape-adding commands also add earlier shapes to the cut operation).
+0.1.1 sweep: shape-adding commands also add earlier shapes to the cut operation).
 Stops at the first refused step (nothing after it runs) and does not save then. With --save
 the document is saved, reopened in a fresh session (an in-session make-compound otherwise
 leaves a stale member that breaks exports) and summarised. Export steps listed after --save

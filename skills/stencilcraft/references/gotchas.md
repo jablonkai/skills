@@ -1,4 +1,4 @@
-# Gotchas (StencilCraft 0.1.0)
+# Gotchas (StencilCraft 0.1.1)
 
 Each found while building this skill, with the fix.
 
@@ -83,7 +83,8 @@ Each found while building this skill, with the fix.
   first row at the bottom. Use it only as a count overview; check sheets with
   `sc_verify.py tiles` and the tile SVGs.
 - With `--tile-sheet`, `run` writes `PREFIX-NN.svg` and not the `--export` file. A warning
-  is given when shapes extend past the board: tiling covers the board only.
+  is given when shapes extend past the board: tiling covers the board only, unless
+  `--tile-bounds artwork` (0.1.1) is given.
 - `export_gcode` skips score, draw and other operations without a laser driver (a warning
   per operation); `--preview` / `sc_verify.py gcode` shows what was emitted.
 - `export_print_sheet` refuses "nothing to print" unless something is print-then-cut or

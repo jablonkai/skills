@@ -1,4 +1,4 @@
-# stencilcraft-cli 0.1.0
+# stencilcraft-cli 0.1.1
 
 `stencilcraft-cli help` (or no arguments) prints the usage; `run --help` and `cut --help`
 print their flags. Every `--in FILE` also opens Silhouette Studio `.studio`/`.studio3`.
@@ -12,9 +12,9 @@ Errors go to stderr with a non-zero exit.
 | `run --in F --export OUT` | Export by extension: `.svg .svgz .dxf .gcode .pdf .png .jpg` (`--dpi N`, default 300). |
 | `run … --command JSON` | Engine command(s) on the loaded file first (repeatable, in order), e.g. `'{"command":"shapes.replicate-fill","params":{"ids":[1],"gap_mm":2}}'`; each effect printed as a JSON line. Export to `.stencilcraft` to keep the result. |
 | `run … --apply-kerf MM [--kerf-join miter\|round\|bevel] [--kerf-limit N]` | Offset the export by half the kerf (outer paths grow, holes shrink). |
-| `run … --tile-sheet WxH --overlap MM --tile-prefix P [--tile-marks]` | Tiles go to `P-00.svg`, `P-01.svg` …; the `--export` file is **not** written. Marks: registration brackets and overlap guides. |
+| `run … --tile-sheet WxH --overlap MM --tile-prefix P [--tile-marks] [--tile-bounds page\|artwork]` | Tiles go to `P-00.svg`, `P-01.svg` …; the `--export` file is **not** written. Marks: registration brackets and overlap guides. Bounds (new in 0.1.1): `page` (default) tiles the board, `artwork` the visible shapes, also where they lie off the board. |
 | `run … .gcode` | `--feed MM_PER_MIN --power S --engrave-power S --passes N --ramp --laser-mode dynamic\|constant`; `--preview` prints a per-operation summary. |
-| `tile-preview --in F --sheet WxH --out PAGE.svg [--overlap --columns --scale --marks]` | Every sheet of the tiling framed on one page. |
+| `tile-preview --in F --sheet WxH --out PAGE.svg [--overlap --columns --scale --marks --bounds page\|artwork]` | Every sheet of the tiling framed on one page. |
 | `import --in F --out DOC.stencilcraft [--into DOC] [--fit-page [WxH]] [--no-join] [--join-tolerance MM] [--dpi N]` | SVG/SVGZ, DXF, PDF, EPS/PS, AI become cut shapes; PNG/JPEG/BMP/GIF/TIFF/WebP are placed as an image. Board = the art's size (1:1) unless `--fit-page`. |
 | `import-svg --in F.svg --out F.stencilcraft` | SVG only. |
 | `trace --in IMAGE\|DOC --out DOC [--threshold PCT --despeckle PX --low-pass PX --high-pass PX --hue MIN:MAX --min-saturation PCT --smoothing PX --corner DEG --mode all\|outer\|detach --remove-background TOL --dpi N --engrave]` | Trace the placed image into closed cut contours; the image stays in the file. |
