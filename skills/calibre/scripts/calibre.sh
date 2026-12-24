@@ -60,8 +60,8 @@ default_library() {
 }
 
 lock_state() {
-  # calibredb refuses to touch a library another calibre program has open, but for
-  # reads it still exits 0 after printing the warning, so look at the message.
+  # calibredb refuses to touch a library another calibre program has open, but
+  # before 9.21 reads exited 0 after printing the warning, so look at the message.
   local lib=$1 out
   if [[ "$lib" == http* ]]; then echo "server"; return; fi
   # calibredb would create an empty library at a mistyped path
