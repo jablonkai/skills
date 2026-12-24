@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.70.0)
+# Command ids by task (pinned to 0.71.0)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.70.0, which
-has 1223 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.71.0, which
+has 1236 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed signature, `--schemas` for the
@@ -31,6 +31,30 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.71.0:** the registry grew from 1223 to 1236 ids, diffed against the 0.70.0
+CLI's own registry: 13 added, none removed, and every id this file and the scripts pin is
+still present. New options, exercised:
+- `solid.fillet` `between_faces: [a, b]` with `radius`: rounds only the edges two adjacent
+  faces share (plain `faces` rounds each face's whole boundary);
+- `solid.fillet` `type: "full_round"`, `faces: [side, end, parallel side]`: the sides set
+  the radius, so give no size, `edges` or `between_faces`;
+- `solid.rib` `operation: "new"` keeps the rib as its own body (`solid.web` has it too, not
+  exercised). 0.70.0 ignores the key in a plain `run` and joins;
+- `sketch.constraint.horizontal` `points` takes 2 to 200 points in one step (`vertical` and
+  `horizontal_vertical` list the same, not exercised).
+
+Also new, not exercised: `file.insert_step` `translate?`, `file.export` / `file.insert_mesh`
+`.osd` (SprutCAM), `doc.open` `pmi?`, `document.inspect` `history?`,
+`inspect.interference` `thread_from_drill?`, `solid.hole` `body?`, `surface.fillet`
+`type: chord|curvature`, `surface.loft` `centerline?`, `select.sharp_edges` `convexity?`.
+Added ids, look them up with `sc_commands.py --id ID` first:
+`surface.tspline.{attach,band,continue,detach,edge_order,fill,join,mark,replace,weight,weight_range}`
+and `weld.{copy,standard}`. The MCP tool list is unchanged.
+
+Behaviour changes that touch this skill are in [gotchas.md](gotchas.md): thousands
+separators, refused joins and cuts, and the vendor's known wrong-part cases. All six
+recipes rebuilt to the same volumes.
 
 **Changed in 0.70.0:** the registry grew from 1209 to 1223 ids, diffed against the 0.69.1
 CLI's own registry: 14 added, none removed, and every id this file and the scripts pin is
