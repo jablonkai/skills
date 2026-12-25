@@ -14,7 +14,6 @@ every country/nation filter — only the param name changes.
 
 - `geteventlist.php`, `calendar.php`, `getresultclub.php` → `country=`
 - `getintbestlist.php`, `bestperfcountry.php` → `nat=` (same value vocabulary, different param name)
-- The `json/m*.php` twins use the same names as their HTML page.
 
 Accepted values:
 
@@ -25,7 +24,7 @@ Accepted values:
   `getintbestlist.php`'s `nat=` even though the visible dropdown there only shows the seven
   continental options. Use uppercase: lowercase still filters on `bestperfcountry.php` but the
   page heading loses the country name, and elsewhere it is untested.
-- `bestperfcountry.php` has **no** `all`/world scope — it returns nothing.
+- `bestperfcountry.php` has **no** `all`/world scope.
 
 The labels shown in the dropdown (`World`, `Europe`, …) are **not** valid values — `nat=Europe`
 silently returns 0 rows; use `nat=1`. Likewise the worldwide selector is `all`, not `World`.

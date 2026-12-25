@@ -1,28 +1,30 @@
 #!/usr/bin/env python3
-"""Command-line client for the DUV Ultramarathon Statistics JSON API.
+"""Command-line client for the DUV Ultramarathon Statistics site.
 
-Standard library only. Every subcommand fetches one of the `json/m*.php`
-endpoints on statistik.d-u-v.org, flattens the interesting list into rows and
-prints them as CSV (default), Markdown or the raw JSON:
+Standard library only. Every subcommand fetches one or more public HTML pages
+of statistik.d-u-v.org, scrapes the result table into rows and prints them as
+CSV (default), Markdown or JSON. (The `json/m*.php` endpoints earlier versions
+used answer HTTP 401 since late 2026: they are reserved for DUV's own app.)
 
     records        national / continental best performances per age group
     rankings       international best list for a year (or all-time), paginated
     runner         one runner: header, personal bests, every performance
     search-runner  find runner IDs by name ("Smith" or "Smith, John")
     search-event   find event IDs by name ("Spartathlon" or "York,100,USA")
-    event          finisher list of one event (HTML page: its JSON twin needs a login)
+    event          finisher list of one event
     event-detail   metadata of one event (organizer, venue, limits, editions)
     calendar       races in a year (past or future) with optional filters
     event-history  every edition of a race, its winners and course records
     multiple-finishers  runners ranked by finishes of one race series
     event-list     past events with finisher counts, km bounds, surface filter
+    club           results of a club's runners, by partial club name
     champions      IAU (or German) championship medallists per edition
     stats          statistics pages: lifetime mileage, km per year, oldest
                    finishers, time spans, female overall winners, results
                    abroad, long-running races, 100x100 mi club, doping cases
     head-to-head   two runners' shared races and who finished ahead
     progression    best-so-far progression of a national/world best
-    get            any DUV JSON URL, pretty-printed, for endpoints not wrapped here
+    get            the result table of any other DUV page, as rows
 
 `records` is the workhorse: `--nat` and `--dist` are repeatable, so one call can
 pull a whole country's record table across every distance, or one distance
@@ -31,8 +33,8 @@ country x one distance at a time, which is why this exists.
 
 Examples:
 
-    duv.py records --nat HUN --dist 100km --dist 24h
-    duv.py records --nat HUN --dist all --gender W --overall-only --format md
+    duv.py records --nat HUN --dist all --overall-only --format md
+    duv.py records --nat HUN --nat SVK --nat CZE --dist 100km --dist 24h
     duv.py records --nat 1 --dist 24h --type track --cat YOB --out europe-24h-track.csv
     duv.py rankings --year 2024 --dist 100km --gender W --nat HUN
     duv.py rankings --year all --dist 24h --gender M --pages all --primary-only --out 24h-alltime.csv
@@ -41,12 +43,15 @@ Examples:
     duv.py calendar --year 2024 --country HUN --dist 100km
     duv.py event-history --id 100580 --format md
     duv.py progression --nat HUN --dist 24h --gender W
-    duv.py head-to-head --runner 3510 --runner "Sipos, Istvan"
+    duv.py head-to-head --runner 3510 --runner 10017
     duv.py stats lifetime-mileage --country HUN --gender W
     duv.py champions --dist 24hWC --cnt 3
+    duv.py club --name "Sri Chinmoy" --year 2024
+    duv.py get "recordsGER.php?dist=100km"
 
-Bad parameter values make DUV answer with an empty body instead of an error;
-the client reports that as such rather than pretending the list is empty.
+DUV rarely reports a bad parameter value: it shows an empty or unfiltered
+table. The client exits or prints a note where that can be told apart from a
+genuinely empty list.
 """
 from __future__ import annotations
 
@@ -63,12 +68,14 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from typing import NoReturn
 
 BASE = "https://statistik.d-u-v.org/"
 
 RECORD_DISTANCES = ["50km", "50mi", "100km", "100mi", "1000km", "1000mi",
                     "6h", "12h", "24h", "48h", "6d"]
 RECORD_TYPES = {"overall": "0", "road": "1", "track": "2", "indoor": "3"}
+RANKING_CAP = 10000  # getintbestlist.php never lists more performances than this
 SPLIT_FLAGS = {"S": "split", "T": "track", "I": "indoor"}
 
 
@@ -93,8 +100,7 @@ class Transient(Exception):
 def fetch_text(url: str, delay: float) -> str:
     """GET a URL politely, returning the body with any UTF-8 BOM stripped.
 
-    Some DUV JSON responses start with a BOM, which json.loads rejects, so the
-    decode goes through 'utf-8-sig'. urllib is tried first; when the local
+    urllib is tried first; when the local
     Python has no CA bundle (a common macOS python.org install) the SSL
     verification fails, and curl — which uses the system trust store — takes
     over transparently. The server refuses or drops connections in bursts,
@@ -121,13 +127,13 @@ def _fetch_once(url: str, delay: float) -> str:
 
     if not _use_curl:
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "duv-skill/1.1"})
+            req = urllib.request.Request(url, headers={"User-Agent": "duv-skill/2.0"})
             with urllib.request.urlopen(req, timeout=90) as resp:
                 return resp.read().decode("utf-8-sig", errors="replace")
         except urllib.error.HTTPError as exc:
             if exc.code >= 500:
                 raise Transient(f"HTTP {exc.code}") from exc
-            return http_error_body(url, exc.code, exc.read().decode("utf-8-sig", errors="replace"))
+            http_error(url, exc.code)
         except urllib.error.URLError as exc:
             if not isinstance(exc.reason, ssl.SSLError) or not shutil.which("curl"):
                 raise Transient(str(exc.reason)) from exc
@@ -143,36 +149,47 @@ def _fetch_once(url: str, delay: float) -> str:
         return body
     if code.startswith("5") or code == "000":
         raise Transient(f"HTTP {code}")
-    return http_error_body(url, int(code), body)
+    http_error(url, int(code))
 
 
-def http_error_body(url: str, code: int, body: str) -> str:
-    """Keep a JSON body that arrives with an error status, otherwise exit.
-
-    meventdetail.php answers 404 for many events yet sends the complete JSON
-    payload, so the status alone can't be trusted. A 401 is a real refusal:
-    DUV now wants a login token for mgetresultevent.php.
-    """
-    if code != 401 and body.lstrip().startswith("{"):
-        return body
-    sys.exit(f"error: HTTP {code} for {url}"
-             + ("\n       DUV now requires a login token for this endpoint; "
-                "use its HTML twin instead." if code == 401 else ""))
+def http_error(url: str, code: int) -> NoReturn:
+    hint = {400: "DUV answers 400 to an unknown id; resolve it with search-runner/search-event.",
+            401: "DUV now requires a login for this page."}.get(code, "")
+    sys.exit(f"error: HTTP {code} for {url}" + (f"\n       {hint}" if hint else ""))
 
 
-def fetch_json(endpoint: str, params: dict, delay: float) -> dict:
+def page_url(page: str, params: dict) -> str:
     query = {k: v for k, v in params.items() if v not in (None, "")}
     query["language"] = "EN"
-    url = BASE + endpoint + "?" + urllib.parse.urlencode(query)
-    body = fetch_text(url, delay)
-    if not body.strip():
-        sys.exit(f"error: DUV returned an empty body for {url}\n"
-                 "       That is how it signals an unrecognised parameter value "
-                 "(check the dist/nat/type/cat tokens).")
-    try:
-        return json.loads(body)
-    except json.JSONDecodeError:
-        sys.exit(f"error: non-JSON response from {url}\n       {body[:200]!r}")
+    return BASE + page + "?" + urllib.parse.urlencode(query)
+
+
+def fetch_page(page: str, params: dict, delay: float) -> str:
+    return fetch_text(page_url(page, params), delay)
+
+
+def hit_count(text: str) -> tuple[int, int] | None:
+    """(last row shown, total) from "1 to 1000 of 9943 search results"."""
+    m = re.search(r"\d+ to (\d+) of (\d+) search results", text)
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def fetch_pages(page: str, params: dict, pages: str, delay: float) -> list[str]:
+    """Consecutive result pages of a list, up to `pages` (a count or 'all')."""
+    texts, number = [], 1
+    while True:
+        text = fetch_page(page, {**params, "page": number if number > 1 else None}, delay)
+        texts.append(text)
+        more = re.search(rf"[?&;]page={number + 1}\b", text)
+        if not more:
+            return texts
+        if pages != "all" and number >= int(pages):
+            shown = hit_count(text)
+            print(f"note: stopped after page {number}"
+                  + (f" ({shown[0]} of {shown[1]} rows)" if shown else "")
+                  + "; use --pages all for the rest", file=sys.stderr)
+            return texts
+        number += 1
 
 
 # --------------------------------------------------------------------------- #
@@ -180,7 +197,7 @@ def fetch_json(endpoint: str, params: dict, delay: float) -> dict:
 # --------------------------------------------------------------------------- #
 
 def emit(rows: list[dict], fmt: str, out: str | None, raw=None) -> None:
-    """Write rows as csv/md, or `raw` (the untouched API payload) as json."""
+    """Write rows as csv/md, or as json: `raw` if given (a nested form), else the rows."""
     if fmt == "json":
         text = json.dumps(raw if raw is not None else rows, ensure_ascii=False, indent=1)
     elif fmt == "md":
@@ -222,166 +239,377 @@ def to_markdown(rows: list[dict]) -> str:
 
 
 # --------------------------------------------------------------------------- #
+# HTML scraping
+# --------------------------------------------------------------------------- #
+
+ROW_RE = re.compile(r"<tr[^>]*>(.*?)</tr>", re.S)
+CELL_RE = re.compile(r"<t([hd])[^>]*>(.*?)</t[hd]>", re.S)
+RUNNER_LINK = re.compile(r"getresultperson\.php\?runner=(\d+)")
+EVENT_LINK = re.compile(r"(?:getresultevent|eventdetail)\.php\?event=(\d+)")
+COLUMN_NAMES = {"surname, first name": "name", "nat.": "nat", "nationality": "nat",
+                "m/f": "gender", "rank m/f": "rank_gender", "cat. rank": "rank_cat",
+                "year of birth": "yob", "event (country)": "event"}
+
+
+def cell_text(raw: str) -> str:
+    raw = re.sub(r"<span class='hideSpan'>.*?</span>", "", raw, flags=re.S)
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", raw)).replace("\xa0", " ").split())
+
+
+def column_key(text: str, index: int) -> str:
+    """Snake-case column name; "" for an unlabelled icon column (dropped)."""
+    t = text.lower()
+    if not t:
+        return "rank" if index == 0 else ""
+    if t.endswith("surname, first name"):  # header may carry an "Original name" toggle
+        return "name"
+    return COLUMN_NAMES.get(t) or re.sub(r"[^a-z0-9]+", "_", t).strip("_")
+
+
+def scrape_table(text: str, blank: str = "") -> list[dict]:
+    """Rows of the result table(s) below a DUV page's filter form.
+
+    Handles the page shapes the statistics, champions and list pages share: a
+    <th> header row, one-cell group rows ("men", "10/2024") carried into a
+    `group` column, "<b>Date: </b>" label rows that set context for the
+    tables after them, and rowspan continuation rows (the second race of a
+    time-span pair) folded into the previous row as `<column>_2`. `blank` names
+    the header-less column (the I/T/S flag of rankings and records).
+    """
+    start = text.rfind("</form>")
+    rows, cols, group, context = [], [], "", {}
+    for tr in ROW_RE.findall(text[start:] if start != -1 else text):
+        cells = CELL_RE.findall(tr)
+        if not cells:
+            continue
+        texts = [cell_text(c[1]) for c in cells]
+        if [c[0] for c in cells].count("h") >= 3:
+            cols, group = [column_key(t, i) or blank for i, t in enumerate(texts)], ""
+            continue
+        label = re.match(r"\s*<b>\s*([^<:]+):\s*</b>", cells[0][1])
+        if label and len(cells) <= 3:
+            key = column_key(label.group(1), 1)
+            context[key] = texts[1] if len(texts) > 1 else ""
+            event = EVENT_LINK.search(tr)
+            if event:
+                context["event_id"] = event.group(1)
+            continue
+        if not cols:
+            continue
+        runner, event = RUNNER_LINK.search(tr), EVENT_LINK.search(tr)
+        if len(cells) == 1:
+            group = texts[0]
+        elif len(cells) == len(cols):
+            rec = {**context, **({"group": group} if group else {}),
+                   **{k: v for k, v in zip(cols, texts) if k}}
+            if runner:
+                rec["person_id"] = runner.group(1)
+            if event:
+                rec["event_id"] = event.group(1)
+            rows.append(rec)
+        elif rows and len(cells) < len(cols):
+            # rowspan continuation: these cells fill the table's last columns
+            for key, value in zip(cols[-len(cells):], texts):
+                if key:
+                    rows[-1][f"{key}_2"] = value
+            if event:
+                rows[-1]["event_id_2"] = event.group(1)
+    return rows
+
+
+def iso_dates(raw: str) -> tuple[str, str]:
+    """DUV's "28.-29.09.2024" -> ("2024-09-28", "2024-09-29"); end is "" for one day.
+
+    Other shapes come back unchanged, so nothing is lost on an odd entry.
+    """
+    m = re.fullmatch(r"(?:(\d\d)\.(?:(\d\d)\.(\d{4})?)?-)?(\d\d)\.(\d\d)\.(\d{4})", raw.strip())
+    if not m:
+        return raw.strip(), ""
+    d1, m1, y1, d2, m2, y2 = m.groups()
+    end = f"{y2}-{m2}-{d2}"
+    if not d1:
+        return end, ""
+    m1 = m1 or m2
+    y1 = y1 or (str(int(y2) - 1) if m1 > m2 else y2)
+    return f"{y1}-{m1}-{d1}", end
+
+
+def split_venue(raw: str) -> tuple[str, str]:
+    """"Mile End South, SA (AUS)" -> ("Mile End South, SA", "AUS")."""
+    m = re.fullmatch(r"(.*?)\s*\(([A-Z]{3})\)", raw.strip())
+    return (m.group(1), m.group(2)) if m else (raw.strip(), "")
+
+
+def split_name(raw: str) -> tuple[str, str]:
+    last, _, first = raw.partition(",")
+    return last.strip(), first.strip()
+
+
+def nation(token: str | None) -> str | None:
+    """IOC codes are uppercase on DUV; `all` and the continent digits are not."""
+    return token.upper() if token and token.isalpha() and token.lower() != "all" else token
+
+
+def labelled_values(text: str) -> dict[str, str]:
+    """The "<b>Label: </b></td><td>value</td>" pairs of a detail or profile page."""
+    pairs = re.findall(r"<b>([^<:]+):(?:\s|&nbsp;)*</b>\s*</td>\s*<td[^>]*>(.*?)</td>", text, re.S)
+    return {cell_text(k): cell_text(v) for k, v in pairs}
+
+
+# --------------------------------------------------------------------------- #
 # Subcommands
 # --------------------------------------------------------------------------- #
 
+def fetch_records(nat: str, dist: str, surface: str, scheme: str, delay: float) -> list[dict]:
+    text = fetch_page("bestperfcountry.php", {
+        "nat": nat, "dist": dist, "type": RECORD_TYPES[surface], "cat": scheme}, delay)
+    titles = re.findall(r"Best Performances ([^<]*)", text)
+    if titles and not titles[0].split(" for ", 1)[-1].strip():
+        # an unknown nation still gets a table: runners filed without a country
+        sys.exit(f"error: DUV knows no nation {nat!r} (use an IOC-3 code or continent 1-6)")
+    if not titles:
+        print(f"note: no {dist} best performances for {nat}", file=sys.stderr)
+    return scrape_table(text, blank="flag")
+
+
 def cmd_records(args) -> None:
     distances = RECORD_DISTANCES if "all" in args.dist else args.dist
-    rows, raw = [], []
-    for nat in args.nat:
+    unknown = [d for d in distances if d not in RECORD_DISTANCES]
+    if unknown:  # DUV would answer with an empty page or an unlabelled list
+        sys.exit(f"error: unknown distance {', '.join(unknown)}; use {', '.join(RECORD_DISTANCES)} or all")
+    rows = []
+    for nat in map(nation, args.nat):
         for dist in distances:
-            payload = fetch_json("json/mbestperfcountry.php", {
-                "nat": nat.upper() if nat.isalpha() else nat,
-                "dist": dist,
-                "type": RECORD_TYPES[args.type],
-                "cat": args.cat,
-            }, args.delay)
-            raw.append({"nat": nat, "dist": dist, "type": args.type, "cat": args.cat,
-                        "response": payload})
-            for ak, rec in payload.get("Records", {}).items():
-                gender = ak[0]
+            for rec in fetch_records(nat, dist, args.type, args.cat, args.delay):
+                gender = rec["cat"][:1]
                 if args.gender != "all" and gender != args.gender:
                     continue
-                if args.overall_only and not ak.endswith("Overall"):
+                if args.overall_only and not rec["cat"].endswith("Overall"):
                     continue
+                date, end = iso_dates(rec["date"])
+                city, country = split_venue(rec["venue_country"])
+                name, athlete_nat = split_venue(rec["name"])  # "(UKR)" on continental lists
                 rows.append({
                     "nat": nat, "dist": dist, "type": args.type, "scheme": args.cat,
-                    "gender": gender, "cat": ak,
-                    "perf": rec.get("Perf", "").strip(),
-                    "flag": describe_flags(rec.get("Split", "")),
-                    "first_name": rec.get("FirstName", ""), "last_name": rec.get("LastName", ""),
-                    "person_id": rec.get("PersonID", ""),
-                    "dob": rec.get("DOB", ""), "club": rec.get("Club", ""),
-                    "event_id": rec.get("EventID", ""), "event": rec.get("Eventname", ""),
-                    "city": rec.get("City", ""), "country": rec.get("Country", ""),
-                    "date": rec.get("Startdate", ""),
-                    "end_date": "" if rec.get("Enddate", "").startswith("00.") else rec.get("Enddate", ""),
-                })
-    emit(rows, args.format, args.out, raw)
+                    "gender": gender, "cat": rec["cat"], "perf": rec["performance"],
+                    "flag": describe_flags(rec["flag"]), "name": name,
+                    "athlete_nat": athlete_nat or nat,
+                    "person_id": rec.get("person_id", ""), "dob": rec["dob"], "club": rec["club"],
+                    "event_id": rec.get("event_id", ""), "city": city, "country": country,
+                    "date": end or date})
+    emit(rows, args.format, args.out)
 
 
-def fetch_rankings(params: dict, pages: str, delay: float) -> list[dict]:
-    """Every page payload of mgetintbestlist.php, up to `pages` (a count or 'all')."""
-    raw, page = [], 1
-    while True:
-        payload = fetch_json("json/mgetintbestlist.php", {**params, "page": page}, delay)
-        raw.append(payload)
-        max_page = int(payload.get("Pagination", {}).get("MaxPage", 1) or 1)
-        if page >= max_page or (pages != "all" and page >= int(pages)):
-            if page < max_page:
-                print(f"note: stopped after page {page} of {max_page} "
-                      f"(use --pages all for the rest)", file=sys.stderr)
-            return raw
-        page += 1
+def fetch_rankings(params: dict, pages: str, delay: float) -> tuple[list[dict], int]:
+    """Rows of getintbestlist.php (2000 per page) and the total DUV reports."""
+    texts = fetch_pages("getintbestlist.php", params, pages, delay)
+    total = hit_count(texts[0])
+    rows = []
+    for text in texts:
+        for r in scrape_table(text, blank="flag"):
+            last, first = split_name(r["name"])
+            city, country = split_venue(r["venue_country"])
+            rows.append({
+                "rank": r["rank"], "perf": r["performance"], "flag": describe_flags(r["flag"]),
+                "first_name": first, "last_name": last, "nat": r["nat"], "dob": r["dob"],
+                "cat": r["cat"], "cat_rank": r["rank_cat"], "date": iso_dates(r["date"])[0],
+                "city": city, "country": country, "event_id": r.get("event_id", ""),
+                "person_id": r.get("person_id", ""),
+                "age_graded": r.get("age_graded_performance", "")})
+    if not rows:
+        print("note: 0 results; an unrecognised dist/nat/cat token looks the same as an empty "
+              "list on DUV", file=sys.stderr)
+    return rows, total[1] if total else len(rows)
 
 
 def cmd_rankings(args) -> None:
-    params = {"year": args.year, "dist": args.dist, "gender": args.gender,
-              "nat": args.nat, "cat": args.cat, "label": args.label, "tt": args.tt}
-    raw = fetch_rankings(params, args.pages, args.delay)
-    rows = []
-    for payload in raw:
-        for r in payload.get("RankingList", []):
-            rank = str(r.get("Rank", ""))
-            if args.primary_only and rank.startswith("("):
-                continue
-            rows.append({
-                "rank": rank, "perf": r.get("Perf", "").strip(),
-                "first_name": r.get("FirstName", ""), "last_name": r.get("LastName", ""),
-                "nat": r.get("Nationality", ""), "dob": r.get("DOB_Display", ""),
-                "cat": r.get("CatInt", ""), "cat_rank": r.get("CatRank", ""),
-                "date": r.get("Startdate", ""), "city": r.get("City", ""),
-                "country": r.get("Country", ""), "event_id": r.get("EventID", ""),
-                "person_id": r.get("PersonID", ""), "iau_label": r.get("IAULabel", ""),
-                "age_graded": r.get("AgeGradePerf", "").strip(),
-            })
-    emit(rows, args.format, args.out, raw)
+    rows, total = fetch_rankings({
+        "year": args.year, "dist": args.dist, "gender": args.gender, "nat": nation(args.nat),
+        "cat": args.cat, "label": args.label, "tt": args.tt}, args.pages, args.delay)
+    if total >= RANKING_CAP:
+        print(f"note: DUV cuts this list at {RANKING_CAP} performances; filter by nat, cat or "
+              "year to see beyond them", file=sys.stderr)
+    if args.primary_only:
+        rows = [r for r in rows if not r["rank"].startswith("(")]
+    emit(rows, args.format, args.out)
 
 
 def resolve_runner(args) -> str:
     return args.id or resolve_name(args.name, args.delay)
 
 
+def search_runners(name: str, delay: float) -> list[dict]:
+    """Hits of searchrunner.php; a single hit redirects straight to the profile."""
+    text = fetch_page("searchrunner.php", {"sname": name}, delay)
+    info = labelled_values(text)
+    if "RunnerID" in info:
+        last, first = split_name(info.get("Name", ""))
+        years = re.findall(r"<th colspan='3'[^>]*><b>(\d{4})</b></th>", text)
+        return [{"person_id": info["RunnerID"], "last_name": last, "first_name": first,
+                 "nat": info.get("Nationality", ""), "yob": info.get("Year of birth", ""),
+                 "gender": "", "club": info.get("Club", ""), "city": info.get("Residence", ""),
+                 "active": f"{min(years)}-{max(years)}" if years else ""}]
+    rows = []
+    for r in scrape_table(text):
+        last, first = split_name(r["name"])
+        rows.append({"person_id": r.get("person_id", ""), "last_name": last, "first_name": first,
+                     "nat": r["nat"], "yob": r["yob"], "gender": r["gender"], "club": r["club"],
+                     "city": r["residence"], "active": r["time_span"]})
+    return rows
+
+
 def resolve_name(name: str, delay: float) -> str:
     """Runner id for a name that must match exactly one DUV runner."""
-    hits = fetch_json("json/msearchrunner.php", {"sname": name}, delay)
-    matches = hits.get("Hitlist", [])
+    matches = search_runners(name, delay)
     if not matches:
         sys.exit(f"error: no runner matches {name!r}; try without accents, or surname only")
     if len(matches) != 1:
-        listing = "\n".join(f"  {h['PersonID']:>8}  {h['LastName']}, {h['FirstName']}  "
-                            f"{h.get('Nationality', '')}  b.{h.get('YOB') if h.get('YOB') not in (None, '', '0') else '?'}  "
-                            f"{h.get('Club', '')}  active {h.get('ActivRange', '')}"
+        listing = "\n".join(f"  {h['person_id']:>8}  {h['last_name']}, {h['first_name']}  {h['nat']}  "
+                            f"b.{h['yob'] or '?'}  {h['club']}  active {h['active']}"
                             for h in matches[:30])
         sys.exit(f"error: {len(matches)} runners match {name!r}; pass the id instead\n{listing}")
-    return matches[0]["PersonID"]
+    return matches[0]["person_id"]
+
+
+def fetch_runner(runner_id: str, delay: float) -> dict:
+    """Profile page -> header, personal_bests, performances, comparison."""
+    text = fetch_page("getresultperson.php", {"runner": runner_id}, delay)
+    info = labelled_values(text)
+    if "Name" not in info:
+        sys.exit(f"error: no runner {runner_id!r} on DUV")
+    cats = {k: v for k, v in re.findall(r">Cat\. (german|internat\.)</a>:\s*([^)<]*)\)", text)}
+    totals = re.search(r"\d+ search results \((\d+) Events?, ([\d.]+) km\)", text)
+    header = {"person_id": runner_id, "name": info["Name"], "nat": info.get("Nationality", ""),
+              "dob": info.get("Date of birth", ""), "yob": info.get("Year of birth", ""),
+              "club": info.get("Club", ""), "residence": info.get("Residence", ""),
+              "cat_int": cats.get("internat.", ""), "cat_ger": cats.get("german", ""),
+              "events": totals.group(1) if totals else "", "km": totals.group(2) if totals else ""}
+    # the anchors also appear as links in a <noscript> menu, so match the <a name>
+    runs, _, rest = text.partition("<a name='PersonalBest'>")
+    bests, _, comparison = rest.partition("<a name='comparison'>")
+    return {"header": header, "personal_bests": parse_bests(bests),
+            "performances": parse_performances(runs), "comparison": parse_comparison(comparison)}
+
+
+def parse_performances(text: str) -> list[dict]:
+    """Two table rows per race: date/event/distance, then performance and ranks."""
+    rows, race = [], None
+    for tr in ROW_RE.findall(text):
+        cells = [cell_text(c[1]) for c in CELL_RE.findall(tr)]
+        event = EVENT_LINK.search(tr)
+        if event and len(cells) == 3:
+            date, end = iso_dates(cells[0])
+            name, country = split_venue(cells[1])
+            race = {"date": date, "end_date": end, "event": name, "country": country,
+                    "dist": cells[2], "event_id": event.group(1)}
+        elif race and len(cells) == 6:
+            cat, _, rank_cat = cells[5].removeprefix("Cat").rpartition(":")
+            rows.append({**{k: race[k] for k in ("date", "end_date", "event", "country", "dist")},
+                         "perf": cells[0], "rank_overall": cells[3].rpartition(":")[2].strip(),
+                         "rank_gender": cells[4].rpartition(":")[2].strip(),
+                         "cat": cat.strip(), "rank_cat": rank_cat.strip(), "club": cells[2],
+                         "event_id": race["event_id"]})
+            race = None
+    return rows
+
+
+def parse_bests(text: str) -> list[dict]:
+    """PB table: one row per distance, one column per year ("7:25:21 (3/1)")."""
+    years, rows = [], []
+    for tr in ROW_RE.findall(text):
+        cells = [cell_text(c[1]) for c in CELL_RE.findall(tr)]
+        if len(cells) > 1 and cells[1] == "PB":
+            years = cells[2:]
+        elif years and len(cells) == len(years) + 2:
+            per_year = {}
+            for year, cell in zip(years, cells[2:]):
+                perf, _, rank = cell.partition("(")
+                if perf.strip():
+                    per_year[year] = {"perf": perf.strip(), "rank_int_nat": rank.strip(" )")}
+            best = next((y for y in per_year if per_year[y]["perf"] == cells[1]), "")
+            rows.append({"dist": cells[0], "pb": cells[1], "pb_year": best,
+                         "rank_int_nat": per_year.get(best, {}).get("rank_int_nat", ""),
+                         "per_year": per_year})
+    return rows
+
+
+def parse_comparison(text: str) -> list[dict]:
+    years, rows = [], []
+    for tr in ROW_RE.findall(text):
+        cells, event = [cell_text(c[1]) for c in CELL_RE.findall(tr)], EVENT_LINK.search(tr)
+        if not event and len(cells) > 2 and cells[2].isdigit():
+            years = cells[2:]
+        elif event and years and len(cells) == len(years) + 2:
+            rows.append({"event": cells[0], "event_id": event.group(1), "finishes": cells[1],
+                         "per_year": {y: c for y, c in zip(years, cells[2:]) if c}})
+    return rows
 
 
 def cmd_runner(args) -> None:
-    runner_id = resolve_runner(args)
-    payload = fetch_json("json/mgetresultperson.php", {"runner": runner_id}, args.delay)
-    header = payload.get("PersonHeader", {})
-    rows = []
-    for year in payload.get("AllPerfs", []):
-        for p in year.get("PerfsPerYear", []):
-            rows.append({
-                "date": p.get("EvtDate", ""), "event": p.get("EvtName", ""),
-                "city": p.get("EvtCity", ""), "country": p.get("EvtCountryCode", ""),
-                "dist": p.get("EvtDist", ""), "perf": p.get("Perf", "").strip(),
-                "rank_overall": p.get("RankOverall", ""), "rank_gender": p.get("RankMW", ""),
-                "cat": p.get("Cat", ""), "rank_cat": p.get("RankCat", ""),
-                "event_id": p.get("EvtID", ""),
-            })
+    data = fetch_runner(resolve_runner(args), args.delay)
+    rows, header = data["performances"], data["header"]
     if args.format == "json":
-        emit(rows, "json", args.out, payload)
+        emit(rows, "json", args.out, data)
         return
-    pbs = []
-    for entry in payload.get("AllPBs", []):
-        for dist, detail in entry.items():
-            years = [y for y in detail if y != "PB"]
-            pb_year = next((y for y in years if detail[y].get("Perf") == detail.get("PB")), "")
-            pbs.append({"dist": dist, "pb": detail.get("PB", ""), "pb_year": pb_year,
-                        "years_ranked": ", ".join(years)})
+    pbs = [{**{k: v for k, v in b.items() if k != "per_year"},
+            "years_ranked": ", ".join(b["per_year"])} for b in data["personal_bests"]]
     summary = [
-        f"# {header.get('PersonName', '')}  (DUV id {runner_id})",
-        f"Nationality: {header.get('NationalityShort', '')}  DOB: {header.get('DOB', '')}  "
-        f"Club: {header.get('Club', '')}  Residence: {header.get('Residence', '')}",
-        f"Age groups: {header.get('CatINT', '')} (int) / {header.get('CatNAT', '')} (ger)  "
-        f"Events: {header.get('TotalEvtCnt', '')}  Total: {header.get('TotalKm', '')}",
-        "", "## Personal bests (ranking-eligible distances only)", "",
+        f"# {header['name']}  (DUV id {header['person_id']})",
+        f"Nationality: {header['nat']}  DOB: {header['dob'] or header['yob']}  "
+        f"Club: {header['club']}  Residence: {header['residence']}",
+        f"Age groups: {header['cat_int']} (int) / {header['cat_ger']} (ger)  "
+        f"Events: {header['events']}  Total: {header['km']} km",
+        "", "## Personal bests (ranking-eligible distances only)", "", "",
     ]
     text = "\n".join(summary) + to_markdown(pbs) + "\n## All performances\n\n"
     text += to_markdown(rows) if args.format == "md" else to_csv(rows)
-    if args.out:
-        with open(args.out, "w", encoding="utf-8") as fh:
+    write_text(text, args.out, f"{len(rows)} performances")
+
+
+def write_text(text: str, out: str | None, what: str) -> None:
+    if out:
+        with open(out, "w", encoding="utf-8", newline="") as fh:
             fh.write(text)
-        print(f"{len(rows)} performances -> {args.out}", file=sys.stderr)
+        print(f"{what} -> {out}", file=sys.stderr)
     else:
         sys.stdout.write(text)
 
 
 def cmd_search_runner(args) -> None:
-    payload = fetch_json("json/msearchrunner.php", {"sname": args.name}, args.delay)
-    rows = [{"person_id": h.get("PersonID", ""), "last_name": h.get("LastName", ""),
-             "first_name": h.get("FirstName", ""), "nat": h.get("Nationality", ""),
-             "yob": h.get("YOB", ""), "gender": h.get("Gender", ""), "club": h.get("Club", ""),
-             "city": h.get("City", ""), "active": h.get("ActivRange", "")}
-            for h in payload.get("Hitlist", [])]
+    rows = search_runners(args.name, args.delay)
     if not rows:
         print(f"note: no runner matches {args.name!r}; try without accents, "
               "or surname only", file=sys.stderr)
-    emit(rows, args.format, args.out, payload)
+    emit(rows, args.format, args.out)
+
+
+def race_row(r: dict, venue: str) -> dict:
+    """Columns the event search and the calendar have in common."""
+    date, end = iso_dates(r["date"])
+    city, country = split_venue(venue)
+    return {"date": date, "end_date": end, "event": r["event"],
+            "dist": r.get("distance") or r.get("distance_duration", ""),
+            "city": city, "country": country, "iau_label": r.get("iau_label", ""),
+            "results": r.get("results", ""), "event_id": r.get("event_id", "")}
 
 
 def cmd_search_event(args) -> None:
-    payload = fetch_json("json/msearchevent.php", {"sname": args.name}, args.delay)
-    rows = [{"event_id": h.get("EventID", ""), "event": h.get("EventName", "").strip(),
-             "date": (h.get("Startdate") or "")[:10], "length": h.get("Length", ""),
-             "duration": h.get("Duration", ""), "city": h.get("City", ""),
-             "country": h.get("Country", ""), "edition": h.get("Edition", ""),
-             "iau_label": h.get("IAULabel", ""), "record_proof": h.get("RecordProof", "")}
-            for h in payload.get("Hitlist", [])]
-    emit(rows, args.format, args.out, payload)
+    text = fetch_page("searchevent.php", {"sname": args.name}, args.delay)
+    rows = [{**race_row(r, r["venue_country"]), "record_proof": r["ranking_eligible"]}
+            for r in scrape_table(text)]
+    if not rows:
+        # a single hit may redirect to that event instead of listing it
+        event = EVENT_LINK.search(text)
+        info = labelled_values(text)
+        if event and "Event" in info:
+            date, end = iso_dates(info.get("Date", ""))
+            rows = [{"date": date, "end_date": end, "event": info["Event"],
+                     "dist": info.get("Distance", info.get("Length/Duration", "")),
+                     "event_id": event.group(1)}]
+        else:
+            print(f"note: no event matches {args.name!r}; try a shorter name or the town",
+                  file=sys.stderr)
+    emit(rows, args.format, args.out)
 
 
 def html_cells(row: str) -> list[str]:
@@ -398,8 +626,6 @@ EVENT_COLUMNS = {"Rank": "rank", "Performance": "perf", "Surname, first name": "
 
 
 def cmd_event(args) -> None:
-    # json/mgetresultevent.php answers 401 (Bearer token) since 2026, so this
-    # scrapes the HTML result page instead. It serves 2000 rows per `page`.
     rows, page = [], 1
     while True:
         text = fetch_text(f"{BASE}getresultevent.php?event={args.id}&language=EN&page={page}",
@@ -439,152 +665,76 @@ def cmd_event(args) -> None:
     emit(rows, args.format, args.out, rows)
 
 
+def fetch_event(event_id: str, delay: float) -> tuple[dict, list[dict]]:
+    """eventdetail.php -> its labelled fields and every edition with its winners.
+
+    Splits (an intermediate time filed as its own event) are in the page as
+    hidden rows and come back with split=True.
+    """
+    text = fetch_page("eventdetail.php", {"event": event_id}, delay)
+    info = labelled_values(text)
+    if not info.get("Event"):  # an unknown id gets an empty page, not an error
+        sys.exit(f"error: no event {event_id!r} on DUV (check the id with search-event)")
+    block = text.partition("id='EvtRslt'")[2].partition("</tbody>")[0]
+    editions = []
+    for attrs, tr in re.findall(r"<tr([^>]*)>(.*?)</tr>", block, re.S):
+        event, cells = EVENT_LINK.search(tr), CELL_RE.findall(tr)
+        if not event or len(cells) != 3:
+            continue
+        first = cell_text(cells[0][1])
+        length = cell_text(re.search(r"<a [^>]*>(.*?)</a>", cells[0][1], re.S).group(1))
+        field = re.search(r"\((\d+) M, (\d+) F\)", first)
+        men, women = parse_winner(cell_text(cells[1][1])), parse_winner(cell_text(cells[2][1]))
+        editions.append({
+            "date": iso_dates(first.split()[0])[0], "event_id": event.group(1), "length": length,
+            "finishers_m": field.group(1) if field else "",
+            "finishers_w": field.group(2) if field else "",
+            "winner_m": men["name"], "perf_m": men["perf"],
+            "winner_w": women["name"], "perf_w": women["perf"], "split": "hideSpan" in attrs})
+    return info, editions
+
+
 def cmd_event_detail(args) -> None:
-    payload = fetch_json("json/meventdetail.php", {"event": args.id}, args.delay)
+    info, editions = fetch_event(args.id, args.delay)
     if args.format == "json":
-        emit([], "json", args.out, payload)
+        emit([], "json", args.out, {"details": info, "editions": editions})
         return
-    det = payload.get("raceDetails", {})
-    keep = ["EventID", "EventName", "Edition", "Startdate", "Enddate", "Length", "Duration",
-            "EventType", "City", "Country", "CountryName", "PromOrg", "Contact", "Email", "URL",
-            "TimeLimit", "FieldLimit", "Fee", "AltitudeDiff", "IAULabel", "RecordProof",
-            "FinisherM", "FinisherW", "CourseDesc", "MoreInfo", "ResultSource"]
-    rows = [{"field": k, "value": str(det.get(k) or "").strip()} for k in keep]
-    editions = [{"event_id": e.get("EventID", ""), "date": e.get("SDate", ""),
-                 "edition": e.get("Edition", ""), "length": e.get("Length", ""),
-                 "duration": e.get("Duration", ""), "finishers_m": e.get("FinisherM", ""),
-                 "finishers_w": e.get("FinisherW", ""), "results": e.get("Results", "")}
-                for e in payload.get("editions", [])]
     render = to_markdown if args.format == "md" else to_csv
-    text = render(rows) + "\n" + render(editions)
-    if args.out:
-        with open(args.out, "w", encoding="utf-8") as fh:
-            fh.write(text)
-    else:
-        sys.stdout.write(text)
+    write_text(render([{"field": k, "value": v} for k, v in info.items()]) + "\n"
+               + render([{k: v for k, v in e.items() if not k.startswith(("winner", "perf"))}
+                         for e in editions]), args.out, f"event {args.id}")
 
 
 def cmd_calendar(args) -> None:
-    # mcalendar.php ignores cups= (checked 2026-10: same rows with and without), so the
-    # cup/championship filter runs here on each race's Cupname ("NC 24h Hungary",
-    # "IAU 24h WC", "DUV-Cup" ...), and so does ranking eligibility.
-    if args.cups:
-        print("note: DUV's JSON calendar ignores --cups; filter with --cupname instead",
-              file=sys.stderr)
-    payload = fetch_json("json/mcalendar.php", {
-        "year": args.year, "country": args.country, "dist": args.dist,
-        "cups": args.cups, "rproof": args.rproof}, args.delay)
-    want_proof = {"1": "Y", "2": "N"}.get(args.rproof or "")
-    rows = [{"date": r.get("Startdate", ""), "event": r.get("EventName", "").strip(),
-             "length": r.get("Length") or "", "duration": r.get("Duration") or "",
-             "city": r.get("City", ""), "country": r.get("Country", ""),
-             "event_type": r.get("EventType", ""), "results": r.get("Results", ""),
-             "iau_label": r.get("IAULabel", ""), "record_proof": r.get("RecordProof", ""),
-             "cup": (r.get("Cupname") or "").strip(), "event_id": r.get("EventID", "")}
-            for r in payload.get("Races", [])
-            if (not want_proof or r.get("RecordProof") == want_proof)
-            and (not args.cupname or args.cupname.lower() in (r.get("Cupname") or "").lower())]
-    hit = payload.get("HitCnt")
-    if hit is not None and int(hit) >= 4000:
-        print(f"note: DUV caps the calendar at 4000 races; narrow by country or dist",
-              file=sys.stderr)
-    emit(rows, args.format, args.out, payload)
+    texts = fetch_pages("calendar.php", {
+        "year": args.year, "country": nation(args.country), "dist": args.dist,
+        "cups": args.cups, "rproof": args.rproof}, args.pages, args.delay)
+    rows = [{**race_row(r, r["venue_country"]), "status": r["status"]}
+            for text in texts for r in scrape_table(text)
+            if not args.cupname or args.cupname.lower() in r["status"].lower()]
+    if not rows:
+        print("note: no races; an unrecognised dist/country token looks the same as an empty "
+              "calendar on DUV", file=sys.stderr)
+    emit(rows, args.format, args.out)
 
 
 # --------------------------------------------------------------------------- #
-# HTML list pages without a JSON twin
+# Statistics and list pages
 # --------------------------------------------------------------------------- #
-
-ROW_RE = re.compile(r"<tr[^>]*>(.*?)</tr>", re.S)
-CELL_RE = re.compile(r"<t([hd])[^>]*>(.*?)</t[hd]>", re.S)
-RUNNER_LINK = re.compile(r"getresultperson\.php\?runner=(\d+)")
-EVENT_LINK = re.compile(r"(?:getresultevent|eventdetail)\.php\?event=(\d+)")
-COLUMN_NAMES = {"surname, first name": "name", "nat.": "nat", "nationality": "nat",
-                "m/f": "gender", "rank m/f": "rank_gender", "cat. rank": "rank_cat",
-                "year of birth": "yob", "event (country)": "event"}
-
-
-def cell_text(raw: str) -> str:
-    raw = re.sub(r"<span class='hideSpan'>.*?</span>", "", raw, flags=re.S)
-    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", raw)).replace("\xa0", " ").split())
-
-
-def column_key(text: str, index: int) -> str:
-    """Snake-case column name; "" for an unlabelled icon column (dropped)."""
-    t = text.lower()
-    if not t:
-        return "rank" if index == 0 else ""
-    if t.endswith("surname, first name"):  # header may carry an "Original name" toggle
-        return "name"
-    return COLUMN_NAMES.get(t) or re.sub(r"[^a-z0-9]+", "_", t).strip("_")
-
-
-def scrape_table(text: str) -> list[dict]:
-    """Rows of the result table(s) below a DUV page's filter form.
-
-    Handles the page shapes the statistics, champions and list pages share: a
-    <th> header row, one-cell group rows ("men", "10/2024") carried into a
-    `group` column, "<b>Date: </b>" label rows that set context for the
-    tables after them, and rowspan continuation rows (the second race of a
-    time-span pair) folded into the previous row as `<column>_2`.
-    """
-    start = text.rfind("</form>")
-    rows, cols, group, context = [], [], "", {}
-    for tr in ROW_RE.findall(text[start:] if start != -1 else text):
-        cells = CELL_RE.findall(tr)
-        if not cells:
-            continue
-        texts = [cell_text(c[1]) for c in cells]
-        if [c[0] for c in cells].count("h") >= 3:
-            cols, group = [column_key(t, i) for i, t in enumerate(texts)], ""
-            continue
-        label = re.match(r"\s*<b>\s*([^<:]+):\s*</b>", cells[0][1])
-        if label and len(cells) <= 3:
-            key = column_key(label.group(1), 1)
-            context[key] = texts[1] if len(texts) > 1 else ""
-            event = EVENT_LINK.search(tr)
-            if event:
-                context["event_id"] = event.group(1)
-            continue
-        if not cols:
-            continue
-        runner, event = RUNNER_LINK.search(tr), EVENT_LINK.search(tr)
-        if len(cells) == 1:
-            group = texts[0]
-        elif len(cells) == len(cols):
-            rec = {**context, **({"group": group} if group else {}),
-                   **{k: v for k, v in zip(cols, texts) if k}}
-            if runner:
-                rec["person_id"] = runner.group(1)
-            if event:
-                rec["event_id"] = event.group(1)
-            rows.append(rec)
-        elif rows and len(cells) < len(cols):
-            # rowspan continuation: these cells fill the table's last columns
-            for key, value in zip(cols[-len(cells):], texts):
-                if key:
-                    rows[-1][f"{key}_2"] = value
-            if event:
-                rows[-1]["event_id_2"] = event.group(1)
-    count = re.search(r"\d+ to (\d+) of (\d+) search results", text)
-    if count and int(count.group(1)) < int(count.group(2)):
-        print(f"note: DUV shows {count.group(1)} of {count.group(2)} rows; narrow the filters",
-              file=sys.stderr)
-    return rows
-
-
-def fetch_page(page: str, params: dict, delay: float) -> str:
-    query = {k: v for k, v in params.items() if v not in (None, "")}
-    query["language"] = "EN"
-    return fetch_text(BASE + page + "?" + urllib.parse.urlencode(query), delay)
-
 
 def emit_scraped(page: str, params: dict, args) -> None:
-    rows = scrape_table(fetch_page(page, params, args.delay))
+    pages = getattr(args, "pages", None)
+    texts = (fetch_pages(page, params, pages, args.delay) if pages
+             else [fetch_page(page, params, args.delay)])
+    rows = [row for text in texts for row in scrape_table(text)]
+    count = hit_count(texts[-1])
+    if not pages and count and count[0] < count[1]:
+        print(f"note: DUV shows {count[0]} of {count[1]} rows; narrow the filters",
+              file=sys.stderr)
     if not rows:
         print(f"note: no rows on {page} for {params}; an unrecognised token often looks "
               "like this", file=sys.stderr)
-    emit(rows, args.format, args.out, rows)
+    emit(rows, args.format, args.out)
 
 
 # stats <kind> -> page, and which filters that page understands
@@ -618,6 +768,34 @@ def cmd_champions(args) -> None:
 
 def cmd_multiple_finishers(args) -> None:
     emit_scraped("multiplefinish.php", {"event": args.id, "gender": args.gender}, args)
+
+
+def cmd_club(args) -> None:
+    """getresultclub.php has no header row; year and runner are heading lines."""
+    text = fetch_page("getresultclub.php", {
+        "club": args.name, "year": args.year, "racetype": "Y" if args.eligible else None}, args.delay)
+    rows, last, first, person = [], "", "", ""
+    for tr in ROW_RE.findall(text[text.rfind("</form>"):]):
+        cells = [cell_text(c[1]) for c in CELL_RE.findall(tr)]
+        runner, event = RUNNER_LINK.search(tr), EVENT_LINK.search(tr)
+        if len(cells) == 1 and runner:
+            (last, first), person = split_name(cells[0]), runner.group(1)
+        elif len(cells) == 8 and event:
+            cat, _, rank_cat = cells[5].removeprefix("Cat").rpartition(":")
+            date, end = iso_dates(cells[6])
+            rows.append({"last_name": last, "first_name": first, "date": date, "end_date": end,
+                         "event": cells[7], "dist": cells[1], "perf": cells[0],
+                         "rank_overall": cells[3].rpartition(":")[2].strip(),
+                         "rank_gender": cells[4].rpartition(":")[2].strip(),
+                         "cat": cat.strip(), "rank_cat": rank_cat.strip(),
+                         "event_id": event.group(1), "person_id": person})
+    total = re.search(r"(\d+) search results", text)
+    if total and int(total.group(1)) != len(rows):
+        print(f"note: read {len(rows)} of {total.group(1)} results", file=sys.stderr)
+    if not rows:
+        print(f"note: no results for club {args.name!r}; try a shorter part of its name",
+              file=sys.stderr)
+    emit(rows, args.format, args.out)
 
 
 def cmd_event_list(args) -> None:
@@ -663,137 +841,110 @@ def better(a: float, b: float, timed: bool) -> bool:
 
 
 def parse_winner(raw: str) -> dict:
-    """'1#Miklos Ori 04:39:08' -> overall rank, name, performance."""
-    rank, _, rest = (raw or "").partition("#")
-    name, _, perf = rest.rpartition(" ")
-    return {"rank": rank, "name": name.strip(), "perf": perf.strip()}
+    """"Miklos Ori 04:39:08 h" -> name, performance."""
+    m = re.fullmatch(r"(.*?)\s*((?:\d+d\s*)?\d[\d:.]*\s*(?:h|km)?)", raw.strip())
+    return {"name": m.group(1), "perf": m.group(2)} if m else {"name": raw.strip(), "perf": ""}
 
 
 def cmd_event_history(args) -> None:
-    payload = fetch_json("json/meventdetail.php", {"event": args.id}, args.delay)
-    if args.format == "json":
-        emit([], "json", args.out, payload)
-        return
-    winners = {w.get("EventID"): w for w in payload.get("winnerList", [])}
-    rows, best = [], {}
-    for e in payload.get("editions", []):
-        w = winners.get(e.get("EventID"), {})
-        m, f = parse_winner(w.get("Winner_M", "")), parse_winner(w.get("Winner_W", ""))
-        length = e.get("Length") or e.get("Duration") or ""
-        rows.append({"year": e.get("Year", ""), "date": e.get("SDate", ""),
-                     "event_id": e.get("EventID", ""), "event": e.get("EventName", "").strip(),
-                     "length": length, "finishers_m": e.get("FinisherM", ""),
-                     "finishers_w": e.get("FinisherW", ""), "results": e.get("Results", ""),
-                     "winner_m": m["name"], "perf_m": m["perf"],
-                     "winner_w": f["name"], "perf_w": f["perf"]})
-        for gender, win in (("M", m), ("W", f)):
-            value = perf_value(win["perf"]) if win["perf"] else None
-            if value is None:
+    info, editions = fetch_event(args.id, args.delay)
+    rows = [{k: v for k, v in e.items() if k != "split"}
+            for e in editions if args.splits or not e["split"]]
+    best = {}
+    for e in rows:
+        for gender, side in (("M", "m"), ("W", "w")):
+            value = perf_value(e[f"perf_{side}"])
+            if not value:
                 continue
-            key = (length, gender)
-            if key not in best or better(value, best[key][0], is_timed(length)):
-                best[key] = (value, {"length": length, "gender": gender, "perf": win["perf"],
-                                     "name": win["name"], "year": e.get("Year", ""),
-                                     "event_id": e.get("EventID", "")})
-    det = payload.get("raceDetails", {})
-    render = to_markdown if args.format == "md" else to_csv
-    text = (f"# {det.get('EventName', '').strip()} — {det.get('City', '')} "
-            f"({det.get('Country', '')}), {len(rows)} editions\n\n" if args.format == "md" else "")
-    text += render(rows)
+            key = (e["length"], gender)
+            timed = is_timed(e["length"].removesuffix("Split").strip())
+            if key not in best or better(value, best[key][0], timed):
+                best[key] = (value, {"length": e["length"], "gender": gender,
+                                     "perf": e[f"perf_{side}"], "name": e[f"winner_{side}"],
+                                     "date": e["date"], "event_id": e["event_id"]})
     records = [rec for _, (_, rec) in sorted(best.items())]
+    if args.format == "json":
+        emit([], "json", args.out, {"event": info["Event"], "venue": info.get("Start in (Country)", ""),
+                                    "editions": rows, "course_records": records})
+        return
+    md = args.format == "md"
+    render = to_markdown if md else to_csv
+    text = (f"# {info['Event']} — {info.get('Start in (Country)', '')}, {len(rows)} editions\n\n"
+            if md else "") + render(rows)
     if records:
         text += ("\n## Course records (best winning performance per length)\n\n"
-                 if args.format == "md" else "\n") + render(records)
-    if args.out:
-        with open(args.out, "w", encoding="utf-8") as fh:
-            fh.write(text)
-        print(f"{len(rows)} editions -> {args.out}", file=sys.stderr)
-    else:
-        sys.stdout.write(text)
+                 if md else "\n") + render(records)
+    write_text(text, args.out, f"{len(rows)} editions")
 
 
 SPLIT_NAME = re.compile(r"\bsplit\b", re.I)
 
 
-def runner_results(runner_id: str, delay: float, splits: bool) -> tuple[dict, dict]:
-    """A runner's header and performances keyed by event id.
+def runner_results(runner_id: str, delay: float, splits: bool) -> tuple[str, dict]:
+    """A runner's name and performances keyed by event id.
 
     DUV files an intermediate time (the 100 km split of a 24 h) as its own
     event named "... Split"; left in, one race would count twice.
     """
-    payload = fetch_json("json/mgetresultperson.php", {"runner": runner_id}, delay)
-    perfs = {p.get("EvtID"): p for y in payload.get("AllPerfs", [])
-             for p in y.get("PerfsPerYear", [])
-             if splits or not SPLIT_NAME.search(p.get("EvtName", ""))}
-    return payload.get("PersonHeader", {}), perfs
+    data = fetch_runner(runner_id, delay)
+    return data["header"]["name"], {p["event_id"]: p for p in data["performances"]
+                                    if splits or not SPLIT_NAME.search(p["event"])}
 
 
 def cmd_head_to_head(args) -> None:
     if len(args.runner) != 2:
         sys.exit("error: pass exactly two --runner values (DUV id or name)")
     ids = [r if r.isdigit() else resolve_name(r, args.delay) for r in args.runner]
-    (head_a, perfs_a), (head_b, perfs_b) = (runner_results(i, args.delay, args.splits)
+    (name_a, perfs_a), (name_b, perfs_b) = (runner_results(i, args.delay, args.splits)
                                             for i in ids)
-    name_a, name_b = head_a.get("PersonName", ids[0]), head_b.get("PersonName", ids[1])
-    rows, score = [], {name_a: 0, name_b: 0}
-    for evt in sorted(set(perfs_a) & set(perfs_b),
-                      key=lambda e: perfs_a[e].get("EvtDateIso", ""), reverse=True):
+    rows, wins = [], [0, 0]
+    for evt in sorted(set(perfs_a) & set(perfs_b), key=lambda e: perfs_a[e]["date"], reverse=True):
         a, b = perfs_a[evt], perfs_b[evt]
-        try:
-            ra, rb = int(a.get("RankOverall")), int(b.get("RankOverall"))
-            ahead = name_a if ra < rb else name_b
-            score[ahead] += 1
-        except (TypeError, ValueError):
-            ahead = ""
-        rows.append({"date": a.get("EvtDate", ""), "event": a.get("EvtName", ""),
-                     "dist": a.get("EvtDist", ""), "event_id": evt,
-                     "perf_a": a.get("Perf", "").strip(), "rank_a": a.get("RankOverall", ""),
-                     "perf_b": b.get("Perf", "").strip(), "rank_b": b.get("RankOverall", ""),
-                     "ahead": ahead})
+        ahead = ""
+        if a["rank_overall"].isdigit() and b["rank_overall"].isdigit():
+            ra, rb = int(a["rank_overall"]), int(b["rank_overall"])
+            if ra != rb:
+                wins[rb < ra] += 1
+                ahead = name_b if rb < ra else name_a
+            else:
+                ahead = "tie"
+        rows.append({"date": a["date"], "event": a["event"], "dist": a["dist"], "event_id": evt,
+                     "perf_a": a["perf"], "rank_a": a["rank_overall"],
+                     "perf_b": b["perf"], "rank_b": b["rank_overall"], "ahead": ahead})
     print(f"# {name_a} (a) vs {name_b} (b): {len(rows)} shared races, "
-          f"{name_a} ahead {score[name_a]}x, {name_b} ahead {score[name_b]}x", file=sys.stderr)
-    emit(rows, args.format, args.out, rows)
+          f"{name_a} ahead {wins[0]}x, {name_b} ahead {wins[1]}x", file=sys.stderr)
+    emit(rows, args.format, args.out)
 
 
 def cmd_progression(args) -> None:
     """Best-so-far progression from the all-time ranking, oldest first."""
-    raw = fetch_rankings({"year": "all", "dist": args.dist, "gender": args.gender,
-                          "nat": args.nat, "cat": args.cat, "tt": "brutto"}, "all", args.delay)
-    perfs = [r for payload in raw for r in payload.get("RankingList", [])]
-    perfs.sort(key=lambda r: r.get("Startdate", ""))
+    perfs, total = fetch_rankings({"year": "all", "dist": args.dist, "gender": args.gender,
+                                   "nat": nation(args.nat), "cat": args.cat, "tt": "brutto"},
+                                  "all", args.delay)
+    if total >= RANKING_CAP:
+        print(f"note: DUV cuts the all-time list at {RANKING_CAP} performances, here at "
+              f"{perfs[-1]['perf']}; early steps slower than that are missing", file=sys.stderr)
+    perfs.sort(key=lambda r: r["date"])
     timed, best, rows = is_timed(args.dist), None, []
     for r in perfs:
-        value = perf_value(r.get("Distance", "") if timed else r.get("Time", ""))
-        if value is None or value == 0:
-            continue
-        if best is None or better(value, best, timed):
+        value = perf_value(r["perf"])
+        if value and (best is None or better(value, best, timed)):
             best = value
-            rows.append({"date": r.get("Startdate", ""), "perf": r.get("Perf", "").strip(),
-                         "first_name": r.get("FirstName", ""), "last_name": r.get("LastName", ""),
-                         "nat": r.get("Nationality", ""), "cat": r.get("CatInt", ""),
-                         "city": r.get("City", ""), "country": r.get("Country", ""),
-                         "event_id": r.get("EventID", ""), "person_id": r.get("PersonID", "")})
-    emit(rows, args.format, args.out, rows)
+            rows.append({k: r[k] for k in ("date", "perf", "flag", "first_name", "last_name", "nat",
+                                           "cat", "city", "country", "event_id", "person_id")})
+    emit(rows, args.format, args.out)
 
 
 def cmd_get(args) -> None:
     url = args.url if args.url.startswith("http") else BASE + args.url.lstrip("/")
-    sep = "&" if "?" in url else "?"
+    if not url.startswith(BASE):
+        sys.exit(f"error: not a DUV page: {url}")
     if "language=" not in url:
-        url += sep + "language=EN"
-    body = fetch_text(url, args.delay)
-    try:
-        payload = json.loads(body)
-    except json.JSONDecodeError:
-        sys.exit(f"error: not JSON (empty body usually means a bad parameter): {body[:200]!r}")
-    if args.drop_nls:
-        payload.pop("nlsText", None)
-    text = json.dumps(payload, ensure_ascii=False, indent=1)
-    if args.out:
-        with open(args.out, "w", encoding="utf-8") as fh:
-            fh.write(text)
-    else:
-        sys.stdout.write(text + "\n")
+        url += ("&" if "?" in url else "?") + "language=EN"
+    rows = scrape_table(fetch_text(url, args.delay))
+    if not rows:
+        print("note: no result rows found on that page", file=sys.stderr)
+    emit(rows, args.format, args.out)
 
 
 # --------------------------------------------------------------------------- #
@@ -805,7 +956,7 @@ def build_parser() -> argparse.ArgumentParser:
                                   formatter_class=argparse.RawDescriptionHelpFormatter)
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--format", choices=["csv", "md", "json"], default="csv",
-                        help="csv (default), md table, or the raw API json")
+                        help="csv (default), md table, or json")
     common.add_argument("--out", help="write to this file instead of stdout")
     common.add_argument("--delay", type=float, default=0.5,
                         help="seconds between requests (site is volunteer-run; default 0.5)")
@@ -837,7 +988,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--tt", choices=["netto", "brutto"],
                    help="time type; DUV defaults to netto, which can differ by seconds from the "
                         "brutto time shown on event results and records pages")
-    p.add_argument("--pages", default="1", help="how many 400-row pages to fetch, or all")
+    p.add_argument("--pages", default="1", help="how many 2000-row pages to fetch, or all")
     p.add_argument("--primary-only", action="store_true",
                    help="drop an athlete's secondary results (rows ranked '(2)', '(3)' ...)")
     p.set_defaults(func=cmd_rankings)
@@ -856,7 +1007,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("name", help='"Spartathlon" (name or town) or "York,100,USA"')
     p.set_defaults(func=cmd_search_event)
 
-    p = sub.add_parser("event", parents=[common], help="finisher list (scraped from HTML)")
+    p = sub.add_parser("event", parents=[common], help="finisher list")
     p.add_argument("--id", required=True, help="DUV event id")
     p.add_argument("--pages", default="all", help="how many 2000-row pages to fetch (default all)")
     p.set_defaults(func=cmd_event)
@@ -867,19 +1018,22 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("calendar", parents=[common], help="races in a year, past or future")
     p.add_argument("--year", default="futur",
-                   help="4-digit year, futur, past1, all (all = from today on, like futur)")
+                   help="4-digit year, futur, past1, all")
     p.add_argument("--country", default="all", help="IOC-3 or continent 1-6")
     p.add_argument("--dist", help="100km, 24h, range code 1/2/4/8, or surface Road/Trail/...")
     p.add_argument("--cups", help="0 all, 1 DUV-Cup, 2 DUV-50km-Cup, 3 DUV-6h-Cup, "
                                   "4 IAU-50k-Trophy, 5 Championships, 6 ECU, 7 Anglo Celtic Plate")
     p.add_argument("--rproof", help="ranking-eligible: 0 all, 1 yes, 2 no")
-    p.add_argument("--cupname", help="keep races whose cup/championship label contains this, "
-                                     "e.g. 'NC 24h' (national championships), 'IAU', 'DUV-Cup'")
+    p.add_argument("--cupname", help="keep races whose status (cup/championship label) contains "
+                                     "this, e.g. 'NC 24h' (national championships), 'IAU'")
+    p.add_argument("--pages", default="all", help="how many 1000-row pages to fetch (default all)")
     p.set_defaults(func=cmd_calendar)
 
     p = sub.add_parser("event-history", parents=[common],
                        help="every edition of a race with its winners, plus course records")
     p.add_argument("--id", required=True, help="DUV event id of any edition")
+    p.add_argument("--splits", action="store_true",
+                   help="also list split results (intermediate times filed as own events)")
     p.set_defaults(func=cmd_event_history)
 
     p = sub.add_parser("multiple-finishers", parents=[common],
@@ -900,7 +1054,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--to", dest="km_to", help="maximum length in km")
     p.add_argument("--sort", choices=["date", "finishers"], default="date")
     p.add_argument("--club", help="events with finishers from this club (partial name)")
+    p.add_argument("--pages", default="1", help="how many 1000-row pages to fetch, or all")
     p.set_defaults(func=cmd_event_list)
+
+    p = sub.add_parser("club", parents=[common], help="results of a club's runners")
+    p.add_argument("--name", required=True, help="part of the club name (3-25 characters)")
+    p.add_argument("--year", default="all", help="4-digit year from 2001, or all")
+    p.add_argument("--eligible", action="store_true", help="ranking-eligible races only")
+    p.set_defaults(func=cmd_club)
 
     p = sub.add_parser("champions", parents=[common],
                        help="IAU (or German) championship medallists, every edition")
@@ -942,10 +1103,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--cat", help="age group, gender-prefixed: M40, W55 ...")
     p.set_defaults(func=cmd_progression)
 
-    p = sub.add_parser("get", parents=[common], help="fetch any DUV json/ URL")
-    p.add_argument("url", help="full URL or path such as json/msearchevent.php?sname=Sparta")
-    p.add_argument("--keep-nls", dest="drop_nls", action="store_false",
-                   help="keep the nlsText label dictionary (dropped by default)")
+    p = sub.add_parser("get", parents=[common], help="result table of any other DUV page")
+    p.add_argument("url", help="full URL or path such as recordsGER.php?dist=100km")
     p.set_defaults(func=cmd_get)
     return top
 
