@@ -1,4 +1,4 @@
-# lightcraft-cli reference (0.23.0)
+# lightcraft-cli reference (0.24.0)
 
 `lightcraft-cli --help` is the authoritative usage, and it is cheap to read. This page
 records what the help leaves out, verified by running it.
@@ -68,7 +68,7 @@ lightcraft-cli render IN -o OUT.jpg [--set CONTROL=VALUE]… [--settings FILE] \
 |---|---|
 | `commands [--json]` | the registry: ids, labels, params, shortcuts |
 | `controls [--json]` | develop control ids with ranges and defaults |
-| `merge hdr\|panorama\|hdr-panorama\|hdr-batch FILES…` | Photo Merge. It writes `<first>-HDR.dng` etc. **next to the first input**, so copy the inputs to a work folder first, or use `--preview OUT.png` |
+| `merge hdr\|panorama\|hdr-panorama\|hdr-batch FILES…` | Photo Merge. It writes `<first>-HDR.dng` etc. **next to the first input**, so copy the inputs to a work folder first, or use `--preview OUT.png`. Since 0.24.0 an unreadable input stops the merge with its name and nothing is written (`hdr-batch` excepted, per the vendor); before, that frame was dropped silently |
 | `synth-merge hdr\|panorama -o DIR` | synthetic bracketed DNGs or panorama PNGs, useful as raw test files |
 | `snapshot [--library DIR] [--script FILE] -o OUT.png` | the full UI rendered headless to PNG, to show the user a library or develop view |
 | `mcp [--headless] [--library DIR] [--when-closed launch\|headless\|error]` | the same registry as an MCP server over stdio; by default it routes to the open app window (Settings › AI Agents), `--headless` runs its own engine. It isn't needed when the CLI is available |
@@ -82,8 +82,9 @@ lightcraft-cli render IN -o OUT.jpg [--set CONTROL=VALUE]… [--settings FILE] \
   in the folder after a run; that alone does not mean the library is open.
 - `catalog.lock` allows **one process per library**. A second `run`, or the desktop
   app, on the same library fails at once with exit 1: "This library is already open in
-  lightcraft-cli 0.23.0 (process N). Close it there first." (plus a hint about `mcp --library`) Run the commands for one library one after
+  lightcraft-cli 0.24.0 (process N). Close it there first." (plus a hint about `mcp --library`) Run the commands for one library one after
   another, never in parallel (background jobs, `xargs -P`). If the app has it open, ask
   the user to close the library, or work on a copy.
 - Back up an existing library before bulk edits by copying the folder while nothing
-  has it open.
+  has it open. Do the same before 0.24.0 opens a library from an older release: the
+  upgrade is one-way (see [gotchas.md](gotchas.md#library-upgrade)).

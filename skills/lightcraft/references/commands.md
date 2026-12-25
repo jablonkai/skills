@@ -1,8 +1,11 @@
-# Pinned command ids (lightcraft-cli 0.23.0)
+# Pinned command ids (lightcraft-cli 0.24.0)
 
-The registry has 434 commands in 0.23.0. This page pins the ones the common jobs need.
+The registry has 487 commands in 0.24.0 (434 in 0.23.0). Every id this page and the scripts
+pin is still present. Most signatures now also list `interaction?`, a serial for live slider
+drags; leave it out. This page pins the ones the common jobs need.
 For anything else, or when a pinned id fails after an upgrade, look it up instead of
-guessing. Unknown params are often ignored silently.
+guessing. Unknown params are often ignored silently (filter keys and `app.export` params are
+checked).
 
 ```sh
 python3 $S/lc_query.py commands export preset   # ids/labels matching every word, with params
@@ -48,7 +51,11 @@ documentation of a command. **A** in the table below marks a command that acts o
 `labels` (a list, any of them), `unlabeled` (bool), `virtualCopy` (bool: only virtual
 copies, or `false` for only originals), `kind` (`image`\|`raw`\|…), `merged`, `edited`, `date`
 (`YYYY[-MM[-DD]]`), `dateFrom`, `dateTo`, `keyword`, `person`, `camera`, `lens`, `album`,
-`folder`, `libraryFolder`, `subfolders`, `imported`, `importedFrom`, `deleted`.
+`folder`, `libraryFolder`, `subfolders`, `imported`, `importedFrom`, `deleted`. New in 0.24.0:
+`jpegOnly` (bool; not together with `kind: raw`, which matches nothing), `missing` (one of
+`gps`, `keywords`, `title`, `caption`, `camera`, `lens`, `creator`, `copyright`, `rating`,
+`flag`, `label`), `filmStock`, `filmCamera`, `filmLens` (case-insensitive substrings) and
+`only` (a list of photo ids). `album` takes the album's numeric id.
 
 **Sort:** `{key: captureDate|importDate|editDate|fileName|rating|fileSize|random, ascending?}`.
 
@@ -75,6 +82,8 @@ Keywording a photo is `photo.setMeta addKeywords=[..]`. There is no `keyword.add
 | `develop.quickAdjust` | `{control, delta, ids?}`. **Relative**, each photo from its own value |
 | `develop.adjust` **A** | `{control, delta}`. Relative, active photo |
 | `develop.auto` | `{ids?}` → the auto values it applied (the first photo's); honours `ids` since 0.23.0, each photo toned from its own content |
+| `develop.autoFix` | `{ids?}` → `{fixed, skipped}`. New in 0.24.0: auto tone plus removal of a clear colour cast, in one undo step |
+| `develop.updateProcess` | `{ids?}`: moves photos to the current rendering process. Can change their look (see [gotchas.md](gotchas.md#library-upgrade)) |
 | `develop.wb` **A** | `{mode: asShot\|auto\|daylight\|cloudy\|shade\|tungsten\|fluorescent\|flash\|custom, temp?, tint?}` |
 | `develop.treatment` **A** | `{bw?: bool}`; toggles when omitted |
 | `develop.profile` **A** | `{id, amount?: 0..200}` (ids from `profiles.list`) |
@@ -90,14 +99,15 @@ Keywording a photo is `photo.setMeta addKeywords=[..]`. There is no `keyword.add
 
 **Settings groups** (`develop.copy`'s reply): `profile`, `treatment`, `whiteBalance`, `light`,
 `toneCurve`, `color`, `colorMixer`, `colorGrading`, `effects`, `vignette`, `grain`,
-`detail`, `optics`, `geometry`, `channelMixer`, `calibration`, `negative` (plus `crop`,
+`detail`, `optics`, `geometry`, `channelMixer`, `calibration`, `convertNegative`,
+`negativeMeasurement` (plus `crop`,
 `masks`, `remove`, red eye and `lensBlur` when named).
 
 ## Presets and profiles
 
 | Id | Params |
 |---|---|
-| `presets.list` | `{}` → 41 built-ins in 0.23.0 (`lc.warm-glow`, `lc.teal-orange`, `lc.bw-high-contrast`, `lc.crisp-landscape`, …) plus user presets |
+| `presets.list` | `{}` → 41 built-ins in 0.24.0 (`lc.warm-glow`, `lc.teal-orange`, `lc.bw-high-contrast`, `lc.crisp-landscape`, …) plus user presets |
 | `preset.apply` | `{id, amount?: 0..200, ids?}` |
 | `preset.create` | `{name, group?, groups?}`: from the active photo |
 | `preset.import` | `{paths, group?, dryRun?}`: .lcpreset, XMP, .lrtemplate, DNG presets, .zip |
@@ -113,6 +123,9 @@ Keywording a photo is `photo.setMeta addKeywords=[..]`. There is no `keyword.add
 | `export.savePreset` | `{name, params?}` |
 | `export.contactSheet` | a contact-sheet PDF |
 
+With `metadata=all` a rendered export also carries the camera's exposure compensation since
+0.24.0 (vendor notes, not checked here).
+
 Use `dir=` for a folder and `path=` only for a single file with an extension (see
 [gotchas.md](gotchas.md#export-paths-formats-and-re-runs)). The default `longEdge` is
 3000, and `longEdge=0` means full size. `format=dng` needs raw photos: with a JPEG
@@ -120,7 +133,7 @@ among the ids the command fails ("DNG export needs a raw photo").
 
 ## Develop control ids
 
-`lightcraft-cli controls` lists 148 of them in 0.23.0. The common ones (range, default):
+`lightcraft-cli controls` lists 159 of them in 0.24.0. The common ones (range, default):
 
 | Control | Range |
 |---|---|

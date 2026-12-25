@@ -10,7 +10,7 @@ Usage:
   lc_query.py commands WORD...            registry ids whose id or label match every word
 
 `photos` pages through catalog.query (all matches, not the first page) and refuses
-filter keys LightCraft would silently ignore. `--rating N` means "at least N" unless
+unknown filter keys, which LightCraft before 0.24.0 silently ignored. `--rating N` means "at least N" unless
 `--op exactly|atMost`. `develop` prints flattened develop.get values; `--diff` keeps
 only the keys whose values differ between the photos. `commands` replaces the
 missing `describe`: it prints each match's full params signature.

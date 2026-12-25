@@ -1,6 +1,6 @@
 # LightCraft recipes
 
-Worked jobs for lightcraft-cli 0.23.0. `S` is this skill's `scripts/` folder. Every path
+Worked jobs for lightcraft-cli 0.24.0. `S` is this skill's `scripts/` folder. Every path
 in JSON params is absolute. `LIB`, `IN` and `OUT` stand for absolute paths.
 
 ## Contents
@@ -147,4 +147,5 @@ lightcraft-cli merge hdr --preview /tmp/hdr.png /path/brackets/*.dng  # preview 
 lightcraft-cli merge hdr-batch /tmp/shoot-copy                      # every bracket set in a folder
 ```
 
-Inside a library: `merge.hdr {ids, deghost, stack}` / `merge.panorama`.
+Inside a library: `merge.hdr {ids, deghost, stack}` / `merge.panorama`. These too write the
+DNG next to the first original and add it to the library.
