@@ -1,8 +1,9 @@
-# DUV statistics, championships and cups (HTML only)
+# DUV statistics, championships and cups
 
 The pages linked from **Summary**, **Championships**, **Cups** and **German rankings** in the
-site menu. None has a JSON twin. `duv.py stats`, `duv.py champions`, `duv.py multiple-finishers`
-and `duv.py event-list` scrape the common ones into CSV. Use `fetch` plus a parser for the rest.
+site menu. `duv.py stats`, `duv.py champions`, `duv.py multiple-finishers`
+and `duv.py event-list` scrape the common ones into CSV. Use `duv.py get "<page>?<params>"` for
+the rest, except the cup tables and `summary.php`, which need their own parsing.
 Every page takes `language=EN`. An unknown token gives an empty table, not an error.
 
 Contents: [Statistics pages](#statistics-pages-duvpy-stats-kind) ·
@@ -64,8 +65,9 @@ so parse them yourself:
 `championsGER.php?dist=…&cat=…&cnt=…` (`--ger`) lists German championships: `50km`,
 `50km Track`, `100km`, `100km Track`, `6h`, `24h`, `Ultratrail`. The `cat` age groups are
 `all`, `JUN`, `20`, `35` … `90`. Other national championships are not collected on one page: use
-`calendar --year 2024 --cupname "NC"` (the race's `Cupname`, e.g. `NC 24h Hungary`), or search by
-event name ("HUN Championship", "országos bajnokság"). The JSON calendar ignores `--cups`.
+`calendar --year 2024 --cupname "NC"` (the race's status, e.g. `NC 24h France 2024`), or search by
+event name ("HUN Championship", "országos bajnokság"). `calendar --cups 5` keeps
+every championship.
 
 ## Cups
 
@@ -76,7 +78,8 @@ event name ("HUN Championship", "országos bajnokság"). The JSON calendar ignor
 | `cups_ecu.php?year=2004..2009&gender=G` | European Challenge of Ultrarunning (ECU), 2004–2009 only |
 | `bundesliga2020.php?year=Y` (also `…2015/2017/2018.php`) | German ultra team league |
 
-Cup tables have one column per race, so their width changes from year to year. Read the
+Cup tables have a two-line header with one column per race, which `duv.py get` can't read, so fetch
+the HTML and parse it. Their width changes from year to year. Read the
 header row before mapping columns. `calendar --year Y --cupname DUV-Cup` lists the races that count for a cup.
 
 ## German lists
@@ -97,5 +100,5 @@ For any country other than Germany, use the international list with `nat=XXX`.
   page, but the server answers **404** (checked 2026-10). Use `duv.py event-history`, which gets
   the course record from the winners of every edition, or fetch the editions' result lists and
   merge them.
-- `eventdetail.php` / `json/meventdetail.php`: also has `valuation` (runner ratings of the race)
-  and `LinkURLs`, besides the fields in [json-api.md](json-api.md).
+- `eventdetail.php?event=<id>` (`duv.py event-detail`): metadata, editions and winners, described
+  in [endpoints.md](endpoints.md).

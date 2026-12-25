@@ -1,13 +1,15 @@
 # DUV HTML endpoint reference
 
-Per-endpoint parameters and response shapes for the **HTML** pages. Most of these have a JSON
-twin under `json/m*.php` that is easier to consume — see [json-api.md](json-api.md) and prefer it.
-Come here for the pages without one (`geteventlist.php`, `getresultclub.php`, `recordsGER.php`,
-`bulk_search.php`, `multiplefinish.php`), for `getresultevent.php`
-(its JSON twin now needs a login), or when a user pastes an
-HTML URL and you need to understand its parameters. Value vocabularies shared across endpoints
-(country/nation, distance, surface, year, gender, age category, IAU label) live in
-[parameters.md](parameters.md); records pages are in [records.md](records.md).
+Per-page parameters and response shapes. `scripts/duv.py` wraps most of these pages, so come here
+for a page or filter it doesn't cover, or when a user pastes a DUV URL and you need to understand
+its parameters. Value vocabularies shared across pages (country/nation, distance, surface, year,
+gender, age category, IAU label) live in [parameters.md](parameters.md); records pages are in
+[records.md](records.md).
+
+**The `json/m*.php` endpoints are closed.** `msearchrunner`, `mgetresultperson`, `msearchevent`,
+`mgetresultevent`, `meventdetail`, `mgetintbestlist`, `mbestperfcountry` and `mcalendar` answer
+HTTP 401 without the login token of DUV's own app (checked 2026-12). The pages below are the
+public source for the same data.
 
 All endpoints are under `https://statistik.d-u-v.org/` and accept
 `language=EN|DE|FR|ES|IT|RU|ZH|JA` — always pass `language=EN` for consistent parsing.
@@ -23,6 +25,7 @@ curl -sL "https://statistik.d-u-v.org/searchrunner.php?sname=Jablonkai&language=
   surname and given name with no space or comma between them.
 - **One match** → 302 redirect to `getresultperson.php?runner=<id>`. Use `curl -L` and
   `-w "%{url_effective}"` to see the resolved id.
+- **No match** → 200 with `0 search results`.
 - **Many matches** → HTML list of `getresultperson.php?runner=<id>` links. Parse with
   `getresultperson\.php\?runner=[0-9]+`.
 - Accent-insensitive on most characters; try both accented and non-accented forms if nothing comes
@@ -61,8 +64,10 @@ curl -sL "https://statistik.d-u-v.org/searchevent.php?sname=Spartathlon&language
 - `sname` — ≥3 characters. Matches **event name OR start town/location**. Narrow with
   comma-separated length and country: `York,100,USA` finds 100 km / 100 mi events in a town
   matching *York* in the USA (and not Yorkshire, GBR).
-- Same one-match-302 / many-match-list behavior as `searchrunner.php`.
-- Result links: `getresultevent.php?event=<id>`.
+- Result columns: `Date | Event | Distance | Venue (Country) | IAU-Label | Ranking eligible |
+  Results` (`Complete (278)` = finisher count), newest first, upcoming editions included.
+- Result links: `eventdetail.php?event=<id>`, plus `getresultevent.php?event=<id>` once there are
+  results.
 
 ## `getresultevent.php` — event results
 
@@ -73,8 +78,7 @@ curl -s "https://statistik.d-u-v.org/getresultevent.php?event=100580&language=EN
 - `event=<id>` is the main param; `page=N` pages through the list — **2000 rows per page**, and the
   `N search results` line above the table gives the total. Comrades-size fields (18 000+) take ten
   pages; a small race is one.
-- This is the finisher-list source now that `json/mgetresultevent.php` answers 401.
-  `duv.py event --id <id>` scrapes it (all pages by default, `--pages 1` for just the top 2000).
+- `duv.py event --id <id>` scrapes it (all pages by default, `--pages 1` for just the top 2000).
 - Result table (`<table id="Resultlist">`, rows `<tr class='odd|even'>`), 12 columns: `Rank |
   Performance | Surname, first name | Club | Nat. | YOB | M/F | Rank M/F | Cat | Cat. Rank |
   Avg.Speed km/h | Age graded performance`. The name cell also holds a hidden
@@ -112,6 +116,11 @@ curl -s "https://statistik.d-u-v.org/eventdetail.php?event=111652&language=EN"
 - The stable metadata labels include **Date**, **Event**, **Start in (Country)**,
   **Length/Duration**, **Ranking eligible**, **IAU-Label**, **Status**, **Participants limit**,
   organizer/contact fields, and course details when available.
+- Unlike the runner and result pages, an unknown id answers **200 with an empty page**.
+- **Results / list of winners** (`<tbody id='EvtRslt'>`) — one row per edition that has results:
+  start date, length, finishers (`(231 M, 103 F)`), and the men's and women's winner with
+  performance. Splits are hidden rows (`class='hideSpan'`); `duv.py event-history` leaves them out
+  unless `--splits` is given. Cancelled and future editions are not listed.
 - `Start in (Country)` is the clean source for "host town" / "venue town" on past-event queries. Do
   not guess the town from the event name; some event names include sponsors, race formats, or series
   names rather than the actual start location.
@@ -148,8 +157,8 @@ Confirmed form field names (authoritative):
 Response: HTML table, one row per event, with `getresultevent.php?event=<id>` links. The list row has
 date, event name, distance, finisher count, and IAU label; it does **not** include a separate
 host-town column. If the user asks for town/venue/start location, follow each event ID to
-`eventdetail.php?event=<id>` and read `Start in (Country)`. The default page size is up to 1000;
-results beyond that require narrower filters.
+`eventdetail.php?event=<id>` and read `Start in (Country)`. It serves 1000 rows per
+`page` (`duv.py event-list --pages all`).
 
 ## `calendar.php` — upcoming / future-race calendar
 
@@ -162,8 +171,8 @@ scheduled races. `geteventlist.php` is tuned for completed events with results; 
 forward-looking view and exposes extra filters.
 
 - `year` — `futur` (from today on), `past1` (1 year back), a specific 4-digit year (the dropdown
-  offers 1990 through next year, e.g. `2026`, `2027`, `2014`), or `all`. Plain `past` is *not* a
-  valid token.
+  offers 1990 through next year, e.g. `2026`, `2027`, `2014`), or `all`, which
+  lists past races of every year but no upcoming ones. Plain `past` is *not* a valid token.
 - `country` — IOC-3 for a country, or numeric `1`–`6` for a continent (`1`=Europe, `2`=Asia,
   `3`=Africa, `4`=North America, `5`=South America, `6`=Oceania).
 - `dist` — shared `dist` vocabulary; also accepts surface tokens (`Road`, `Trail`, …) in this slot.
@@ -193,9 +202,12 @@ Calendar dates can be single dates (`29.05.2026`) or ranges (`13.-14.06.2026`, `
 Use the start date for window filtering, and keep the raw DUV date string in the answer if the range
 is awkward or appears inconsistent.
 
-Result count is stated inline as `1 to N of M search results` — there is no pagination, so if `N < M`
-you need to narrow filters. In practice the hard cap is the same 1000-row ceiling as elsewhere on the
-site.
+The `Status` column holds the cup or championship the race counts for (`NC 24h France 2024`,
+`IAU 100km WC 2024`), empty for most races; `duv.py calendar --cupname` filters on it. `Results` is
+`Complete`, `Partial`, `Canceled` or empty.
+
+Result count is stated inline as `1 to N of M search results`: **1000 rows per `page`**, and
+`duv.py calendar` fetches every page by default.
 
 **Submit.x / Submit.y in pasted URLs.** When a user pastes a calendar URL from their browser you'll
 often see `Submit.x=<n>&Submit.y=<n>` tacked on — those are the pixel coordinates of the click on the
@@ -229,8 +241,10 @@ Confirmed form field names:
 - `tt` (time type) — `netto` or `brutto`.
 - `club` — optional club filter.
 
-**Page cap on this endpoint is 4000 rows**, higher than the 1000-row cap elsewhere. The unfiltered
-all-time list is around 15 000 entries, so you still need filters to see the tail.
+**2000 rows per `page`, and no list goes past 10 000 rows** (page 5). `1 to 2000 of 10000` means
+the list was cut: the world all-time 100 km men end at 7:53:48. Filter by nation, age group or
+year to see the tail. The unlabelled column holds the `I`/`T`/`S` flags (indoor, track, split).
+Dates are end dates for races over several days.
 
 **The response table is self-contained — don't re-fetch what's already there.** Each row carries:
 rank, performance (distance or time), athlete name (linked to `getresultperson.php`), nation (IOC-3),
@@ -257,6 +271,9 @@ under-report unique names.
 ```
 curl -s "https://statistik.d-u-v.org/getresultclub.php?club=<name-or-id>&year=2024&language=EN"
 ```
+
+`duv.py club` wraps this page; `get` can't, because the table has no header row (year and runner are
+heading lines).
 
 Confirmed form field names — note the value vocabularies here look nothing like
 `geteventlist.php`'s, and the param *names* are deceptive (`racetype` is not a surface filter,
@@ -290,10 +307,10 @@ automating the bulk form.
 ## `bestperfcountry.php` / `recordsGER.php` — records
 
 Documented in [records.md](records.md). `bestperfcountry.php?nat=HUN&dist=100km&type=0&cat=DOB`
-renders the same data as `json/mbestperfcountry.php` as two tables (women, men) with columns
+renders two tables (women, men) with columns
 `Cat | Performance | flag | Name | DOB | Club | Date | Venue (Country)`; the flag column holds
 `I`/`T`/`S` for indoor / track / split. `recordsGER.php?dist=100km` is the official German list
-and has no JSON twin.
+(`duv.py get "recordsGER.php?dist=100km"`).
 
 ## Overview pages
 
