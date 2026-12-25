@@ -1,4 +1,4 @@
-# Gotchas (SolidCraft 0.72.0)
+# Gotchas (SolidCraft 0.72.1)
 
 ## Silent failures
 
@@ -18,7 +18,7 @@
 - **Extrude takes every closed region by default.** A loop inside another becomes a hole,
   which is how the plate's Ø4 holes work, and a loop inside that hole is solid again. An
   unintended region changes the volume, not the exit code.
-- **Write numbers without a thousands separator.** 0.72.0 refuses `2 500 mm` in
+- **Write numbers without a thousands separator.** Since 0.72.0 it refuses `2 500 mm` in
   feature fields, `timeline.edit`, sketch points, counterbore sizes and imported parameter
   tables. 0.71.0 still read it as 2 × 500 = 1000 mm in the last four, with exit 0, and
   0.70.0 everywhere, so check a design built there. A comma is a
@@ -26,8 +26,8 @@
 - **Two sizes that disagree are refused since 0.72.0:** `radius` with a different `diameter`
   on a cylinder, sphere or cone (0.71.0 dropped the diameter), or an arc whose `end`
   and `sweep` differ. Give one of them.
-- **Known wrong parts without a warning in 0.72.0** (from the vendor's release notes, not
-  reproduced here). Measure the volume and take a section after these:
+- **Known wrong parts without a warning in 0.72.0 and 0.72.1** (from the vendor's release
+  notes, not reproduced here). Measure the volume and take a section after these:
   - a fillet or chamfer along the foot of a wall with a hole, pin, tube or low pad in its way:
     make the fillet first, then the hole;
   - one fillet on both the top edge and the foot of a low step, with a radius over half the
@@ -84,7 +84,7 @@
   standing.
 - **A primitive cut against curved faces** (`solid.box`/`solid.cylinder` with
   `operation: cut`) can fail with `planar faces only`, according to the vendor's
-  modeling reference. In 0.72.0 a box through a cylinder, a cylinder through a sphere
+  modeling reference. In 0.72.0 and later a box through a cylinder, a cylinder through a sphere
   and a slot through a fillet all cut correctly, so try the primitive first; if that
   error appears, use a sketch profile and an extrude cut instead.
 - **A plain number in a sketch doesn't follow parameters.** Drive positions with
@@ -101,11 +101,15 @@
 - **A failing feature makes `run` and `sc_run.py` exit 1 and write nothing.** Read the
   step number in the error, fix that one step and rerun the whole script. A `batch` is
   checked before its first step, so a key error means nothing ran.
-- **Keep a copy of a design before saving it in 0.72.0.** The vendor says 0.71.0 warns when it
-  opens the newer file and may miss something. A few shapes 0.72.0 can no longer rebuild
-  (some shells, variable fillets, a Boundary Surface with overlong curves) open as saved but
+- **Keep a copy of a design before saving it in 0.72.0 or later.** The vendor says 0.71.0 warns when it
+  opens the newer file and may miss something. A few shapes it can no longer rebuild
+  (some shells, variable fillets, sketches on a converted mesh whose parts run through each other) open as saved but
   stop following edits; don't save over such a file. Since 0.71.0 a join that would lose part of a body, and a
   cut that would leave the body whole with the tool inside it, are refused.
+- **Boundary Surface with curves past their crossings** (over about 0.5 mm) was refused only by
+  0.72.0. In 0.72.1 such a design follows edits again. One changed and saved in 0.72.0 keeps
+  its old size until the user picks *Use Rebuilt Body* in the app (vendor notes, not
+  reproduced).
 - **`--save` must not be the input file.** Write `NAME-v2.solidcraft`. `file.save {}` in a
   session also overwrites the opened file.
 - **Saving over an existing design leaves `NAME.sc.bak` beside it** (the previous file),
@@ -133,6 +137,6 @@
   `--in`, and refuses `--connect` (`exec doesn't take --connect`; earlier releases
   ignored the flag silently).
 - **The CLI on PATH may be older than the app** (0.22.1 against 0.25.0 once, 0.57.0
-  against 0.58.0 later; matching from 0.59.0 to 0.72.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
+  against 0.58.0 later; matching from 0.59.0 to 0.72.1). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
   designs saved by the newer app (`format 41; reads up to 36`). Use the app's copy,
   which `sclib.cli()` picks.
