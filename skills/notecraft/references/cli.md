@@ -1,4 +1,4 @@
-# notecraft-cli 0.0.42 reference
+# notecraft-cli 0.0.43 reference
 
 There is no `--help` and no `help`; `notecraft-cli` alone prints the usage line. Only the
 `import` subcommands have `--help`.
@@ -12,7 +12,7 @@ notecraft-cli commands | run ID key=value ... | tree | check NOTEBOOK | search T
 | Subcommand | Does |
 |---|---|
 | `commands` | the registry as text: id, label, indented params (~17 KB; use `nc_commands.py`) |
-| `run ID k=v …` | one engine command; values with spaces need shell quotes (`body="…"`, `$'…\n…'` for newlines) |
+| `run ID k=v …` | one engine command, and the only headless route for paths outside the notebooks folder; values with spaces need shell quotes (`body="…"`, `$'…\n…'` for newlines) |
 | `tree` | every notebook, indented: `Title  [kind, md\|html]  path`. Ignores a PATH argument |
 | `check NB` | `notebook.check`: `checked N nodes, 0 problems` |
 | `search TEXT` | page title + absolute path + a lower-cased snippet |
@@ -43,6 +43,8 @@ all take `--format html|cmgfm` (default **html**: pass `cmgfm` for Markdown page
   matter and `%%comments%%` are dropped; `.obsidian`, `.trash` skipped.
 - `import joplin SOURCE.jex [--notebook NAME]`: top-level Joplin notebooks → notebooks,
   resources → `assets/`.
+- `--existing replace` builds the new OneNote section first and recycles the old one since
+  0.0.43 (vendor notes, not exercised); 0.0.42 deleted it first.
 - `import onenote [SOURCE] [--all-versions]`: a folder of `.one` files (searched all the
   way down), one `.one`, or a `.onepkg`. OneNote 2016-style files only; on macOS SOURCE
   is required.
@@ -71,4 +73,8 @@ Order follows `order` (10, 20, …; `node.renumber` respaces them).
 `read_page {path}`, `write_page {path, body}`, `new_notebook`, `new_node`, `check`, `open`,
 and window-only `inspect`, `close_dialog`, `screenshot` (need `--connect`). Resources:
 `notecraft://commands`, `notecraft://page/{path}`. Through `execute`, `page.load`,
-`notebook.check`, `backup.now`, `backup.list` and `export.prepare` answer in JSON.
+`notebook.check` and `export.prepare` answer in JSON.
+
+Since 0.0.43 a session, and the app's control channel, refuse every command that takes a path
+outside the notebooks folder (list in [gotchas.md](gotchas.md)); `notecraft-cli run` accepts
+them. The command list, usage and import options are the same as in 0.0.42.

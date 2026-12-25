@@ -1,4 +1,4 @@
-# NoteCraft 0.0.42 commands by task
+# NoteCraft 0.0.43 commands by task
 
 Pinned ids; check params with `nc_commands.py --id ID`. Paths are relative to the
 notebooks folder (absolute paths work too).
@@ -14,7 +14,7 @@ notebooks folder (absolute paths work too).
 | Files | `page.attach {path, source}`, `page.detach {path, name}`, `ocr.refresh`, `ocr.text` (need the `ocr_models` setting) |
 | Delete & undo | `node.delete {path, disposition?}`, `recycle.list/restore/purge {notebook, id}`, `page.versions`, `page.version.restore {path, id}` |
 | Backup | `backup.now {folder?, notebook?, keep?}`, `backup.list {folder?, notebook?}`, `backup.restore {backup, node?}` |
-| Export | `export.prepare {path}` → `export.write {folder}` (same session), `export.cancel` |
+| Export | `export.prepare {path}` (review); `export.write {folder}` works only in the app window, so use `nc_session.py --export`; `export.cancel` |
 | Notebooks | `notebook.open {path}` (a folder elsewhere, or an empty folder to initialize), `notebook.close`, `notebook.check`, `open.page`, `cloud.folders`, `tree.refresh` |
 | Tasks & calendar | `task.create {path, title, folder, due?, notes?, link?}` → `.ics` VTODO; `calendar.events {file, day?}` |
 | Settings | `settings.default_format.get/set`, `settings.date_time_formats.set`, `ribbon.layout`, `ink.*` |

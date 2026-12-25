@@ -3,12 +3,12 @@ name: notecraft
 description: 'Automate NoteCraft, the OneNote-style notebook app that keeps notes as plain folders, headless with notecraft-cli: build notebooks, section groups, sections and pages (Markdown or HTML) from a spec or a folder of notes, with templates, paper, colours and attached pictures and files; read, write and search pages; list open To Do items and other tags across notebooks; import Obsidian vaults, Joplin .jex exports and OneNote .one/.onepkg files; export, back up, restore versions and recycled pages; make .ics follow-up tasks; every result read back and checked with notebook.check. Use when the user mentions NoteCraft or notecraft-cli, or wants a notebook built, filled, searched, imported or exported with it: "put these meeting notes into a NoteCraft notebook", "list my unchecked to-dos in NoteCraft", "import my Obsidian vault into NoteCraft", "back up the Work notebook". Not for Apple Notes (apple-notes), Obsidian vault editing without NoteCraft (obsidian-cli), Notion, or Word documents (wordcraft).'
 summary: "automate NoteCraft headless with notecraft-cli — notebooks, sections and Markdown or HTML pages from a spec with templates, paper and attachments, page read, write and search, open To Do and tag reports, Obsidian, Joplin and OneNote import, export, backup and version restore, .ics follow-up tasks, read-back and notebook.check verified"
 category: office
-compatibility: "Built for NoteCraft 0.0.42 and notecraft-cli 0.0.42 on macOS; helper scripts need Python 3.9+. Pre-1.0, so command ids and outputs may change."
+compatibility: "Built for NoteCraft 0.0.43 and notecraft-cli 0.0.43 on macOS; helper scripts need Python 3.9+. Pre-1.0, so command ids and outputs may change."
 risk: medium
 tags: [notecraft, notes, notebooks, onenote, markdown, obsidian, joplin, todo, headless]
 license: GPL-3.0-only
 metadata:
-  version: "1.0.0"
+  version: "2.0.0"
   author: "Tamás Jablonkai"
 ---
 
@@ -18,7 +18,7 @@ NoteCraft is a OneNote-style notebook app whose notes are ordinary folders: a no
 holds section groups and sections, a section holds pages, and a page is a folder with
 `index.md` (CommonMark + GFM, "cmgfm") or `index.html` plus an `assets/` folder. Every
 menu action is one of ~74 engine commands, run headless by `notecraft-cli run ID key=value`
-or inside an MCP session. Verified against **NoteCraft 0.0.42 / notecraft-cli 0.0.42**;
+or inside an MCP session. Verified against **NoteCraft 0.0.43 / notecraft-cli 0.0.43**;
 pre-1.0, so when a pinned id fails, look it up rather than guess.
 
 ```sh
@@ -87,7 +87,8 @@ without one.
 ## Page bodies
 
 `page.load` prints a header line (`cmgfm page "Title" (N characters)`) before the body:
-drop it (`tail -n +2`) before reusing the body, or `expected_body` will not match.
+drop it (`tail -n +2`) before reusing the body, and keep the final newline, which `$(…)`
+strips, or `expected_body` will not match ([recipe](references/recipes.md#rewrite-or-append-to-one-page)).
 `page.save path=P body=…` replaces the editable part only: the front matter (`id`, `title`,
 dates, `tags`, `authors`) or the HTML `<head>` is kept by NoteCraft, so never write those
 in the body. `author=NAME` records who changed it (`authors`/`edited-by`).
@@ -106,18 +107,21 @@ page meanwhile. A `- [ ]` line is a To Do in Markdown; in HTML it is `&#9744;` (
 - **`notecraft-cli tree PATH` ignores PATH**: `run tree.read path=PATH` honours it.
 - **`page.attach` only copies the file** into `assets/` (plus a `.svg` thumbnail); the page
   shows nothing until the body links it (`nc_build.py` does this).
-- **`export.write` in a separate `run` fails** ("review an export before writing it"):
-  prepare and write must share one session (`nc_session.py --export`). The export is
-  named after the notebook and also copies pages the scope links to.
-- **Through MCP, several commands answer in JSON** (`page.load`, `notebook.check`,
-  `backup.*`) where `run` prints text. The scripts accept both.
+- **An MCP session is confined to the notebooks folder since 0.0.43**: `page.attach`,
+  `backup.*`, `task.create`, `notebook.open` and others are refused there. `notecraft-cli run`
+  still takes them, and the scripts switch to it by themselves.
+- **`export.write` has no headless route left**: `run` says "review an export before writing
+  it", a session refuses it. Use `nc_session.py --export`, which copies the files
+  `export.prepare` reviewed. The export is named after the notebook and also copies pages the
+  scope links to. Report any page under `links_not_portable`.
+- **Through MCP, `page.load` and `notebook.check` answer in JSON** where `run` prints text. The scripts accept both.
 
 More, with fixes: [gotchas.md](references/gotchas.md).
 
 ## References
 
 - [cli.md](references/cli.md): subcommands, flags, import options, the folder format, MCP tools.
-- [commands.md](references/commands.md): the 0.0.42 command ids by task.
+- [commands.md](references/commands.md): the 0.0.43 command ids by task.
 - [recipes.md](references/recipes.md): specs, meeting notes, to-do reports, imports, export,
   backup and restore, follow-up tasks, page styling.
 - [gotchas.md](references/gotchas.md): every trap found while building this skill.

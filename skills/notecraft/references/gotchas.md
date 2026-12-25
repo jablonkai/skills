@@ -1,4 +1,4 @@
-# Gotchas (NoteCraft 0.0.42)
+# Gotchas (NoteCraft 0.0.43)
 
 | Trap | What happens | Fix |
 |---|---|---|
@@ -12,13 +12,17 @@
 | Same title twice | second folder is `kickoff-2` | use the path the create command printed |
 | `notecraft-cli tree PATH` | PATH ignored, whole tree printed | `run tree.read path=PATH` or `nc_verify.py tree PATH` |
 | `page.attach` | copies into `assets/` (+ `NAME.svg` thumbnail), body unchanged | add an image line for `assets/NAME` to the body (Markdown image syntax, or `<img src>` in an HTML page) |
-| `export.write` via `run` | "review an export before writing it" | prepare and write in one session: `nc_session.py --export` |
+| Paths outside the notebooks folder in MCP (since 0.0.43) | `page.attach`, `page.transcript`, `backup.*`, `task.create`, `calendar.events`, `cloud.folders`, `notebook.open/close`, `notebook.create folder=`: "takes a path outside the notebooks folder and needs the local NoteCraft window", even for a path inside it | `notecraft-cli run`, which counts as the local person; the scripts do this |
+| `export.write` | via `run`: "review an export before writing it"; in a session: refused since 0.0.43 | `nc_session.py --export` copies the reviewed files (same bytes as the 0.0.42 export) |
+| Export of `notecraft:` or absolute links | the script leaves them as written, so they do not work in the copy; the app's own export makes them relative | see `links_not_portable`; use relative links (`../kickoff/`) or export from the app window |
 | Export of a section | folder is `<notebook>-export/<notebook>/…`, and linked pages from other sections come along | expect them; list what `pages` counted |
 | Import front matter | Obsidian `tags:` and other front matter are dropped (`tags: []`) | mention it; re-add tags as `#tag` words if they matter |
 | `page.load` header | first line is `cmgfm page "T" (N characters)` | `tail -n +2` before reusing the body |
-| MCP vs `run` output | `page.load`, `notebook.check`, `backup.*` are JSON in MCP, text in `run` | parse both (the scripts do) |
+| `OLD=$(… page.load …)` as `expected_body` | `$(…)` strips the body's final newline, so the save is refused as changed elsewhere | keep it with the `printf x` form in [recipes.md](recipes.md#rewrite-or-append-to-one-page) |
+| MCP vs `run` output | `page.load`, `notebook.check` are JSON in MCP, text in `run`; `backup.*` run only through `run`, so text | parse both (the scripts do) |
 | `page.versions` | not one version per save: quick successive saves keep no intermediate copies; a restore snapshots the current body first | keep the loaded body yourself, or `backup.now` before bulk rewrites |
 | `expected_body` mismatch | "This page changed in another window or on disk…" exit 1 | reload, merge, save again |
+| Read-only or hard-linked `settings.toml` | every settings change fails since 0.0.43 (vendor notes, not reproduced); a `settings.toml.lock` beside it is normal | make the file writable, a single plain file |
 | Read-only page | `page.save` fails "this page is locked read only" | `page.read_only locked=false`, save, lock again if it was locked |
 | `node.delete disposition=permanent` outside a protected section | "section protection changed, review the deletion again" | plain `node.delete` recycles; `recycle.purge` to remove for good |
 | `backup.restore node=…` | "the notebook this backup came from is not open" when the notebook was recreated (new id) | restore the whole backup (no `node`) as a new notebook |

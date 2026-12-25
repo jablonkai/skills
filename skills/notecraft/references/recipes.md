@@ -31,9 +31,10 @@ title from the first `# ` heading or the file name) rather than by hand.
 
 ```sh
 python3 $S/nc_verify.py page client-acme/tasks/open-items --notebooks "$NB" --body > /dev/null
-OLD=$(notecraft-cli run page.load path=client-acme/tasks/open-items --notebooks "$NB" | tail -n +2)
-NEW="$OLD
-- [ ] Call back on Friday"
+OLD=$(notecraft-cli run page.load path=client-acme/tasks/open-items --notebooks "$NB" | tail -n +2; printf x)
+OLD=${OLD%$'\n'x}          # $(…) alone would strip the body's own final newline
+NEW="$OLD- [ ] Call back on Friday
+"
 notecraft-cli run page.save path=client-acme/tasks/open-items body="$NEW" \
   expected_body="$OLD" author="Claude" --notebooks "$NB"
 ```
@@ -82,7 +83,7 @@ An export is a self-contained copy of the folders, readable without NoteCraft; i
 overwrites. It lands in `FOLDER/<notebook>-export/<notebook>/<scope path>` (named after the
 notebook even when the scope is a section) and also copies every page the scope links
 to, so a section export can hold pages from other sections: the JSON's `pages` counts
-them. Report the exported folder and that count, not just the section's own pages. `backup.restore` of one node needs the
+them. `links_not_portable` lists pages whose `notecraft:` or absolute links won't work in the copy. Report the exported folder and that count, not just the section's own pages. `backup.restore` of one node needs the
 source notebook open in the same notebooks folder; otherwise restore the whole backup
 (omit `node`) as a new notebook.
 
