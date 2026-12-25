@@ -1,4 +1,4 @@
-# Gotchas (SolidCraft 0.71.0)
+# Gotchas (SolidCraft 0.72.0)
 
 ## Silent failures
 
@@ -18,23 +18,39 @@
 - **Extrude takes every closed region by default.** A loop inside another becomes a hole,
   which is how the plate's Ø4 holes work, and a loop inside that hole is solid again. An
   unintended region changes the volume, not the exit code.
-- **Write numbers without a thousands separator.** `2 500 mm` is refused since 0.71.0 in
-  parameters and feature fields (0.70.0 read it as 2 × 500 = 1000 mm), but `timeline.edit`
-  still reads it as 1000 mm with exit 0. The vendor lists sketch point coordinates,
-  counterbore and countersink sizes and imported parameter tables as well. A comma is a
+- **Write numbers without a thousands separator.** 0.72.0 refuses `2 500 mm` in
+  feature fields, `timeline.edit`, sketch points, counterbore sizes and imported parameter
+  tables. 0.71.0 still read it as 2 × 500 = 1000 mm in the last four, with exit 0, and
+  0.70.0 everywhere, so check a design built there. A comma is a
   decimal sign: `2,500 mm` is 2.5 mm. Write `2500 mm`.
-- **Known wrong parts without a warning in 0.71.0** (from the vendor's release notes, not
+- **Two sizes that disagree are refused since 0.72.0:** `radius` with a different `diameter`
+  on a cylinder, sphere or cone (0.71.0 dropped the diameter), or an arc whose `end`
+  and `sweep` differ. Give one of them.
+- **Known wrong parts without a warning in 0.72.0** (from the vendor's release notes, not
   reproduced here). Measure the volume and take a section after these:
-  - a fillet or chamfer along the foot of a wall with a hole, pin or tube in its way: make
-    the fillet first, then the hole;
+  - a fillet or chamfer along the foot of a wall with a hole, pin, tube or low pad in its way:
+    make the fillet first, then the hole;
+  - one fillet on both the top edge and the foot of a low step, with a radius over half the
+    step's height: cut any hole in the step after it;
+  - an extrude with a deep inward taper on a profile whose slot ends are made of several arcs;
+  - a slot cut right across a turned block, which can lose one of the pieces;
+  - a pattern or mirror of a hole in a body that was moved earlier, in a design with two or
+    more bodies: make the pattern first, then move the body;
+  - `solid.offset_face` on a wall beside a rounded inside corner;
+  - deleting the faces of a boss with a hole from below that ends inside it: pick the hole's
+    faces too;
   - a shell of a block with slots or holes running into each other or close to the open
     face, which can stay partly solid;
   - a sweep around a closed path with sharp corners when the profile stands on a corner:
     draw it at the middle of a side;
-  - a negative or symmetric `surface.thicken` on a curved slot or arch shape;
   - joins and cuts where two faces all but touch, or between pieces of one ball: let the
     parts overlap clearly;
-  - two overlapping holes through a sheet-metal bend: cut one slot instead.
+  - a slanted or triangular sheet-metal cut that starts exactly at the corner of a tear
+    relief's slit: start it 0.01 mm away.
+
+  Fixed in 0.72.0, so check parts built in 0.70.0 or 0.71.0: tapered extrudes whose sides ran
+  through each other, `surface.thicken` on patches with round ends, and overlapping holes
+  through a sheet-metal bend.
 
 ## Picks and geometry
 
@@ -60,9 +76,15 @@
   says where that hole or boss is; 0.69 could drop it without a word. Use a smaller radius
   or move the feature. A `Reduce` fillet can now come out larger than before; if a later
   `solid.offset_face` or `solid.shell` then fails, try a smaller radius.
+- **Fillets on opposite edges that run into each other are refused since 0.72.0**, and the
+  message names a radius that builds (r4 on both top edges of a 6 mm wide block: "it builds
+  at a radius of 3 mm").
+- **`solid.offset_face` past the round beside the face is refused since 0.72.0** (vendor notes):
+  remove the round, move the face, then round it again. 0.71.0 could leave part of the round
+  standing.
 - **A primitive cut against curved faces** (`solid.box`/`solid.cylinder` with
   `operation: cut`) can fail with `planar faces only`, according to the vendor's
-  modeling reference. In 0.71.0 a box through a cylinder, a cylinder through a sphere
+  modeling reference. In 0.72.0 a box through a cylinder, a cylinder through a sphere
   and a slot through a fillet all cut correctly, so try the primitive first; if that
   error appears, use a sketch profile and an extrude cut instead.
 - **A plain number in a sketch doesn't follow parameters.** Drive positions with
@@ -79,9 +101,11 @@
 - **A failing feature makes `run` and `sc_run.py` exit 1 and write nothing.** Read the
   step number in the error, fix that one step and rerun the whole script. A `batch` is
   checked before its first step, so a key error means nothing ran.
-- **Keep a copy of a design before saving it in 0.71.0.** The vendor says 0.70.0 warns when it
-  opens the newer file and may miss something. A join that would lose part of a body, and a
-  cut that would leave the body whole with the tool inside it, are now refused.
+- **Keep a copy of a design before saving it in 0.72.0.** The vendor says 0.71.0 warns when it
+  opens the newer file and may miss something. A few shapes 0.72.0 can no longer rebuild
+  (some shells, variable fillets, a Boundary Surface with overlong curves) open as saved but
+  stop following edits; don't save over such a file. Since 0.71.0 a join that would lose part of a body, and a
+  cut that would leave the body whole with the tool inside it, are refused.
 - **`--save` must not be the input file.** Write `NAME-v2.solidcraft`. `file.save {}` in a
   session also overwrites the opened file.
 - **Saving over an existing design leaves `NAME.sc.bak` beside it** (the previous file),
@@ -109,6 +133,6 @@
   `--in`, and refuses `--connect` (`exec doesn't take --connect`; earlier releases
   ignored the flag silently).
 - **The CLI on PATH may be older than the app** (0.22.1 against 0.25.0 once, 0.57.0
-  against 0.58.0 later; matching from 0.59.0 to 0.71.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
+  against 0.58.0 later; matching from 0.59.0 to 0.72.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
   designs saved by the newer app (`format 41; reads up to 36`). Use the app's copy,
   which `sclib.cli()` picks.
