@@ -6,7 +6,8 @@ folder (~/Documents/NoteCraft), so the scripts refuse to guess.
 
 `Session` drives `notecraft-cli mcp --notebooks DIR` over stdio as a minimal JSON-RPC
 client. One session is one process: commands that keep state between calls
-(export.prepare then export.write) only work inside one.
+(export.prepare) only work inside one. Since 0.0.43 a session is confined to the notebooks
+folder; `Session.run` sends the commands that take a path elsewhere to `notecraft-cli run`.
 """
 import hashlib
 import json
@@ -17,9 +18,13 @@ import subprocess
 import sys
 import tempfile
 
-PINNED_VERSION = "0.0.42"
+PINNED_VERSION = "0.0.43"
 REAL_FOLDER = os.path.realpath(os.path.expanduser("~/Documents/NoteCraft"))
 TREE_LINE = re.compile(r"^( *)(.*?)  \[([a-z-]+)(?:, (html|md))?\]  (\S.*)$")
+# Commands an MCP session refuses since 0.0.43 ("takes a path outside the notebooks folder and
+# needs the local NoteCraft window"), even for a path inside it. The local command line may run them.
+HOST_PATH = {"backup.now", "backup.list", "backup.restore", "calendar.events", "cloud.folders",
+             "notebook.open", "notebook.close", "page.attach", "page.transcript", "task.create"}
 PLACEHOLDER = re.compile(r"\{\{\s*[^{}]+?\s*\}\}")
 
 
@@ -178,7 +183,16 @@ class Session:
         return text
 
     def run(self, command, **params):
-        """Run one engine command by id (what `notecraft-cli run ID k=v` does)."""
+        """Run one engine command by id, in the session or, for HOST_PATH ones, by `notecraft-cli run`.
+
+        `run` answers in text where the session answers in JSON (backup.*)."""
+        if command == "export.write":
+            raise ToolError("export.write: refused in a session since 0.0.43; use nc_session.py --export")
+        if command in HOST_PATH or (command == "notebook.create" and params.get("folder")):
+            args = ["%s=%s" % (k, str(v).lower() if isinstance(v, bool) else v) for k, v in params.items()]
+            out = run_cli(["run", command] + args, self.notebooks).stdout.rstrip("\n")
+            self.tool("execute", {"command": "tree.refresh", "params": {}})  # see what the other process did
+            return out
         try:
             return self.tool("execute", {"command": command, "params": params})
         except ToolError as e:
