@@ -12,14 +12,15 @@ import subprocess
 import sys
 import tempfile
 
-# Filter keys catalog.query / library.filter understand in 0.23.0 (library.state's
-# `filter` object, plus `flags`, `labels`, `unlabeled` and `virtualCopy`, which only the command's params text lists). Unknown keys are ignored silently by LightCraft, which turns a
-# typo into "every photo", so the scripts refuse them instead.
+# Filter keys catalog.query / library.filter understand in 0.24.0 (the list its
+# "unknown field" error prints). LightCraft up to 0.23.0 ignores unknown keys silently,
+# which turns a typo into "every photo", so the scripts refuse them on every version.
 FILTER_KEYS = {
-    "album", "camera", "date", "dateFrom", "dateTo", "deleted", "edited", "flag",
-    "flags", "folder", "imported", "importedFrom", "keyword", "kind", "label", "labels",
-    "lens", "libraryFolder", "merged", "person", "rating", "ratingOp", "subfolders", "text",
-    "unlabeled", "virtualCopy",
+    "album", "camera", "date", "dateFrom", "dateTo", "deleted", "edited",
+    "filmCamera", "filmLens", "filmStock", "flag", "flags", "folder", "imported",
+    "importedFrom", "jpegOnly", "keyword", "kind", "label", "labels", "lens",
+    "libraryFolder", "merged", "missing", "only", "onlyNone", "person", "rating",
+    "ratingOp", "ruleSet", "subfolders", "text", "unlabeled", "virtualCopy",
 }
 
 PAGE = 500
@@ -96,8 +97,8 @@ def call(session, command, params=None):
 def check_filter(flt):
     unknown = sorted(set(flt) - FILTER_KEYS)
     if unknown:
-        die(f"unknown filter key(s) {unknown}; LightCraft would ignore them and match "
-            f"every photo. Known: {sorted(FILTER_KEYS)}")
+        die(f"unknown filter key(s) {unknown}; LightCraft before 0.24.0 ignores them and "
+            f"matches every photo. Known: {sorted(FILTER_KEYS)}")
 
 
 def query_all(session, flt=None, sort=None):
