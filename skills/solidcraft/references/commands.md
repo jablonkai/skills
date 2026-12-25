@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.71.0)
+# Command ids by task (pinned to 0.72.0)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.71.0, which
-has 1236 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.72.0, which
+has 1241 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed signature, `--schemas` for the
@@ -31,6 +31,28 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.72.0:** the registry grew from 1236 to 1241 ids. The command bindings in the
+vendor's 0.71.0 and 0.72.0 Python wheels add `design_notes.{record,list,clear}`,
+`form.edit_face.move` and `inspect.terminals` (pads, pins and sockets of a body), and remove
+none. Every id this file and the scripts pin is still present. New option, exercised:
+- `solid.draft` `tangent: true` fills the undercut under a sphere, an axial torus or a
+  lying cylinder down to the `neutral` plane: `{faces: [[0,0,19]], neutral: "XY", angle: 0,
+  tangent: true}` on an r10 ball centred at z 9 gave 4952.2 mm³, as calculated. The plane has
+  to cut the part below the ball's middle and leave room for the fill, else it is refused.
+
+Also new, not exercised: `solid.loft` sections from a flat loop of a 3D sketch
+(`profiles_3d`), `solid.rib` / `solid.web` `copies_keep_side?` (default true: a mirrored or
+patterned one-sided wall keeps the side it took), `inspect.holes` `stages` in the reply (the
+full profile of a hole that diameter, counterbore and countersink don't describe),
+`parameters.change` `mate_warnings` in the reply, `file.export_sdf` `mesh_uris?` and
+`simple_collisions?`, `doc.open` `stackup?` (KiCad boards), `sketch.blend_curve3d`
+`continuity?`, `surface.edit_face` moves as expressions, and `transparent?` on the MCP
+`screenshot` tool. The MCP tool list is unchanged.
+
+Behaviour changes that touch this skill are in [gotchas.md](gotchas.md): thousands
+separators, sizes that disagree, refused fillets and face offsets, and the vendor's known
+wrong-part cases. All six recipes rebuilt to the same volumes.
 
 **Changed in 0.71.0:** the registry grew from 1223 to 1236 ids, diffed against the 0.70.0
 CLI's own registry: 13 added, none removed, and every id this file and the scripts pin is
