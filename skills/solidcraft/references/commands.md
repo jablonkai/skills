@@ -1,6 +1,6 @@
-# Command ids by task (pinned to 0.72.0)
+# Command ids by task (pinned to 0.72.1)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.72.0, which
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.72.1, which
 has 1241 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
@@ -31,6 +31,10 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.72.1:** nothing here. The registry with all schemas, the help and the bundled guides
+are identical to the 0.72.0 CLI's. It is a fix release for Boundary Surface and for designs
+that opened with a body twice; see [gotchas.md](gotchas.md#files-and-runs).
 
 **Changed in 0.72.0:** the registry grew from 1236 to 1241 ids. The command bindings in the
 vendor's 0.71.0 and 0.72.0 Python wheels add `design_notes.{record,list,clear}`,
