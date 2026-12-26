@@ -4,6 +4,11 @@
 # generate-catalog.sh so the two agree on which skills exist and how their
 # frontmatter is read — a disagreement there would let the generator emit a
 # catalog the validator considers correct, or vice versa.
+#
+# Loops in these scripts read a here-string (`<<< "$(...)"`), not a process
+# substitution: macOS's /bin/bash 3.2 crashes after a few hundred `< <(...)` in
+# one run, and the per-skill checks reach that as the catalog grows. A here-string
+# yields one blank line for empty input, so skip it where that can happen.
 
 # Consumed by the sourcing script, which cd's here before calling anything below —
 # skill_dirs() and the frontmatter helpers all use repo-relative paths.
@@ -54,13 +59,10 @@ frontmatter_keys() {
 
 # Whether a top-level key is declared in the frontmatter block.
 frontmatter_has_key() {
-  local key
+  local keys
 
-  while IFS= read -r key; do
-    [[ "$key" == "$2" ]] && return 0
-  done < <(frontmatter_keys "$1")
-
-  return 1
+  keys=$(frontmatter_keys "$1")
+  [[ $'\n'"$keys"$'\n' == *$'\n'"$2"$'\n'* ]]
 }
 
 # The value of a single-line frontmatter field, with one layer of surrounding

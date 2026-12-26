@@ -45,7 +45,7 @@ lint_files() {
     while IFS= read -r skill; do
       [[ -d "skills/$skill/scripts" ]] || continue
       find "skills/$skill/scripts" -type f \( "${name_expr[@]}" \)
-    done < <(skill_dirs)
+    done <<< "$(skill_dirs)"
   } | sort
 }
 
@@ -57,8 +57,9 @@ collect() {
   files=()
 
   while IFS= read -r file; do
+    [[ -n "$file" ]] || continue
     files+=("$file")
-  done < <(lint_files "$@")
+  done <<< "$(lint_files "$@")"
 }
 
 require() {

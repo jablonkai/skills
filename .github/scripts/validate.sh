@@ -39,7 +39,7 @@ check_skill_frontmatter() {
         exit 1
       fi
     done
-  done < <(skill_dirs | sed 's|^|skills/|; s|$|/SKILL.md|')
+  done <<< "$(skill_dirs | sed 's|^|skills/|; s|$|/SKILL.md|')"
 }
 
 # The documented field set (see AGENTS.md). Rejecting anything else keeps
@@ -66,14 +66,15 @@ check_skill_frontmatter_fields() {
         echo "Unknown frontmatter field '$key' in $file (allowed: ${ALLOWED_FRONTMATTER_FIELDS[*]})"
         exit 1
       fi
-    done < <(frontmatter_keys "$file")
+    done <<< "$(frontmatter_keys "$file")"
 
     while IFS= read -r key; do
+      [[ -n "$key" ]] || continue
       if ! contains "$key" "${ALLOWED_METADATA_FIELDS[@]}"; then
         echo "Unknown metadata field '$key' in $file (allowed: ${ALLOWED_METADATA_FIELDS[*]})"
         exit 1
       fi
-    done < <(frontmatter_metadata_keys "$file")
+    done <<< "$(frontmatter_metadata_keys "$file")"
 
     if frontmatter_has_key "$file" risk; then
       risk=$(frontmatter_value "$file" risk)
@@ -83,7 +84,7 @@ check_skill_frontmatter_fields() {
         exit 1
       fi
     fi
-  done < <(skill_dirs)
+  done <<< "$(skill_dirs)"
 }
 
 # Every skill carries its own SemVer in `metadata.version` (see AGENTS.md).
@@ -112,7 +113,7 @@ check_skill_versions() {
       echo "Missing metadata.author field: $file"
       exit 1
     fi
-  done < <(skill_dirs)
+  done <<< "$(skill_dirs)"
 }
 
 # A hand-maintained version is only worth anything if it moves with the skill:
@@ -147,7 +148,7 @@ check_skill_version_bumps() {
       echo "skills/$dir_name changed since $base_ref but metadata.version did not increase ($old -> $new)"
       exit 1
     fi
-  done < <(skill_dirs)
+  done <<< "$(skill_dirs)"
 }
 
 # Caps from the Agent Skills spec: `description` is the only thing an agent sees
@@ -182,7 +183,7 @@ check_skill_frontmatter_lengths() {
       echo "Frontmatter compatibility is ${#value} characters in $file (max $MAX_COMPATIBILITY_LENGTH)"
       exit 1
     fi
-  done < <(skill_dirs)
+  done <<< "$(skill_dirs)"
 }
 
 # Every SKILL.md frontmatter must parse as real YAML. The field readers above are
@@ -213,7 +214,7 @@ if not isinstance(data, dict):
       echo "$error"
       exit 1
     fi
-  done < <(skill_dirs)
+  done <<< "$(skill_dirs)"
 }
 
 # Progressive disclosure (see AGENTS.md): a long SKILL.md with nothing in
@@ -237,7 +238,7 @@ check_skill_size_budget() {
     if (( lines > SKILL_LINE_BUDGET )); then
       echo "Warning: $file is $lines lines (budget $SKILL_LINE_BUDGET) with no references/ — consider moving detail there"
     fi
-  done < <(skill_dirs)
+  done <<< "$(skill_dirs)"
 }
 
 check_skill_structure() {
@@ -248,7 +249,7 @@ check_skill_structure() {
       echo "Missing SKILL.md in: skills/$dir"
       exit 1
     }
-  done < <(skill_dirs)
+  done <<< "$(skill_dirs)"
 }
 
 check_kebab_case_skill_dirs() {
@@ -259,7 +260,7 @@ check_kebab_case_skill_dirs() {
       echo "Skill directory must use kebab-case: skills/$dir_name"
       exit 1
     }
-  done < <(skill_dirs)
+  done <<< "$(skill_dirs)"
 }
 
 # The frontmatter `name:` must match the directory name, otherwise the skill
@@ -275,7 +276,7 @@ check_skill_name_matches_dir() {
       echo "Frontmatter name '$declared' does not match directory: skills/$dir_name"
       exit 1
     fi
-  done < <(skill_dirs)
+  done <<< "$(skill_dirs)"
 }
 
 # The Available Skills sections are generated, so the only honest check is to
@@ -346,9 +347,6 @@ check_markdown_links() {
   local targets
   local resolved_target
 
-  # The inner loop reads a here-string, not a process substitution: macOS's
-  # /bin/bash 3.2 dies (SIGTRAP, exit 133) after a few hundred `< <(...)` in one
-  # run, and this loop runs one per Markdown file.
   while IFS= read -r file; do
     if [[ "$file" == */* ]]; then file_dir=${file%/*}; else file_dir=.; fi
     targets=$(strip_fenced_code_blocks "$file" |
@@ -375,7 +373,7 @@ check_markdown_links() {
         exit 1
       fi
     done <<< "$targets"
-  done < <(markdown_files)
+  done <<< "$(markdown_files)"
 }
 
 check_skill_frontmatter
