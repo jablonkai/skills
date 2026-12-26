@@ -2,13 +2,13 @@
 
 A `.nk` file is a TCL script that Nuke evaluates top to bottom. Hand-authored text
 loads under Non-commercial through `nuke.scriptReadFile` (which `nk.py render` uses).
-Everything below was verified on Nuke 17.1v2.
+Everything below was verified on Nuke 17.1v3.
 
 ## Layout
 
 ```tcl
 #! nuke
-version 17.1 v2
+version 17.1 v3
 Root {
  inputs 0
  first_frame 1001
@@ -114,7 +114,7 @@ addressed as `G.Write1` (by `nk.py -X`, `--set` and `nuke.toNode`).
 | Read | `file`, `first`/`last`, `origfirst`/`origlast`, `origset true`, `before`/`after` (`hold`, `loop`, `bounce`, `black`), `colorspace`, `premultiplied`, `raw` |
 | Write | `file`, `file_type` (`exr`, `dpx`, `tiff`, `png`, `jpeg`, `mov`), `channels rgba`, `create_directories true`, `use_limit true` + `first`/`last`, `colorspace` |
 | Write exr | `datatype "16 bit half"`/`"32 bit float"`, `compression "Zip (1 scanline)"`/`"PIZ Wavelet (32 scanlines)"`/`none` |
-| Write mov | `mov64_codec` (`appr` ProRes 422 Proxy, `apch` 422 HQ, `ap4h` 4444, `mjpeg`, `rle`, `v210`; h264/mpeg4 are disabled in NC), `mov64_fps` |
+| Write mov | `mov64_codec` (ProRes: `apco` Proxy, `apcs` LT, `apcn` 422, `apch` 422 HQ, `ap4h` 4444, `ap4x` 4444 XQ; the default `appr` takes its profile from `mov_prores_codec_profile`, 422 HQ unless set; also `mjpeg`, `rle`, `v210`; h264/mpeg4 are disabled in NC), `mov64_fps` |
 | Grade | `blackpoint`, `whitepoint`, `black` (lift), `white` (gain), `multiply`, `add` (offset), `gamma`, `mix`, `maskChannelMask` |
 | ColorCorrect | `saturation`, `contrast`, `gamma`, `gain`, `offset` |
 | Merge2 | `operation` (`over`, `plus`, `screen`, `multiply`, `stencil`, `mask`, `under`, `max`, `min`, `difference`), `bbox` (`union`, `B`, `A`, `intersection`), `mix` |

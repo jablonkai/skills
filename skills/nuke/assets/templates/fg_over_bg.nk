@@ -1,7 +1,7 @@
 #! nuke
 # Foreground over background: FG (premultiplied, optional transform) over a graded BG, written as EXR.
 # Render range and format follow the BG plate; both plates are scaled to fit the Non-commercial cap.
-version 17.1 v2
+version 17.1 v3
 Root {
  inputs 0
  first_frame @@BG_FIRST@@

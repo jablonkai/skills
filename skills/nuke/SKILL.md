@@ -3,7 +3,7 @@ name: nuke
 description: 'Build and render Nuke compositing scripts headless with Nuke Non-commercial (Foundry): author .nk comps as text (Read, Merge over, Grade, Transform, Roto, Text burn-ins, Write), fill plate-swap templates, set frame ranges, and render EXR/DPX/PNG/JPEG sequences or ProRes MOVs from the CLI, with each output checked frame by frame on disk. Knows the Non-commercial limits: 1920x1080 output cap, encrypted .nknc saves, the 10-node Python limit, and disabled h264. Use for "comp the foreground over this background plate in Nuke and render EXRs", "render this .nk", "batch render a folder of Nuke scripts", "make a Nuke slate / burn-in template", "swap the plate in this Nuke script", "why does my Nuke Write fail". Not for NLE timeline editing or grading (davinci-resolve, final-cut-pro), transcoding finished video (handbrake), motion-graphics animation (cavalry), 3D scenes and renders (blender), or plain image edits (gimp, krita, or ffmpeg).'
 summary: "build and render Nuke comps headless with Nuke Non-commercial — .nk scripts authored as text, plate-swap templates, slates and burn-ins, Roto via Python hooks, EXR/DPX/PNG or ProRes renders with frame-count checks"
 category: video
-compatibility: "Built for Nuke 17.1v2 Non-commercial (arm64, Python 3.11) on macOS."
+compatibility: "Built for Nuke 17.1v3 Non-commercial (arm64, Python 3.11) on macOS."
 risk: low
 tags:
     - nuke
@@ -14,7 +14,7 @@ tags:
     - foundry
 license: GPL-3.0-only
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
   author: "Tamás Jablonkai"
 ---
 
@@ -27,7 +27,7 @@ or bridge.
 - [scripts/nk.py](scripts/nk.py) loads them with `nuke.scriptReadFile` inside
   `Nuke --nc -t`, renders each Write by name, and checks every expected frame on disk.
 
-Verified against **Nuke 17.1v2 Non-commercial** (arm64, Python 3.11) on macOS.
+Verified against **Nuke 17.1v3 Non-commercial** (arm64, Python 3.11) on macOS.
 Run `nk.py` with the system `python3`. It needs only the stdlib, plus `ffprobe` for the
 output checks.
 
@@ -42,7 +42,7 @@ approaches:
 | Saves are **encrypted** `.nknc`; `-x` and `scriptOpen` refuse plain `.nk` | Keep the `.nk` **text** as the source of truth. Never "save" from Nuke over it. |
 | Python gets only **10 Node objects** (`toNode`/`nodes.X()` then return `None`) | Don't build graphs node by node in Python. Write the `.nk` text and address nodes by name. |
 | Writes may receive at most **1920×1080** | Scale bigger plates down before every Write. The templates do this. |
-| **h264/mpeg4 disabled** | Use ProRes MOV (`mov64_codec apch`, the default) or image sequences. |
+| **h264/mpeg4 disabled** | Use ProRes MOV (`mov64_codec apch`; the default is also 422 HQ) or image sequences. |
 
 Details and symptoms: [references/gotchas.md](references/gotchas.md).
 
