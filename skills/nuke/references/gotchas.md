@@ -33,6 +33,9 @@ ProRes Proxy/LT/422/HQ/4444/4444 XQ, MJPEG, Animation (rle), v210, PNG. The defa
 - MOV renders also log `Write1: mpeg4 codecs are disabled in non-commercial Nuke`, even
   when no node is called Write1. It is harmless; the ProRes file is written. Judge
   success by `nk.py`'s per-Write result and the frame count, not by grepping the log.
+- Node names must be unique within a group. Nuke silently renames clashing nodes on load
+  (two nodes called `W` become `W1` and `W2`), so a name may point at another node.
+  `nk.py check` reports this, and `render` refuses a Write whose name is not unique.
 - `-x` stops at the **first** failing Write. Name the Writes (`-X W1,W2`), or use
   `nk.py render`, which runs each Write separately and reports each.
 - Nuke's progress dots (`.9`) are printed without a newline, so log lines run together.

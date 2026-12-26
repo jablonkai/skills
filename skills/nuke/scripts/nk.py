@@ -108,6 +108,11 @@ def check_nodes(nodes, licensed=False):
             if not licensed and any(c in codec for c in L.NC_DISABLED_CODECS):
                 errors.append("%s (line %d): codec %s is disabled in Non-commercial Nuke — use ProRes "
                               "(mov64_codec appr/apch/ap4h) or an image sequence" % (n["name"], n["line"], codec))
+    for name, dups in L.duplicate_names(nodes).items():
+        msg = ("name %s is used by %d nodes (lines %s) — Nuke renames them on load, so -X, --set and the "
+               "render can hit the wrong one; give each a unique name"
+               % (name, len(dups), ", ".join(str(n["line"]) for n in dups)))
+        (errors if any(n["class"] == "Write" for n in dups) else warnings).append(msg)
     if not [w for w in L.writes(nodes) if not w["disabled"]]:
         errors.append("no enabled Write node")
     return errors, warnings
@@ -235,6 +240,11 @@ def render_one(args, script, frange=None, only=None, sets=(), hooks=()):
         targets = [known.get(n, {"name": n, "file": "", "use_limit": False}) for n in only]
     if targets is not None and not targets:
         res["error"] = "no enabled Write node"
+        return res
+    # Rendering by a name Nuke has reassigned would write one file twice and report both as ok.
+    clash = sorted({w["name"] for w in targets or []} & set(L.duplicate_names(nodes or [])))
+    if clash:
+        res["error"] = "Write name not unique: %s — rename the nodes in the .nk" % ", ".join(clash)
         return res
     jobs = None if targets is None else []
     for w in targets or []:
