@@ -1,6 +1,6 @@
 ---
 name: init
-description: "Create or improve the AGENTS.md of the current repository: analyze the codebase and write a concise agent guide with verified build, lint and test commands, the high-level architecture, project-specific conventions and non-obvious gotchas, merging in what CLAUDE.md, README.md, Cursor rules and Copilot instructions already say. Never creates a CLAUDE.md. Use when someone says 'init this repo', 'create an AGENTS.md', 'improve our AGENTS.md', 'migrate CLAUDE.md to AGENTS.md', 'set this project up for coding agents'. Not for README, API reference or changelog generation (that is documentation-generator), and not for auditing the code (code-analyzer)."
+description: "Create or improve the AGENTS.md of the current repository: analyze the codebase and write a concise agent guide with verified build, lint and test commands, the high-level architecture, project-specific conventions and non-obvious gotchas, merging in what CLAUDE.md, README.md, Cursor rules and Copilot instructions already say. Never creates a CLAUDE.md. Use when someone says 'init this repo', 'create an AGENTS.md', 'improve our AGENTS.md', 'migrate CLAUDE.md to AGENTS.md', 'set this project up for coding agents'. Not for the README (that is readme), API reference or changelog generation (documentation-generator), and not for auditing the code (code-analyzer)."
 summary: "create or improve a repository's AGENTS.md — verified build, lint and test commands, high-level architecture, conventions and gotchas, merged from existing CLAUDE.md, README, Cursor and Copilot instructions"
 category: documentation
 compatibility: "Not tied to an application version; works on any repository."
@@ -13,7 +13,7 @@ allowed-tools: Bash, Read, Grep, Glob, Edit, Write
 argument-hint: "[extra instructions or focus areas]"
 license: GPL-3.0-only
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: "Tamás Jablonkai"
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: documentation-generator
-description: "Generate and update documentation from what the code already knows: API reference from doc comments (KDoc/Dokka, dartdoc, DocC, rustdoc, Doxygen), REST docs from an OpenAPI spec, README scaffolding from package metadata, changelogs from conventional commits, and architecture diagrams from module structure. Also fills in missing doc comments and finds docs that drifted from the implementation. Use when someone says 'generate the docs', 'document this API', 'add KDoc/dartdoc/DocC/rustdoc comments', 'write docstrings/TSDoc/Doxygen comments', 'set up Dokka', 'write the README', 'generate a changelog', 'the docs are out of date'. Not for prose docs written from scratch with the user (that is doc-coauthoring), not for looking up someone else's library docs (that is find-docs)."
+description: "Generate and update documentation from what the code already knows: API reference from doc comments (KDoc/Dokka, dartdoc, DocC, rustdoc, Doxygen), REST docs from an OpenAPI spec, changelogs from conventional commits, and architecture diagrams from module structure. Also fills in missing doc comments and finds docs that drifted from the implementation. Use when someone says 'generate the docs', 'document this API', 'add KDoc/dartdoc/DocC/rustdoc comments', 'write docstrings/TSDoc/Doxygen comments', 'set up Dokka', 'generate a changelog', 'the docs are out of date'. Not for writing or updating just the README (that is readme), not for prose docs written from scratch with the user (that is doc-coauthoring), not for looking up someone else's library docs (that is find-docs)."
 summary: "generate and refresh documentation from code — doc comments and API reference via Dokka, dartdoc, DocC, rustdoc and Doxygen, OpenAPI-driven REST docs, README scaffolding, conventional-commit changelogs, and architecture diagrams"
 category: documentation
 compatibility: "Not tied to an application version; uses the target project's own toolchain (Gradle, Flutter, Xcode, Cargo, CMake and the like)."
@@ -19,7 +19,7 @@ allowed-tools: Bash, Read, Grep, Glob, Edit, Write, Skill
 argument-hint: "[module, package, spec file, or doc type to generate]"
 license: GPL-3.0-only
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   author: "Tamás Jablonkai"
 ---
 
@@ -48,6 +48,8 @@ cheap part.
 Not this skill:
 
 - **Writing a design doc, proposal, or spec with the user** → `doc-coauthoring`
+- **Writing or updating just the README** → `readme`; the README section here covers it as part of a
+  wider documentation pass
 - **Looking up documentation for a third-party library** → `find-docs`
 - **A whole-project audit that happens to flag documentation gaps** → `code-analyzer`
 - **Hand-drawing a specific diagram rather than deriving one** → `draw-io-diagram-generator`
