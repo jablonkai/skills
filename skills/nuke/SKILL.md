@@ -14,7 +14,7 @@ tags:
     - foundry
 license: GPL-3.0-only
 metadata:
-  version: "1.0.5"
+  version: "1.0.6"
   author: "Tamás Jablonkai"
 ---
 
@@ -92,6 +92,7 @@ What `render` does:
      multi-input.
 3. **`check`.** It catches:
    - unbalanced braces
+   - duplicate node names
    - missing plates
    - fonts that will render blank
    - disabled codecs

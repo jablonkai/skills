@@ -127,9 +127,10 @@ def parse_nk(text):
     """Parse .nk text into a list of nodes: {class, name, knobs, line, group}.
 
     Group/Gizmo contents get dotted names (Group1.Write1), which is what
-    nuke.execute() and nuke.toNode() expect.
+    nuke.execute() and nuke.toNode() expect. Unnamed nodes get the first free
+    <Class>N of their group, as Nuke names them.
     """
-    nodes, groups, counters = [], [], {}
+    nodes, groups, taken = [], [], set()
     for words, raws, line in _statements(text):
         if not words:
             continue
@@ -141,9 +142,14 @@ def parse_nk(text):
                 and re.match(r"^[A-Za-z_][\w.]*$", words[0])):
             cls = words[0]
             knobs = _knobs(words[1])
-            counters[cls] = counters.get(cls, 0) + 1
-            name = knobs.get("name") or ("root" if cls == "Root" else "%s%d" % (cls, counters[cls]))
+            name = knobs.get("name")
+            if not name:
+                base, i = cls.rstrip("0123456789"), 1  # Merge2 nodes are called Merge1, Merge2, ...
+                while ".".join(groups + ["%s%d" % (base, i)]) in taken:
+                    i += 1
+                name = "%s%d" % (base, i)
             full = ".".join(groups + [name]) if cls != "Root" else "root"
+            taken.add(full)
             nodes.append({"class": cls, "name": full, "knobs": knobs, "line": line,
                           "group": ".".join(groups)})
             if cls in ("Group", "LiveGroup"):
@@ -167,6 +173,15 @@ def root_info(nodes):
         if len(parts) >= 2 and parts[0].isdigit() and parts[1].isdigit():
             w, h = int(parts[0]), int(parts[1])
     return {"first": first, "last": last, "width": w, "height": h, "format": fmt}
+
+
+def duplicate_names(nodes):
+    """{name: [nodes]} for names used more than once. Nuke renames those on load."""
+    by_name = {}
+    for n in nodes:
+        if n["class"] != "Root":
+            by_name.setdefault(n["name"], []).append(n)
+    return {name: ns for name, ns in by_name.items() if len(ns) > 1}
 
 
 def writes(nodes):
