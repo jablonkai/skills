@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Import, parse-check and run a Godot 4 project headless, then judge the run from
+# Import, build (C#), parse-check and run a Godot 4 project headless, then judge the run from
 # the log. Godot exits 0 even after script errors, so this script greps the log and
 # exits non-zero when it finds any.
 #
@@ -13,6 +13,7 @@
 #   --timeout SEC    kill Godot after SEC seconds per step (default 90)
 #   --check          only import, verify scenes (gd-verify.py) and parse-check every
 #                    .gd file; do not run
+#   --no-build       skip the C# build (the run then uses the last DLL that compiled)
 #   --no-import      skip the import step (faster when nothing new was added)
 #   --no-check       skip the scene verification and the parse check
 #   --log FILE       keep the combined log here (default: a temp file, path printed)
@@ -31,7 +32,7 @@ usage() { awk 'NR > 1 && !/^#/ { exit } NR > 1 { sub(/^# ?/, ""); print }' "${BA
 case "$1" in -h | --help) usage ;; esac
 project=$1
 shift
-scene="" test="" frames=120 timeout=90 check_only=0 do_import=1 do_check=1 log=""
+scene="" test="" frames=120 timeout=90 check_only=0 do_import=1 do_check=1 do_build=1 log=""
 extra=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -42,6 +43,7 @@ while [[ $# -gt 0 ]]; do
     --check) check_only=1; shift ;;
     --no-import) do_import=0; shift ;;
     --no-check) do_check=0; shift ;;
+    --no-build) do_build=0; shift ;;
     --log) log=$2; shift 2 ;;
     --) shift; extra=(-- "$@"); break ;;
     -h | --help) usage ;;
@@ -76,8 +78,31 @@ run_step() {
 common=(--headless --path "$project" -l en)
 status=0
 
+# A failed C# build stops here: Godot would run the previous DLL without a word.
+if [[ $do_build -eq 1 ]] && bash "$here/godot.sh" --is-dotnet "$project"; then
+  echo "## build" >>"$log"
+  build_rc=0
+  bash "$here/gd-build.sh" "$project" >>"$log" 2>&1 || build_rc=$?
+  if [[ $build_rc -ne 0 ]]; then
+    cat "$log"
+    echo "--- C# build failed; nothing was run (the old DLL would hide the errors)"
+    exit "$build_rc"
+  fi
+fi
 if [[ $do_import -eq 1 ]]; then
-  run_step import "${common[@]}" --import || status=$?
+  # Godot 4.8 crashes on the way out of about one --import in ten, after the import
+  # itself is done. Retry on that signature only, and drop the crashed attempt's log.
+  cp "$log" "$log.before"
+  skip=$(wc -l <"$log")
+  for attempt in 1 2 3 4; do
+    status=0
+    run_step import "${common[@]}" --import || status=$?
+    if [[ $attempt -eq 4 ]] || ! grep -q 'at: is_cmdline_mode' <<<"$(tail -n +$((skip + 1)) "$log")"; then
+      break
+    fi
+    cp "$log.before" "$log"
+  done
+  rm -f "$log.before"
 fi
 if [[ $status -ne 124 && $do_check -eq 1 ]]; then
   # Static scene checks first: a [connection] to a missing method is silent at runtime.
@@ -105,6 +130,8 @@ error_blocks=$(awk -v re="$error_re" '
   function flush() { if (block != "" && !(key in seen)) { seen[key] = 1; printf "%s", block } block = "" }
   $0 ~ re { flush(); key = $0; block = $0 "\n"; left = 3; next }
   left > 0 && /^## / { left = 0 }
+  # C# backtraces are mostly engine frames; keep the ones in the project.
+  left > 0 && /\/root\/godot\/|GodotInternal|C# backtrace/ { next }
   left > 0 && NF { if (left == 3) key = key $0; block = block $0 "\n" }
   left > 0 { left-- }
   END { flush() }' "$log")
@@ -112,7 +139,7 @@ errors=$(grep -cE "$error_re" <<<"$error_blocks" || true)
 warnings=$(grep -E "$warning_re" "$log" | grep -cvE "$error_re" || true)
 
 # Step headers, the parse-check summary, and what a test script prints as TEST/PASS/FAIL.
-grep -E '^(## |GD-CHECK [0-9]|TEST|PASS|FAIL)' "$log" || true
+grep -E '^(## |BUILD OK|GD-CHECK [0-9]|TEST|PASS|FAIL)' "$log" || true
 if [[ $errors -gt 0 ]]; then
   echo "--- errors ---"
   head -n 60 <<<"$error_blocks"

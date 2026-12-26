@@ -117,7 +117,7 @@ portable beyond a single tool.
 - `zotero`: search, export and grow a Zotero library via its local API — topic and collection searches with metadata summaries, BibTeX/BibLaTeX/CSL-JSON export for LaTeX and Typst, CSL-styled citations and bibliographies, adding papers by DOI and books by ISBN with undo
 
 ### Game development
-- `godot`: build, run, test and export Godot 4 projects headless from the CLI — author scenes, GDScript and project settings as text, catch script errors from the log, test gameplay and UI signals with headless test scripts, capture Movie Maker frames, export Web and macOS builds
+- `godot`: build, run, test and export Godot 4 projects headless from the CLI — author scenes, GDScript or C# (.NET) scripts and project settings as text, catch script and compiler errors, test gameplay and UI signals with headless test scripts, capture Movie Maker frames, export Web and macOS builds
 - `tiled`: author, edit and export Tiled maps headless — maps and tilesets from a JSON spec via Tiled's JS API, bulk typed object properties, TMX/TMJ/TSX validation, JSON/Lua/Godot .tscn export with a Godot import check, and custom export formats as extensions
 
 ### Ultrarunning domain

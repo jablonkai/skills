@@ -8,7 +8,8 @@
 Scene checks: format=3 header, duplicate or dangling ExtResource/SubResource ids,
 ext_resource paths that do not exist, node parent paths that do not resolve,
 duplicate sibling names, [connection] from/to nodes that do not exist, and
-connection methods missing from the target node's script. project.godot checks:
+connection methods missing from the target node's script (.gd or .cs), and .cs
+scripts without a class named after the file. project.godot checks:
 main scene and autoload paths exist.
 
 PNG checks: prints size and distinct colour count; fails when the image is blank
@@ -73,10 +74,38 @@ def script_methods(script_path):
         source = script_path.read_text(encoding="utf-8")
     except OSError:
         return None, False
+    if script_path.suffix == ".cs":
+        return csharp_methods(script_path, source)
     methods = set(re.findall(r"^\s*(?:static\s+)?func\s+(\w+)", source, re.M))
     base = re.search(r"^extends\s+(\S+)", source, re.M)
     inherits_script = bool(base) and (base.group(1).startswith('"') or base.group(1) in project_classes(script_path))
     return methods, inherits_script
+
+
+def strip_cs_comments(source):
+    return re.sub(r"//[^\n]*|/\*.*?\*/", "", source, flags=re.S)
+
+
+CS_CLASS_RE = r"\bclass\s+%s\b(?:\s*<[^>]*>)?(?:\s*:\s*([\w.]+))?"
+
+
+def csharp_methods(script_path, source):
+    """Same as script_methods for C#. A partial class can continue in another file and
+    a base class can be a project class, so those make a missing method uncertain."""
+    source = strip_cs_comments(source)
+    name = script_path.stem
+    methods = set(re.findall(r"^[ \t]*(?:\[[^\]]*\]\s*)*(?:[\w<>\[\],.?]+[ \t]+)+(\w+)[ \t]*\(", source, re.M))
+    declared = re.search(CS_CLASS_RE % re.escape(name), source)
+    base = declared.group(1).split(".")[-1] if declared and declared.group(1) else None
+    uncertain = False
+    root = find_root(script_path)
+    for cs in root.rglob("*.cs") if root else []:
+        if ".godot" in cs.parts or cs == script_path:
+            continue
+        other = strip_cs_comments(cs.read_text(encoding="utf-8", errors="replace"))
+        for cls in filter(None, (name, base)):
+            uncertain = uncertain or bool(re.search(CS_CLASS_RE % re.escape(cls), other))
+    return methods, uncertain
 
 
 _CLASSES = {}
@@ -125,6 +154,10 @@ def check_resource_file(path, root, report):
                 target = res_to_path(a.get("path", ""), root)
                 if target is not None and not target.exists():
                     report.error(f"{path}:{lineno}", f"ext_resource path does not exist: {a.get('path')}")
+                elif target is not None and target.suffix == ".cs":
+                    source = strip_cs_comments(target.read_text(encoding="utf-8", errors="replace"))
+                    if not re.search(CS_CLASS_RE % re.escape(target.stem), source):
+                        report.error(f"{path}:{lineno}", f"{a.get('path')} has no class named {target.stem}; Godot matches the class to the file name")
             elif kind == "sub_resource":
                 rid = a.get("id")
                 if rid in sub:
@@ -177,7 +210,7 @@ def check_resource_file(path, root, report):
         if target and target[1] and method:
             script_ref = ext.get(target[1], {}).get("path", "")
             script_path = res_to_path(script_ref, root)
-            if script_path and script_path.suffix == ".gd":
+            if script_path and script_path.suffix in (".gd", ".cs"):
                 methods, inherits_script = script_methods(script_path)
                 if methods is not None and method not in methods:
                     if inherits_script:
