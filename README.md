@@ -110,6 +110,7 @@ portable beyond a single tool.
 - `init`: create or improve a repository's AGENTS.md — verified build, lint and test commands, high-level architecture, conventions and gotchas, merged from existing CLAUDE.md, README, Cursor and Copilot instructions
 - `markitdown`: convert PDF, Office, HTML, data, notebook, e-book, audio, and ZIP files (or YouTube URLs) to clean Markdown using Microsoft's markitdown tool, via CLI, batch script or Python API
 - `poppler`: split, merge and inspect PDFs with the poppler and qpdf CLIs — page extract, reorder, rotate and remove, text with layout, original-format image extraction, DPI page renders, password add and remove, linearise and repair, qpdf --check verified
+- `readme`: create or improve a repository's README.md — what the project is, install steps and usage examples that were run, stale facts corrected against the code, hand-written prose, translations and inbound links kept intact
 - `refactoring`: behavior-preserving refactoring — duplication extraction, complexity reduction, dead-code removal, naming and idiom cleanups, driven by each stack's own linter and verified step by step against the tests
 - `test-generator`: write unit, integration and UI tests for existing code to at least 80% coverage — framework detection from the build files, case selection for boundaries and error paths, correct source-set placement, and measured coverage gap analysis across Kotlin/KMP, Compose, Flutter/Dart, Swift, Rust and C++
 
