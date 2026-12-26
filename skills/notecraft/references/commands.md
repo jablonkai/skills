@@ -1,4 +1,4 @@
-# NoteCraft 0.0.43 commands by task
+# NoteCraft 0.0.44 commands by task
 
 Pinned ids; check params with `nc_commands.py --id ID`. Paths are relative to the
 notebooks folder (absolute paths work too).
