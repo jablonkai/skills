@@ -1,6 +1,6 @@
-# Command ids by task (pinned to 0.20.0)
+# Command ids by task (pinned to 0.21.0)
 
-The registry has 331 commands. These are the ones the common tasks need; for anything
+The registry has 333 commands (new in 0.21.0: `file.list`, `guide.set`). These are the ones the common tasks need; for anything
 else, `scripts/dk_commands.py WORD…` or `deckcraft-cli describe ID`. Indices are
 0-based. Unknown parameters are **ignored, not rejected** — copy names from here or from
 `describe`.
@@ -12,7 +12,7 @@ else, `scripts/dk_commands.py WORD…` or `deckcraft-cli describe ID`. Indices a
 | `file.new` | `{theme?, template?, size?: [w,h] pt, blank?}` | One starter slide (title layout); `blank: true` gives a deck with no slide. |
 | `file.templates` | → `[{name, summary, theme, slides}]` | Starter templates for `file.new {template}`. |
 | `file.open` | `{path}` | `.deckcraft` or `.pptx`. |
-| `file.saveAs` | `{path, format?: deckcraft\|pptx}` | Format from the extension. |
+| `file.saveAs` | `{path, format?: deckcraft\|pptx\|potx\|ppsx}` | Format from the extension. |
 | `file.export` | see [cli.md](cli.md#fileexport-options-also---export-params-mcp-export) | |
 | `file.info` | → `{title, path, format, dirty, slides, hiddenSlides, sections, bytes?, properties}` | |
 | `file.properties` | `{title?, subject?, author?, keywords?, comments?, category?, company?}` | |
@@ -28,7 +28,7 @@ else, `scripts/dk_commands.py WORD…` or `deckcraft-cli describe ID`. Indices a
 
 | Id | Params | Notes |
 |---|---|---|
-| `slide.new` | `{layout?, title?, body?, at?}` | Layout kinds: `title`, `titleAndContent`, `sectionHeader`, `twoContent`, `comparison`, `titleOnly`, `blank`, `contentWithCaption`, `pictureWithCaption` (or a layout name). Without `at`, inserts after the current slide. `body`: `\n` new paragraph, leading `\t` = level. |
+| `slide.new` | `{layout?, title?, body?, at?}` | Layout kinds: `title`, `titleAndContent`, `sectionHeader`, `twoContent`, `comparison`, `titleOnly`, `blank`, `contentWithCaption`, `pictureWithCaption` (or a layout name). Without `at`, inserts after the current slide. `body`: `\n` new paragraph, leading `\t` = level. Since 0.21.0 a title or body the layout has no placeholder for is refused; 0.20.0 dropped it silently. |
 | `slide.fromOutline` | `{text, markdown?}` | Every heading → Title and Content; inserted after the current slide. |
 | `slide.delete` | `{index?}` or `{ids: [slide id]}` | Ids (from `info`) delete several at once without index shifting. |
 | `slide.move` | `{from?, to}` or `{ids: [slide id], to}` | `to` is the final index (of the first moved slide, counted without the moved ones). |
@@ -46,7 +46,7 @@ else, `scripts/dk_commands.py WORD…` or `deckcraft-cli describe ID`. Indices a
 
 | Id | Params | Notes |
 |---|---|---|
-| `text.set` | `{id?, text, cell?: [r,c]}` | Whole text of a shape (current slide) or table cell; keeps the first run's formatting. |
+| `text.set` | `{id?, text, cell?: [r,c], slide?: index}` | Whole text of a shape or table cell, on the current slide unless `slide` (new in 0.21.0, needs `id`) names another; keeps the first run's formatting. |
 | `text.get` | `{id?}` → `{text, paragraphs}` | |
 | `text.find` | `{text, matchCase?, wholeWords?}` → `[{slide, shape, cell, para, start, end}]` | Whole deck, notes too (`shape: null`). |
 | `text.replace` | `{text, with, matchCase?, wholeWords?, at?}` → `{replaced}` | All matches in the deck unless `at`. |
