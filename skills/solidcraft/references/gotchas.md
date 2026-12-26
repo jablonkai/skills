@@ -1,4 +1,4 @@
-# Gotchas (SolidCraft 0.72.1)
+# Gotchas (SolidCraft 0.73.0)
 
 ## Silent failures
 
@@ -25,32 +25,37 @@
   decimal sign: `2,500 mm` is 2.5 mm. Write `2500 mm`.
 - **Two sizes that disagree are refused since 0.72.0:** `radius` with a different `diameter`
   on a cylinder, sphere or cone (0.71.0 dropped the diameter), or an arc whose `end`
-  and `sweep` differ. Give one of them.
-- **Known wrong parts without a warning in 0.72.0 and 0.72.1** (from the vendor's release
-  notes, not reproduced here). Measure the volume and take a section after these:
-  - a fillet or chamfer along the foot of a wall with a hole, pin, tube or low pad in its way:
-    make the fillet first, then the hole;
+  and `sweep` differ. Since 0.73.0 a sketch circle or polygon is refused too; 0.72.1 kept the
+  radius and dropped the diameter, with exit 0. Give one of them.
+- **Known wrong parts without a warning in 0.73.0** (from the vendor's release notes, not
+  reproduced here). Measure the volume and take a section after these:
+  - a fillet or chamfer along the foot of a wall with a hole, pin, tube or low pad in its way,
+    or with a radius too large for the floor or wall: make the fillet first, then the hole;
   - one fillet on both the top edge and the foot of a low step, with a radius over half the
     step's height: cut any hole in the step after it;
-  - an extrude with a deep inward taper on a profile whose slot ends are made of several arcs;
+  - a chamfer on the rims of holes in a sloped face, most often two rims in one chamfer, or one
+    larger than fits on the slanted end of a shaft;
+  - a mirrored or patterned fillet or chamfer that lands on a corner already rounded;
   - a slot cut right across a turned block, which can lose one of the pieces;
-  - a pattern or mirror of a hole in a body that was moved earlier, in a design with two or
-    more bodies: make the pattern first, then move the body;
-  - `solid.offset_face` on a wall beside a rounded inside corner;
-  - deleting the faces of a boss with a hole from below that ends inside it: pick the hole's
-    faces too;
+  - `solid.offset_face` on a wall beside a rounded inside corner, or on a plate's side when a
+    boss's foot round or chamfer runs over the corner beside it;
+  - deleting the faces of a boss with a hole from below that ends inside it (pick the hole's
+    faces too), or one corner round of a pocket whose rim is rounded;
   - a shell of a block with slots or holes running into each other or close to the open
-    face, which can stay partly solid;
+    face, which can stay partly solid, or of a round bar whose cross hole breaks through the
+    open end;
   - a sweep around a closed path with sharp corners when the profile stands on a corner:
     draw it at the middle of a side;
   - joins and cuts where two faces all but touch, or between pieces of one ball: let the
     parts overlap clearly;
-  - a slanted or triangular sheet-metal cut that starts exactly at the corner of a tear
-    relief's slit: start it 0.01 mm away.
+  - a STEP import whose solids share a wall, which can come in with material missing.
 
-  Fixed in 0.72.0, so check parts built in 0.70.0 or 0.71.0: tapered extrudes whose sides ran
-  through each other, `surface.thicken` on patches with round ends, and overlapping holes
-  through a sheet-metal bend.
+  Fixed in 0.73.0 (vendor notes), so check parts built in 0.72.x: an extrude with a deep inward
+  taper on a slot whose ends are several arcs, a pattern or mirror of a hole in a body moved
+  earlier, a slanted sheet-metal cut from the corner of a bend relief, and a chamfer set by
+  distance and angle that runs on to a slanted wall. Fixed in 0.72.0, so check parts built in
+  0.70.0 or 0.71.0: tapered extrudes whose sides ran through each other, `surface.thicken` on
+  patches with round ends, and overlapping holes through a sheet-metal bend.
 
 ## Picks and geometry
 
@@ -110,6 +115,11 @@
   0.72.0. In 0.72.1 such a design follows edits again. One changed and saved in 0.72.0 keeps
   its old size until the user picks *Use Rebuilt Body* in the app (vendor notes, not
   reproduced).
+- **Older designs that 0.73.0 rebuilds differently** (vendor notes, not reproduced): text along a
+  closed curve in a turned sketch group, a path pattern along a 3D arc or spline, and a repaired
+  missing flat side. They open as saved with a message; compare `eval` before and after an edit.
+  A shell opened beside a small step is refused when the wall is too thick for the step, with the
+  largest wall that fits; before, the wall could come out too thin at one corner.
 - **`--save` must not be the input file.** Write `NAME-v2.solidcraft`. `file.save {}` in a
   session also overwrites the opened file.
 - **Saving over an existing design leaves `NAME.sc.bak` beside it** (the previous file),
@@ -137,6 +147,6 @@
   `--in`, and refuses `--connect` (`exec doesn't take --connect`; earlier releases
   ignored the flag silently).
 - **The CLI on PATH may be older than the app** (0.22.1 against 0.25.0 once, 0.57.0
-  against 0.58.0 later; matching from 0.59.0 to 0.72.1). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
+  against 0.58.0 later; matching from 0.59.0 to 0.73.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
   designs saved by the newer app (`format 41; reads up to 36`). Use the app's copy,
   which `sclib.cli()` picks.
