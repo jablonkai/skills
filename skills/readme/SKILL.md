@@ -13,7 +13,7 @@ allowed-tools: Bash, Read, Grep, Glob, Edit, Write
 argument-hint: "[path to the package, extra instructions or focus areas]"
 license: GPL-3.0-only
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: "Tamás Jablonkai"
 ---
 
@@ -50,9 +50,11 @@ Pick what the project needs, in the order a newcomer needs it:
 4. Usage and configuration: the common tasks; link to longer reference docs
 5. Links to contributing and other docs, and the license
 
-Write in the language of the existing docs and code, not the language of the
-conversation. Leave out sections with nothing to say, and don't list what the file tree
-already shows.
+Write a new README in English unless the user explicitly asks for another language. A
+conversation, code comments or other docs in another language don't count as asking. An
+existing README keeps its language unless the user asks to change it.
+
+Leave out sections with nothing to say, and don't list what the file tree already shows.
 
 ## Facts
 
