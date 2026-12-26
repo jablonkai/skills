@@ -1,7 +1,7 @@
 #! nuke
 # Slate + burn-ins: one slate frame at PLATE_FIRST-1 (info card and a thumbnail), then every plate frame
 # with a shot/version band on top and a project/frame band at the bottom.
-version 17.1 v2
+version 17.1 v3
 Root {
  inputs 0
  first_frame @@PLATE_SLATE@@

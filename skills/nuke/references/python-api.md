@@ -6,7 +6,7 @@ Python runs inside Nuke in two ways:
   render. `nuke` is already imported.
 - A full `Nuke --nc -t driver.py` you write yourself. It is rarely needed.
 
-Nuke 17.1v2 bundles Python 3.11. The system `python3` that runs `nk.py` cannot
+Nuke 17.1v3 bundles Python 3.11. The system `python3` that runs `nk.py` cannot
 `import nuke`.
 
 ## The 10-node limit

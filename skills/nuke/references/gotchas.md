@@ -1,4 +1,4 @@
-# Gotchas (Nuke 17.1v2 Non-commercial, macOS arm64)
+# Gotchas (Nuke 17.1v3 Non-commercial, macOS arm64)
 
 All measured on this install. Where Foundry's docs differ, these observations win.
 
@@ -10,7 +10,7 @@ All measured on this install. Where Foundry's docs differ, these observations wi
 - Headless **works** under NC: `-t script.py` runs Python and `-x` renders. No GUI and no
   Foundry login are needed.
 - The `.app` bundles named "Non-Commercial" are launchers (a `droplet` binary). The real
-  executable is `Nuke17.1v2.app/Contents/MacOS/Nuke17.1`, which `nk.py find` locates.
+  executable is `Nuke17.1v3.app/Contents/MacOS/Nuke17.1`, which `nk.py find` locates.
   Set `NUKE_BIN` to override.
 
 ## Non-commercial limits
@@ -21,11 +21,12 @@ All measured on this install. Where Foundry's docs differ, these observations wi
 | 10 Node objects in Python | `toNode`/`nodes.X()` return `None` | Author as `.nk` text, address by name (see python-api.md) |
 | Encrypted saves | Any save is "Nuke NC mode encrypted text" (`.nknc`) | Keep your `.nk` text as the source of truth. Never save over it from Nuke. |
 | `-x` and `scriptOpen` refuse `.nk` | "Please specify an existing .nknc script" | Render `.nk` via `nk.py render`, which uses `scriptReadFile` in `-t` |
-| h264 and mpeg4 disabled | "h264 codecs are disabled in non-commercial Nuke" | Use ProRes (`mov64_codec appr`/`apch`/`ap4h`), MJPEG, or an image sequence; transcode to H.264 afterwards with ffmpeg/handbrake if needed |
+| h264 and mpeg4 disabled | "h264 codecs are disabled in non-commercial Nuke" | Use ProRes (`mov64_codec apco`/`apch`/`ap4h`), MJPEG, or an image sequence; transcode to H.264 afterwards with ffmpeg/handbrake if needed |
 
 Image formats confirmed writable: EXR, DPX, TIFF, PNG, JPEG. MOV codecs confirmed:
-ProRes Proxy/HQ/4444, MJPEG, Animation (rle), v210, PNG. The default MOV codec is
-ProRes 422 HQ (`apch`).
+ProRes Proxy/LT/422/HQ/4444/4444 XQ, MJPEG, Animation (rle), v210, PNG. The default
+`mov64_codec` is `appr` (generic ProRes), which writes 422 HQ unless
+`mov_prores_codec_profile` says otherwise. It is **not** Proxy; use `apco` for that.
 
 ## Rendering
 
