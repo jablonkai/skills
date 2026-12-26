@@ -13,7 +13,7 @@ import subprocess
 import sys
 import tempfile
 
-PINNED_VERSION = "0.20.0"
+PINNED_VERSION = "0.21.0"
 SLIDE_W, SLIDE_H = 960.0, 540.0  # default 16:9 slide, in points
 
 
@@ -119,7 +119,10 @@ def common_root(dirs, what):
 
 
 class Session:
-    """A headless DeckCraft session. File access is confined to one read and one write root."""
+    """A headless DeckCraft session. File access is confined to one read and one write root.
+
+    The roots also keep it headless: since 0.21.0 an `mcp` without them (or --headless) may
+    drive the person's open DeckCraft window."""
 
     def __init__(self, read_dirs, write_dirs):
         self._id = 0

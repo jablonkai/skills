@@ -23,5 +23,6 @@
 The window is reached with `notecraft-cli open PATH --connect PORT` or
 `notecraft-cli mcp --connect PORT` after starting the app with `notecraft --control 0`
 (port chosen by the app; the CLI authenticates with `NOTECRAFT_CONTROL_KEY`). This was
-not verified for 0.0.43. Only drive the person's open window when they ask for it, and
+not verified for 0.0.44, whose notes say a `--connect` session now reconnects after the
+window drops an idle connection (30 seconds). Only drive the person's open window when they ask for it, and
 never leave a control port running: quit the instance you started.

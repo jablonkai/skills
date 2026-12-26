@@ -1,4 +1,4 @@
-# Gotchas (NoteCraft 0.0.43)
+# Gotchas (NoteCraft 0.0.44)
 
 | Trap | What happens | Fix |
 |---|---|---|
@@ -27,6 +27,8 @@
 | `node.delete disposition=permanent` outside a protected section | "section protection changed, review the deletion again" | plain `node.delete` recycles; `recycle.purge` to remove for good |
 | `backup.restore node=…` | "the notebook this backup came from is not open" when the notebook was recreated (new id) | restore the whole backup (no `node`) as a new notebook |
 | `task.create`, `backup.now` folder | created if missing; same title → `-2.ics` | expect the suffix, list the folder |
-| Tags | `#important ` needs the space after; `#ideas` is not a tag | write the tag word then a space |
+| Tags | `#important ` counts only at the start of a line, list item or To Do, with the space after; `mid #important word` and `#ideas` are not tags | start the line with the tag word and a space |
+| Bare `<` in an HTML page (`a < b`) | up to 0.0.43 the app's HTML reader could drop the words after it (vendor notes); `page.save` and `page.load` keep it as written in both | write `&lt;` |
+| `notecraft-cli --help` with no notebooks folder named | hangs (0.0.43 and 0.0.44) | `notecraft-cli` alone prints usage |
 | Front matter in `body` | duplicated metadata block on the page | send only the part after the front matter / inside `<body>` |
 | Running the app binary | `/Applications/NoteCraft.app/Contents/MacOS/notecraft` with any flag opens the window | do not call it to probe; the skill stays headless |

@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.72.1)
+# Command ids by task (pinned to 0.73.0)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.72.1, which
-has 1241 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.73.0, which
+has 1247 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed signature, `--schemas` for the
@@ -31,6 +31,31 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.73.0:** the registry grew from 1241 to 1247 ids, diffed against the 0.72.1 CLI's
+own registry: `surface.inset`, `inspect.section.measure` and `drawing.manual_weld.{add,edit,inspect,remove}`
+added, none removed. New options, exercised with hand-calculated results:
+- `inspect.section.measure {plane, at?|offset?, bodies?}` returns the exact area, perimeter,
+  centroid and hole count of a cut without showing or changing anything (the plate at z 5:
+  2342.0 mm²). Use it where a section picture was the only check;
+- `solid.split_body` `tool: {body, point}` with `tool_sheet: "body"` takes a solid tool: the
+  part inside it and the rest become two bodies, and the tool stays. `point` is still required;
+- `solid.hole` and the primitives take `target_features: [names]`: every body those features make
+  is cut, including the copies when the pattern is named too (`["A", "Row"]`; `["A"]` alone cuts
+  only the original). `targets` still names bodies;
+- `solid.pattern.path` `even_spacing: true` with `count` spreads the copies over the whole path,
+  in place of `spacing` or `distance`;
+- `surface.inset {body, distance, keep}` trims a sheet back from its outline (40×20 by 2 mm:
+  576 mm²); `keep` is a point on the part to keep;
+- `file.export_step` / `file.export` `ap242_edition: 3|4` changes the edition the STEP declares
+  (default 1). `eval` reads the edition 4 file back with the same volume.
+
+Also new, not exercised: `solid.align` `match_axes?`, `solid.move` `follow_bodies?`,
+`surface.unstitch` `edges?`, `surface.stitch` `stays_surface?`, `surface.edit_face` rows, columns,
+regions and `falloff?`, `sketch.text` font from a text parameter, `sketch.pattern.circular` count 1,
+`joint.drive` `keep?`. `inspect.thickness` now reports `complete`: when it is false, `below_min: 0`
+is no pass. A blind `solid.hole` deeper than the part carries a `warning` that it goes right through
+(`run --results` shows it; `eval` does not). The MCP tool list is unchanged.
 
 **Changed in 0.72.1:** nothing here. The registry with all schemas, the help and the bundled guides
 are identical to the 0.72.0 CLI's. It is a fix release for Boundary Surface and for designs

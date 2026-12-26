@@ -1,6 +1,7 @@
-# notecraft-cli 0.0.43 reference
+# notecraft-cli 0.0.44 reference
 
-There is no `--help` and no `help`; `notecraft-cli` alone prints the usage line. Only the
+There is no `--help` and no `help`: with a notebooks folder named they fail as an unknown
+command, without one `--help` hung until killed. `notecraft-cli` alone prints the usage line. Only the
 `import` subcommands have `--help`.
 
 ```text
@@ -47,7 +48,10 @@ all take `--format html|cmgfm` (default **html**: pass `cmgfm` for Markdown page
   0.0.43 (vendor notes, not exercised); 0.0.42 deleted it first.
 - `import onenote [SOURCE] [--all-versions]`: a folder of `.one` files (searched all the
   way down), one `.one`, or a `.onepkg`. OneNote 2016-style files only; on macOS SOURCE
-  is required.
+  is required. Since 0.0.44 (vendor notes, not exercised) a line with two known tags keeps the
+  second as text (`#important Remember for later: …`), and pictures or files that could not be
+  stored are counted under "not carried over"; 0.0.43 dropped both silently, so re-import a
+  section made with it if tags or pictures are missing.
 
 The importer prints `notebooks made / sections / pages`, then `pictures / attached files /
 links between pages`: compare them with the source count.
@@ -77,4 +81,4 @@ and window-only `inspect`, `close_dialog`, `screenshot` (need `--connect`). Reso
 
 Since 0.0.43 a session, and the app's control channel, refuse every command that takes a path
 outside the notebooks folder (list in [gotchas.md](gotchas.md)); `notecraft-cli run` accepts
-them. The command list, usage and import options are the same as in 0.0.42.
+them. The command list, usage and MCP tools of 0.0.44 are the same as in 0.0.43.
