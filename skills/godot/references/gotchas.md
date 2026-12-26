@@ -29,6 +29,11 @@ Each item below was hit or confirmed on Godot 4.7.2 or 4.8 on macOS.
   section` errors, and the export may still succeed. Write every key shown in
   [formats.md](formats.md#export_presetscfg).
 
+- **`--import` sometimes crashes on exit** (4.8, both builds, about one run in ten):
+  `Parameter "singleton" is null … is_cmdline_mode`, often with status 134. The project
+  is fine. `gd-new.sh` and `gd-run.sh` retry on exactly this message; on a raw call,
+  run it again.
+
 ## Rendering and capture
 
 - **`--headless` renders nothing.** `--write-movie` under `--headless` writes only the
@@ -88,8 +93,7 @@ Each item below was hit or confirmed on Godot 4.7.2 or 4.8 on macOS.
 
 ## Scope
 
-- **C#/.NET**: a `Godot_mono` build is detected (`build: .NET`), but C# projects need
-  the .NET SDK and `--build-solutions`, and this skill doesn't cover them. GDScript
-  works in both builds.
+- **C#/.NET** has its own page: [dotnet.md](dotnet.md). GDScript works in both builds,
+  but a project with C# opens only in the .NET one.
 - **Godot 3.x** is rejected by `godot.sh`: `format=2` scenes, `KinematicBody2D`,
   `export var` and `yield` are 3.x syntax, and don't work in 4.x.

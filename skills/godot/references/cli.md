@@ -25,6 +25,7 @@ export), and the others run the project.
 | `--quiet` / `--no-header` | less stdout | errors are still printed |
 | `-- ARGS…` | user arguments, read with `OS.get_cmdline_user_args()` | everything after a bare `--` |
 | `--version` | `4.8.stable.official.6b1d9928d` | `.mono.` in the string = .NET build; a release with no patch number has none in the string either (templates folder `4.8.stable`) |
+| `--build-solutions` *editor* | build the C# solution, with `--quit` | .NET build only; reports a failure without the compiler errors, and does nothing when there is no `.csproj`. Use `gd-build.sh` |
 | `--export-pack PRESET OUT` *editor* | game data only, `.pck` or `.zip` | no templates needed; run it with `--main-pack OUT` |
 | `--patches A.pck,B.pck --export-patch PRESET OUT` *editor* | a pack with only the files that changed since the listed packs | without `--patches` it writes a **full** pack and reports no error |
 

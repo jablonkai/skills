@@ -14,6 +14,10 @@
 #             patches, oldest first), OUT_PATH ending in .pck. Paths are relative to
 #             PROJECT_DIR. No templates needed, as with --pack.
 #
+# C# projects are compiled first (ExportRelease or ExportDebug), and any error in the
+# export log is a failure, because Godot exits 0 even when it left the C# code out.
+# They cannot be exported to Web. --pack and --patch hold no C# code, only data.
+#
 # Exit codes: 0 artifacts present, 1 export failed, 2 usage/preset/template problem,
 #             124 timeout.
 set -euo pipefail
@@ -54,8 +58,21 @@ platform=$(awk -v want="name=\"$preset\"" '
   $0 == want { hit = 1 }
   hit && /^platform=/ { gsub(/^platform="|"$/, ""); print; exit }' "$cfg")
 
+dotnet=0
+if bash "$here/godot.sh" --is-dotnet "$project"; then
+  dotnet=1
+  if [[ "$platform" == Web ]]; then
+    echo "Godot 4 cannot export C# projects to Web; use GDScript for a Web game" >&2
+    exit 2
+  fi
+  if [[ -z "$(find "$project" -maxdepth 1 -name '*.sln' -print -quit)" ]]; then
+    echo "no .sln in $project — create it with: bash $here/gd-build.sh $project --init" >&2
+    exit 2
+  fi
+fi
+
 if [[ "$mode" != --export-pack && "$mode" != --export-patch ]]; then
-  check=$(bash "$here/godot.sh" --check)
+  check=$(bash "$here/godot.sh" --check "$project")
   if grep -q 'export templates: MISSING' <<<"$check"; then
     grep -A4 'export templates' <<<"$check" >&2
     exit 2
@@ -91,6 +108,12 @@ if [[ "$out_dir" == "$project"/* ]]; then
   [[ -f "$top/.gdignore" ]] || { touch "$top/.gdignore"; echo "added $top/.gdignore"; }
 fi
 
+if [[ $dotnet -eq 1 ]]; then
+  config=ExportRelease
+  [[ "$mode" == --export-debug ]] && config=ExportDebug
+  bash "$here/gd-build.sh" "$project" --config "$config"
+fi
+
 log=$(mktemp -t gd-export)
 rc=0
 (perl -e 'alarm shift; exec @ARGV' "$timeout" bash "$here/godot.sh" --headless \
@@ -114,13 +137,16 @@ if [[ "$mode" != --export-pack && "$mode" != --export-patch ]]; then
 fi
 
 errors=$(grep -E '^(ERROR|USER ERROR|SCRIPT ERROR)' "$log" || true)
-if [[ $rc -ne 0 || ${#missing[@]} -gt 0 ]]; then
+if [[ $rc -ne 0 || ${#missing[@]} -gt 0 || ($dotnet -eq 1 && -n "$errors") ]]; then
   echo "export \"$preset\" ($platform) FAILED (godot status $rc); log: $log" >&2
   [[ -n "$errors" ]] && grep -A2 -E '^(ERROR|USER ERROR|SCRIPT ERROR)' "$log" | head -n 30 >&2
   for m in ${missing[@]+"${missing[@]}"}; do echo "missing: $m" >&2; done
   exit 1
 fi
 echo "exported \"$preset\" ($platform, ${mode#--export-}) -> $abs_out"
+if [[ $dotnet -eq 1 && ("$mode" == --export-pack || "$mode" == --export-patch) ]]; then
+  echo "note: this pack has no C# code; changed .cs files need a full export"
+fi
 if [[ "$mode" == --export-patch ]]; then
   echo "files in the patch (an unchanged .tscn here has no unique_id on its nodes):"
   sed -n 's/.*Storing File: /  /p' "$log"

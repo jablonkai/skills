@@ -48,6 +48,10 @@ if [[ "$out" != *.png ]]; then
   exit 2
 fi
 
+if bash "$here/godot.sh" --is-dotnet "$project"; then
+  bash "$here/gd-build.sh" "$project" # a stale DLL would render the old behaviour
+fi
+
 tmp=$(mktemp -d -t gd-capture)
 trap 'rm -rf "$tmp"' EXIT
 log="$tmp/godot.log"

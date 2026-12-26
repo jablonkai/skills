@@ -1,29 +1,30 @@
 ---
 name: godot
-description: 'Build, run, test and export Godot 4 projects headless from the CLI — scaffold a project, author .tscn scenes, .gd scripts and project.godot as text, import, parse-check and run with errors read from the log, test gameplay and UI signals with headless test scripts, capture frames with Movie Maker, and export Web or macOS builds from export presets. Use whenever the user wants a small 2D or 3D game or prototype made in Godot, a Godot project run or debugged ("why does my scene error", "Node not found"), a Godot UI or signals wired up, a headless test, a screenshot of a scene, or an export to Web/HTML5 or macOS, or mentions Godot, GDScript, .tscn or project.godot. Not for Unity, Unreal or GameMaker; 3D modeling or rendering (use blender); 2D motion graphics (use cavalry); plain JavaScript/canvas or Phaser web games; Godot C#/.NET projects; sprite painting (use krita or gimp).'
-summary: "build, run, test and export Godot 4 projects headless from the CLI — author scenes, GDScript and project settings as text, catch script errors from the log, test gameplay and UI signals with headless test scripts, capture Movie Maker frames, export Web and macOS builds"
+description: 'Build, run, test and export Godot 4 projects headless from the CLI — scaffold a project, author .tscn scenes, GDScript or C# (.NET) scripts and project.godot as text, import, build, parse-check and run with errors read from the log, test gameplay and UI signals with headless test scripts, capture frames with Movie Maker, and export Web (GDScript only) or macOS builds. Use whenever the user wants a small 2D or 3D game or prototype made in Godot, a Godot project run or debugged ("why does my scene error", "Node not found"), a Godot UI or signals wired up, a headless test, a screenshot of a scene, or an export to Web/HTML5 or macOS, or mentions Godot, GDScript, Godot C#/.NET/mono, .tscn or project.godot. Not for Unity, Unreal or GameMaker; 3D modeling or rendering (use blender); 2D motion graphics (use cavalry); plain JavaScript/canvas or Phaser web games; sprite painting (use krita or gimp).'
+summary: "build, run, test and export Godot 4 projects headless from the CLI — author scenes, GDScript or C# (.NET) scripts and project settings as text, catch script and compiler errors, test gameplay and UI signals with headless test scripts, capture Movie Maker frames, export Web and macOS builds"
 category: game-dev
-compatibility: "Built for Godot 4.8 (GDScript, not C#/.NET) on macOS."
+compatibility: "Built for Godot 4.8 on macOS, standard and .NET builds; C# projects need the .NET SDK (built with 11.0.101, targeting net10.0)."
 risk: low
 tags:
     - godot
     - gdscript
+    - csharp
     - game
     - headless
     - export
 license: GPL-3.0-only
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   author: "Tamás Jablonkai"
 ---
 
 # Godot Control
 
 Drive Godot 4 **headless from the command line**:
-- Write the project as text (`project.godot`, `.tscn`, `.gd`).
+- Write the project as text (`project.godot`, `.tscn`, `.gd` or `.cs`).
 - Run one short-lived Godot process per step. There is no live bridge, and nothing is
   left running.
-- Verified on **Godot 4.8**, macOS. This file covers the usual tasks; the references
+- Verified on **Godot 4.8**, macOS, with the standard and the .NET (mono) build. This file covers the usual tasks; the references
   are for the cases listed at the end.
 
 `B=<this skill>/scripts`. Call each script as `bash "$B/<script>" …`; run any of them
@@ -31,9 +32,10 @@ with `-h` to list its options.
 
 | Script | Does |
 |---|---|
-| `godot.sh --check` | Godot path and version, .NET or not, export templates. Any other arguments go straight to Godot. |
-| `gd-new.sh DIR --wasd --size 640x360 [--3d]` | New project with the Compatibility renderer, WASD+arrow actions, `build/.gdignore`, and the macOS texture setting. Then imports. |
-| `gd-run.sh DIR` | import → scene lint → parse-check every `.gd` → run 120 frames. Exits non-zero on **any** error in the log. |
+| `godot.sh --check [DIR]` | Godot path and version, .NET or not, export templates; with `DIR`, for the build that project needs. Any other arguments go straight to Godot. |
+| `gd-new.sh DIR --wasd --size 640x360 [--3d] [--cs]` | New project with the Compatibility renderer, WASD+arrow actions, `build/.gdignore`, and the macOS texture setting. Then imports. `--cs` makes it a C# project. |
+| `gd-build.sh DIR [--init]` | Compiles the C# code, errors as `file(line,col)`. The run, capture and export scripts call it themselves. `--init` adds the `.csproj` and `.sln` to an existing project. |
+| `gd-run.sh DIR` | C# build → import → scene lint → parse-check every `.gd` → run 120 frames. Exits non-zero on **any** error in the log. |
 | `gd-run.sh DIR --no-import --test res://tests/t.gd` | Runs a headless test script; its `quit(code)` is the verdict. |
 | `gd-capture.sh DIR out.png --frame 90 [-- --demo]` | Renders frame N to PNG with Movie Maker (a minimized window). Args after `--` go to the game. |
 | `gd-preset.sh DIR web\|macos\|windows\|linux` | Appends a complete export preset. `macos` also enables the texture setting macOS needs. |
@@ -44,7 +46,11 @@ with `-h` to list its options.
 ## Workflow
 
 1. Run `godot.sh --check`. Exit 2 means Godot is missing or older than 4.x: suggest
-   `brew install --cask godot`. C# projects are out of scope.
+   `brew install --cask godot` (`godot-mono` for C#).
+   - **Language:** keep the one the project uses. For a new project use GDScript, unless
+     the user asks for C#. C# cannot be exported to Web, so say so before you start.
+   - **C#: read [dotnet.md](references/dotnet.md) before writing any code.** The rest of
+     this file applies to both languages, except the GDScript section.
 2. For a new project, run `gd-new.sh`. For an existing one, read `project.godot`, the
    main scene and its scripts first.
 3. Write the scenes, scripts and resources as text, following the rules below.
@@ -71,6 +77,8 @@ The scripts handle all of these. Keep them in mind on raw `godot` calls.
   pass `-l en`, because the editor language can be localized.
 - **A runtime error aborts the function, not the process.** A test that fails before
   `quit()` hangs, so use a timeout and a watchdog.
+- **C# is not rebuilt by a run.** Godot silently loads the last DLL that compiled, so
+  after a compile error you would be testing the old code.
 - **Two scene faults produce no error:**
   - A `[connection]` to a misspelled method logs nothing at all.
   - A wrong `parent=` path is only a `WARNING`, and the node is dropped.
@@ -202,6 +210,8 @@ overwrite a project the user has open with unsaved editor changes.
 - [recipes.md](references/recipes.md) — complete tested projects: a 2D collect game,
   a 3D scene with physics, and a UI with signals and a test, plus patch packs. Read it
   when you want a whole working example to adapt.
+- [dotnet.md](references/dotnet.md) — C#/.NET projects: setup, class rules, signals,
+  tests and export limits. Read it for any project with a `.csproj` or `.cs` files.
 - [cli.md](references/cli.md) — every flag, with an exit-code table. Read it before
   calling `godot` directly instead of through the scripts.
 - [gotchas.md](references/gotchas.md) — the longer explanation of the list above.
