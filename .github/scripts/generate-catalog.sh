@@ -88,7 +88,7 @@ render_flat_catalog() {
 
   while IFS= read -r dir_name; do
     render_entry "$dir_name"
-  done < <(skill_dirs)
+  done <<< "$(skill_dirs)"
 }
 
 # README.md: the same entries, grouped under the themes declared above. Sections
@@ -129,7 +129,7 @@ render_grouped_catalog() {
       fi
 
       render_entry "$dir_name"
-    done < <(skill_dirs)
+    done <<< "$(skill_dirs)"
   done
 }
 
@@ -147,7 +147,7 @@ check_categories_covered() {
       echo "Add it to CATALOG_SECTIONS in .github/scripts/generate-catalog.sh" >&2
       exit 1
     fi
-  done < <(skill_dirs)
+  done <<< "$(skill_dirs)"
 }
 
 # Exact whole-line matching, matching the awk below — so prose that merely quotes a
