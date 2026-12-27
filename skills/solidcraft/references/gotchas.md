@@ -1,4 +1,4 @@
-# Gotchas (SolidCraft 0.73.0)
+# Gotchas (SolidCraft 0.74.0)
 
 ## Silent failures
 
@@ -27,30 +27,40 @@
   on a cylinder, sphere or cone (0.71.0 dropped the diameter), or an arc whose `end`
   and `sweep` differ. Since 0.73.0 a sketch circle or polygon is refused too; 0.72.1 kept the
   radius and dropped the diameter, with exit 0. Give one of them.
-- **Known wrong parts without a warning in 0.73.0** (from the vendor's release notes, not
+- **Known wrong parts without a warning in 0.74.0** (from the vendor's release notes, not
   reproduced here). Measure the volume and take a section after these:
   - a fillet or chamfer along the foot of a wall with a hole, pin, tube or low pad in its way,
-    or with a radius too large for the floor or wall: make the fillet first, then the hole;
+    or with a radius too large for the floor or wall beside such a hole or boss: make the
+    fillet first, then the hole;
   - one fillet on both the top edge and the foot of a low step, with a radius over half the
     step's height: cut any hole in the step after it;
-  - a chamfer on the rims of holes in a sloped face, most often two rims in one chamfer, or one
-    larger than fits on the slanted end of a shaft;
-  - a mirrored or patterned fillet or chamfer that lands on a corner already rounded;
+  - a chamfer larger than fits on the slanted end of a shaft, one chamfer on the feet of two pins
+    on a round bar, or a two-distance chamfer on several edges of flats on a shaft: chamfer one
+    edge at a time;
   - a slot cut right across a turned block, which can lose one of the pieces;
   - `solid.offset_face` on a wall beside a rounded inside corner, or on a plate's side when a
-    boss's foot round or chamfer runs over the corner beside it;
+    boss's foot round or chamfer, or a hole, reaches the rounded corner beside it;
   - deleting the faces of a boss with a hole from below that ends inside it (pick the hole's
     faces too), or one corner round of a pocket whose rim is rounded;
   - a shell of a block with slots or holes running into each other or close to the open
     face, which can stay partly solid, or of a round bar whose cross hole breaks through the
     open end;
+  - a shell of one body made of several touching solids, such as two blocks from a STEP file:
+    a solid can stay full (`Inside`) or a whole wall go missing (`Outside`, `Both`);
+  - a symmetric `surface.thicken` of a stitched sheet, which can leave out a whole wall: compare
+    the volume with the sheet's area times the thickness;
   - a sweep around a closed path with sharp corners when the profile stands on a corner:
-    draw it at the middle of a side;
+    draw it at the middle of a long side;
   - joins and cuts where two faces all but touch, or between pieces of one ball: let the
     parts overlap clearly;
   - a STEP import whose solids share a wall, which can come in with material missing.
 
-  Fixed in 0.73.0 (vendor notes), so check parts built in 0.72.x: an extrude with a deep inward
+  Fixed in 0.74.0 (vendor notes), so check parts built in 0.73.0 or earlier: a hole moved over a
+  plate's edge that was filled in instead of leaving a notch, a hole ending on a slanted far face
+  that left a wedge, chamfered hole rims in a slanted face, a mirrored or patterned fillet or
+  chamfer that rounded the wrong edge (now refused when the edge is unclear), a piece touching the
+  one that `solid.offset_face` moves, which could get lost, and some lofts and plates with a lying
+  hole that a shell left partly solid. Fixed in 0.73.0 (vendor notes), so check parts built in 0.72.x: an extrude with a deep inward
   taper on a slot whose ends are several arcs, a pattern or mirror of a hole in a body moved
   earlier, a slanted sheet-metal cut from the corner of a bend relief, and a chamfer set by
   distance and angle that runs on to a slanted wall. Fixed in 0.72.0, so check parts built in
@@ -101,6 +111,10 @@
   "value": 5}` on its end arc; then `eval` shows `dof: 0` and the width holds. A polygon's
   `radius` drifts the same way, and `sketch.polygon.inscribed` takes only a number there.
 
+- **Changing an angle dimension turns only its second line since 0.74.0**; the first stays where
+  it is. 0.73.0 could turn both: two free lines set from 45° to 20° came out at 8.4° and 28.4°.
+  Name the line that must not move first, or fix it.
+
 ## Files and runs
 
 - **A failing feature makes `run` and `sc_run.py` exit 1 and write nothing.** Read the
@@ -115,7 +129,7 @@
   0.72.0. In 0.72.1 such a design follows edits again. One changed and saved in 0.72.0 keeps
   its old size until the user picks *Use Rebuilt Body* in the app (vendor notes, not
   reproduced).
-- **Older designs that 0.73.0 rebuilds differently** (vendor notes, not reproduced): text along a
+- **Older designs that 0.73.0 and later rebuild differently** (vendor notes, not reproduced): text along a
   closed curve in a turned sketch group, a path pattern along a 3D arc or spline, and a repaired
   missing flat side. They open as saved with a message; compare `eval` before and after an edit.
   A shell opened beside a small step is refused when the wall is too thick for the step, with the
@@ -147,6 +161,6 @@
   `--in`, and refuses `--connect` (`exec doesn't take --connect`; earlier releases
   ignored the flag silently).
 - **The CLI on PATH may be older than the app** (0.22.1 against 0.25.0 once, 0.57.0
-  against 0.58.0 later; matching from 0.59.0 to 0.73.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
+  against 0.58.0 later; matching from 0.59.0 to 0.74.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
   designs saved by the newer app (`format 41; reads up to 36`). Use the app's copy,
   which `sclib.cli()` picks.
