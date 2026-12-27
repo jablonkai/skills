@@ -113,6 +113,7 @@ portable beyond a single tool.
 - `readme`: create or improve a repository's README.md — what the project is, install steps and usage examples that were run, stale facts corrected against the code, hand-written prose, translations and inbound links kept intact
 - `refactoring`: behavior-preserving refactoring — duplication extraction, complexity reduction, dead-code removal, naming and idiom cleanups, driven by each stack's own linter and verified step by step against the tests
 - `test-generator`: write unit, integration and UI tests for existing code to at least 80% coverage — framework detection from the build files, case selection for boundaries and error paths, correct source-set placement, and measured coverage gap analysis across Kotlin/KMP, Compose, Flutter/Dart, Swift, Rust and C++
+- `update-dependencies`: update a project's dependencies to the latest stable versions — registry lookups without pre-releases, runtime limits and deliberate pins respected, majors migrated one at a time, proven by the project's own build and tests
 
 ### Research
 - `gramps`: work with Gramps family trees headless — GEDCOM/Gramps XML import, export and backup, every Gramps report as PDF/ODT/HTML/SVG/PNG, ancestor, descendant and relationship queries, data-quality audits, people and family edits with dry run and read-back, duplicate merges, and privacy-filtered exports without living people
