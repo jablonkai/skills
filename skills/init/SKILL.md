@@ -13,7 +13,7 @@ allowed-tools: Bash, Read, Grep, Glob, Edit, Write
 argument-hint: "[extra instructions or focus areas]"
 license: GPL-3.0-only
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
   author: "Tamás Jablonkai"
 ---
 
@@ -43,6 +43,12 @@ User's extra instructions, if any: $ARGUMENTS
 
 Keep it concise: agents load this file for every task. Omit generic advice and anything
 easily discoverable.
+
+Write `AGENTS.md` in English unless the user explicitly asks for another language. A
+conversation, code comments or other docs in another language don't count as asking.
+Translate what you merge in, and an existing non-English `AGENTS.md` too, so the file
+doesn't end up in mixed languages. Keep commands, identifiers, quoted UI strings and
+generated blocks as they are.
 
 ## Commands
 
