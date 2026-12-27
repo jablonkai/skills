@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.74.0)
+# Command ids by task (pinned to 0.75.0)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.74.0, which
-has 1253 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.75.0, which
+has 1264 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed signature, `--schemas` for the
@@ -25,12 +25,41 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Booleans and bodies | `solid.combine`, `solid.split_body`, `solid.move`, `solid.scale`, `solid.remove`, `body.rename` | `combine {target, tools:[…], operation?: join\|cut\|intersect, keep_tools?}` |
 | Timeline | `timeline.inspect`, `timeline.edit`, `timeline.roll_to`, `timeline.suppress`, `timeline.delete`, `timeline.dependents`, `timeline.compute_all`, `timeline.export_script` | `edit {feature, set:{…}}`, using the field shapes `timeline.inspect` shows |
 | Undo and safety | `edit.undo`, `edit.redo`, `edit.checkpoint`, `edit.restore_checkpoint` | |
-| Measure and check | `inspect.measure`, `inspect.holes`, `inspect.section`, `inspect.interference`, `inspect.clearance`, `inspect.center_of_mass`, `inspect.compare`, `inspect.parameter_sweep`, `inspect.minimum_radius`, `document.inspect` | `measure {bodies?}` or `{items:[1-2 selections]}`; `holes {body}` (centre, axis, diameter, depth of each); `section {plane, at?\|offset?, flip?}` |
-| Materials | `material.assign`, `material.inspect`, `appearance.assign` | Mass uses the assigned material. The default density is 1.29 g/cm³ |
+| Measure and check | `inspect.measure`, `inspect.holes`, `inspect.section`, `inspect.interference`, `inspect.clearance`, `inspect.center_of_mass`, `inspect.compare`, `inspect.parameter_sweep`, `inspect.minimum_radius`, `inspect.check_body` (new in 0.75.0), `document.inspect` | `measure {bodies?}` or `{items:[1-2 selections]}`; `holes {body}` (centre, axis, diameter, depth of each); `section {plane, at?\|offset?, flip?}` |
+| Materials | `material.assign`, `material.inspect`, `body.mass`, `appearance.assign` | Mass uses the assigned material. The default density is 1.29 g/cm³ |
 | Files | `file.new`, `file.save`, `file.save_as`, `file.export` (or `file.export_step`/`_stl`/`_3mf`/`_obj`, new in 0.30.0, which fix the format whatever the extension; `file.export_sdf` writes a Gazebo model folder), `file.package` (new in 0.54.0: the design and every design it links as one `.sc`), `file.save_mesh`, `file.insert_step`, `file.insert_mesh`, `sketch.export_dxf`, `file.send_to_slicer`, `file.send_to_app` (new in 0.60.1; targets from `file.apps`) | `export {path, format?, bodies?, quality?}` |
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.75.0:** the registry grew from 1253 to 1264 ids, diffed against the 0.74.0 CLI's
+own registry: `inspect.check_body`, `surface.convert_to_nurbs`, `material.contact`,
+`design_notes.{add,update,delete}`, `drawing.auto_center_mark.{defaults,hide}`,
+`drawing.center_line.between`, `drawing.center_mark.align` and `drawing.center_style.set` added,
+none removed. Exercised, with hand-calculated results where there is a number:
+- `inspect.check_body {bodies?}` says whether a body is sound: `verdict` is `sound`, `usable`
+  (notes only) or `errors`, with a `why` per finding. `verdict: null` with `complete: false`
+  means something, such as a mesh body, was not checked; that is no pass. It judges the
+  geometry, not the size, so still compare the volume;
+- `body.mass {body, mass}` (kg) gives one body its real mass, such as a bought motor drawn as a
+  block; `eval`, `sc_inspect.py` and `component.properties` then report it, and `mass: null` takes
+  it off;
+- `component.properties` `about: {axis: "Z"}` (or an edge, a round face, a construction axis)
+  returns the moment of inertia about that line (a 0.5 kg 40×20×10 box at the origin: 333333 g·mm²);
+- `solid.rib` / `solid.web` `fillet` rounds the roots where the wall meets the part, with
+  `operation: "join"` only (r2 on a 25×25×4 rib: 12500 to 12582.8 mm³). A plain `run` in 0.74.0
+  drops the key and leaves the roots sharp;
+- packed STEP (`.stpZ`, `.step.gz`) opens (inserting it not exercised); 0.74.0 refuses it. Writing one is refused;
+- `surface.convert_to_nurbs` puts picked round or flat faces on NURBS form, volume unchanged;
+- `design_notes.add {text, features?}` stores why something was done in the design.
+
+Also new, not exercised: `sketch.constraint.symmetry` across a plane for 3D sketches,
+`component.delete` `components?`, `sheet.recognize` `keep_radii?`, `mesh.reduce` and
+`mesh.convert` `replace_source?`, `form.prototype.weld` `within?`, `view.normal_to` `section?`,
+`drawing.dimension.add` `alternate_unit?`, and `visible` per body in `document.inspect` and
+`inspect_design`. For a screw or pin in a hole, the vendor's mechanisms guide now says to give the
+joint a `circle` on both parts: a `point` stays behind, with no error, when a parameter moves the
+hole. The MCP tools are the same 42. All six recipes rebuilt to the same volumes.
 
 **Changed in 0.74.0:** the registry grew from 1247 to 1253 ids, diffed against the 0.73.0 CLI's
 own registry: `sketch.snap.{next,previous}`, `form.prototype.{interpolate,cage_check}`,

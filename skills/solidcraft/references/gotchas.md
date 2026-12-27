@@ -1,4 +1,4 @@
-# Gotchas (SolidCraft 0.74.0)
+# Gotchas (SolidCraft 0.75.0)
 
 ## Silent failures
 
@@ -27,34 +27,47 @@
   on a cylinder, sphere or cone (0.71.0 dropped the diameter), or an arc whose `end`
   and `sweep` differ. Since 0.73.0 a sketch circle or polygon is refused too; 0.72.1 kept the
   radius and dropped the diameter, with exit 0. Give one of them.
-- **Known wrong parts without a warning in 0.74.0** (from the vendor's release notes, not
+- **Known wrong parts without a warning in 0.75.0** (from the vendor's release notes, not
   reproduced here). Measure the volume and take a section after these:
   - a fillet or chamfer along the foot of a wall with a hole, pin, tube or low pad in its way,
     or with a radius too large for the floor or wall beside such a hole or boss: make the
     fillet first, then the hole;
   - one fillet on both the top edge and the foot of a low step, with a radius over half the
-    step's height: cut any hole in the step after it;
-  - a chamfer larger than fits on the slanted end of a shaft, one chamfer on the feet of two pins
-    on a round bar, or a two-distance chamfer on several edges of flats on a shaft: chamfer one
-    edge at a time;
-  - a slot cut right across a turned block, which can lose one of the pieces;
-  - `solid.offset_face` on a wall beside a rounded inside corner, or on a plate's side when a
-    boss's foot round or chamfer, or a hole, reaches the rounded corner beside it;
-  - deleting the faces of a boss with a hole from below that ends inside it (pick the hole's
-    faces too), or one corner round of a pocket whose rim is rounded;
-  - a shell of a block with slots or holes running into each other or close to the open
-    face, which can stay partly solid, or of a round bar whose cross hole breaks through the
-    open end;
-  - a shell of one body made of several touching solids, such as two blocks from a STEP file:
-    a solid can stay full (`Inside`) or a whole wall go missing (`Outside`, `Both`);
-  - a symmetric `surface.thicken` of a stitched sheet, which can leave out a whole wall: compare
-    the volume with the sheet's area times the thickness;
+    step's height, or a fillet or chamfer at the foot of a step whose top edge is already
+    rounded, larger than the flat left on the wall: keep it below that flat, and cut any hole
+    in the step after it;
+  - a fillet at the foot of a round boss exactly as wide as the flat between two rounded or
+    chamfered plate edges (4 to 13 % off; 0.74.0 refused it): make the boss 0.01 mm narrower;
+  - a chamfer larger than fits on the slanted end of a shaft, or one chamfer on the feet of two
+    pins on a round bar: chamfer one foot at a time;
+  - a slot cut right across a turned block, which can lose one of the pieces, or a disc cut along
+    a screw-shaped groove as wide as the disc, which can remove nothing;
+  - `solid.offset_face` on a wall beside an inside corner, or on a plate's side when a hole
+    reaches the rounded corner beside it: make the hole after the move;
+  - deleting one corner round of a pocket whose rim is rounded, or of a boss whose foot is;
+  - a shell `Outside` or `Both` that opens a face meeting another at an inner corner (an L, a
+    step, a slot) or beside a round: it can cut a notch into the wall or leave part of it out.
+    Use `Inside`, which takes the wall from the part instead;
+  - a shell of a block with slots or holes running into each other or close to the open face, or
+    with a small boss over a pocket's edge, which can stay partly solid, or of a round bar whose
+    cross hole breaks through the open end;
+  - a shell of one body made of several solids, such as two blocks from a STEP file: touching
+    solids can stay full (`Inside`), and solids up to two wall thicknesses apart can get a wrong
+    wall (`Outside`, `Both`);
   - a sweep around a closed path with sharp corners when the profile stands on a corner:
     draw it at the middle of a long side;
   - joins and cuts where two faces all but touch, or between pieces of one ball: let the
     parts overlap clearly;
+  - a parameter edit that changes a part by half its length or more in one step, when a sketch
+    has a short line dimensioned from a projected edge: the line can jump to the edge's other
+    side. Change the size in steps of at most 10 %;
   - a STEP import whose solids share a wall, which can come in with material missing.
 
+  Fixed in 0.75.0 (vendor notes), so check parts built in 0.74.0 or earlier: a `surface.thicken`
+  of a stitched sheet that lost a wall, an `Outside` or `Both` shell of touching solids, a chamfer
+  on several edges beside a round face, a plate that lost the piece between holes that touch all
+  the way round, an intersect of two crossing cylinders of almost the same radius, and a loft
+  that folds through itself (now refused when a wall crosses itself).
   Fixed in 0.74.0 (vendor notes), so check parts built in 0.73.0 or earlier: a hole moved over a
   plate's edge that was filled in instead of leaving a notch, a hole ending on a slanted far face
   that left a wedge, chamfered hole rims in a slanted face, a mirrored or patterned fillet or
@@ -134,6 +147,9 @@
   missing flat side. They open as saved with a message; compare `eval` before and after an edit.
   A shell opened beside a small step is refused when the wall is too thick for the step, with the
   largest wall that fits; before, the wall could come out too thin at one corner.
+- **`surface.stitch` refuses solids that overlap since 0.75.0** and says to use Combine with Join.
+  0.74.0 made one body that counted the shared part twice (two 10 mm cubes overlapping by half:
+  2000 instead of 1500 mm³, with exit 0), so check such designs.
 - **`--save` must not be the input file.** Write `NAME-v2.solidcraft`. `file.save {}` in a
   session also overwrites the opened file.
 - **Saving over an existing design leaves `NAME.sc.bak` beside it** (the previous file),
@@ -153,7 +169,8 @@
   0.30.1 writes shared vertices, and `eval` reads its own OBJ closed with the same volume
   as the STL. For an older OBJ the scripts still measure it themselves (`sclib.obj_volume`,
   welded at 0.001 mm, and marked `volume_source`); by hand, verify the 3MF or STL instead.
-- **Mass uses a density of 1.29 g/cm³** until `material.assign` sets a material. Report
+- **Mass uses a density of 1.29 g/cm³** until `material.assign` sets a material or `body.mass` a
+  mass. 0.74.0 opens a design with a `body.mass` value but ignores it, with a warning. Report
   mass only together with its material.
 - **The ground grid lies on Z 0.** A part below Z 0 is cut by it in snapshots; use
   `--no-grid`.
@@ -161,6 +178,6 @@
   `--in`, and refuses `--connect` (`exec doesn't take --connect`; earlier releases
   ignored the flag silently).
 - **The CLI on PATH may be older than the app** (0.22.1 against 0.25.0 once, 0.57.0
-  against 0.58.0 later; matching from 0.59.0 to 0.74.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
+  against 0.58.0 later; matching from 0.59.0 to 0.75.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
   designs saved by the newer app (`format 41; reads up to 36`). Use the app's copy,
   which `sclib.cli()` picks.
