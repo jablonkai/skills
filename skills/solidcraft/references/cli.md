@@ -1,11 +1,11 @@
-# solidcraft-cli 0.74.0
+# solidcraft-cli 0.75.0
 
 Use the CLI inside the app (`/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli`).
 A separately installed standalone copy (`~/.local/bin/solidcraft-cli`, a link into
 `~/.local/share/artcraft-cli/solidcraft/current/`, itself a link to a version folder
-such as `0.74.0/`; there is no `artcraft-cli` command on PATH) can be
+such as `0.75.0/`; there is no `artcraft-cli` command on PATH) can be
 older: it was once 0.22.1, with 461 commands instead of 493, and at the 0.58.0 check it
-was still 0.57.0. At 0.59.0, 0.60.1, 0.60.2, 0.61.0, 0.62.0, 0.63.0, 0.64.0, 0.65.0, 0.66.0, 0.67.0, 0.68.0, 0.69.1, 0.70.0, 0.71.0, 0.72.0, 0.72.1, 0.73.0 and 0.74.0 both copies match (same version, help text and
+was still 0.57.0. At 0.59.0, 0.60.1, 0.60.2, 0.61.0, 0.62.0, 0.63.0, 0.64.0, 0.65.0, 0.66.0, 0.67.0, 0.68.0, 0.69.1, 0.70.0, 0.71.0, 0.72.0, 0.72.1, 0.73.0, 0.74.0 and 0.75.0 both copies match (same version, help text and
 registry), and without the app the standalone copy works on its own. When they differ,
 `sclib.cli()` warns and uses the app's copy.
 The files differ: the app's `solidcraft-cli` is a small launcher that runs the app binary
@@ -16,11 +16,11 @@ and shows as `solidcraft-cli …`.
 
 ```sh
 SC=/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli
-$SC --version          # solidcraft-cli 0.74.0
+$SC --version          # solidcraft-cli 0.75.0
 $SC --help             # the full usage text below
 ```
 
-Designs are `.sc` files in 0.74.0 (the help and the registry call them that). A
+Designs are `.sc` files in 0.75.0 (the help and the registry call them that). A
 `.solidcraft` design from an earlier release opens as before, and `--save` or `file.save`
 to a `.solidcraft` path still writes the same container, so either name works; the
 scripts accept both.
@@ -52,7 +52,7 @@ format. `eval` and `run` replay it.
 | `textconv DESIGN` | New in 0.47.0: prints a design (or `.scdwg` drawing) as text for `git diff`: the container header, the document JSON, then a size and SHA-256 line per other file. Read-only. |
 | `export-snapshot DESIGN --out snap.json [--param NAME=VALUE]… [--tolerance MM \| --relative-tolerance SHARE] [--body NAME]… [--suppress F<ID>]… [--edits edits.json] [--record]` | New in 0.53.0: the design evaluated at the given parameter values as one JSON file for analysis tools: `{schema, unit, design, parameters, materials, bodies, features, edits, failures}`, each body a welded mesh (`positions`, `faces`, `edges`, `vertices`) with `closed`, `size` and `shells`. It prints `snap.json: 1 bodies, 10 faces, 3902 triangles`, overwrites `--out` without asking, never touches the design, fails on an unknown parameter name and takes designs only (a STEP is refused). It gives no volume; `eval` stays the read-back. |
 | `check DESIGN\|SCRIPT [--drawing ID\|NAME] [--sheet ID\|NAME] [--json-out F]` | Runs `drawing.check` on each drawing of the design and prints `{drawings: [{id, name, check}], findings}`. Exits 1 when anything is found; a design with no drawings gives `findings: 0`. |
-| `snapshot SCRIPT\|DESIGN [--in F] --out shot.png [--width W --height H] [--view V \| --camera JSON] [--no-grid] [--no-axes] [--transparent] [--labels bodies] [--body NAME:opacity=0.3,color=#rrggbb]… [--tool NAME]… [--section SPEC] [--quality coarse\|normal\|fine\|ultra] [--param NAME=EXPR]… [--params-file F.json]` | Headless viewport render, 1280×800 by default, on the GPU when `solidcraft-cli gpu` finds one, else on the CPU (the reply's `renderer` says which). `--transparent` gives an alpha background and takes about twice as long. `--quality` is the display meshing (default `normal`). `--param` and `--params-file` render the design at those values without touching the file, as in `eval`. `--labels bodies` (new in 0.63.0) writes each body's name on the render and lists `labelled` (body, label, pixel), unlabelled and `hidden` bodies in the reply. |
+| `snapshot SCRIPT\|DESIGN [--in F] --out shot.png [--width W --height H] [--view V \| --camera JSON] [--no-grid] [--no-axes] [--threads] [--transparent] [--labels bodies] [--body NAME:opacity=0.3,color=#rrggbb]… [--tool NAME]… [--section SPEC] [--quality coarse\|normal\|fine\|ultra] [--param NAME=EXPR]… [--params-file F.json]` | Headless viewport render, 1280×800 by default, on the GPU when `solidcraft-cli gpu` finds one, else on the CPU (the reply's `renderer` says which). `--transparent` gives an alpha background and takes about twice as long. `--quality` is the display meshing (default `normal`). `--param` and `--params-file` render the design at those values without touching the file, as in `eval`. `--threads` (new in 0.75.0) draws the marks of cosmetic threads, which are left out by default; they change too few pixels for `sc_verify.py png --differs`, so look at the picture. `--labels bodies` (new in 0.63.0) writes each body's name on the render and lists `labelled` (body, label, pixel), unlabelled and `hidden` bodies in the reply. |
 | `render SCRIPT\|DESIGN --out img.png [--samples N] [--transparent] …` | Path-traced render. It is slow; use it for presentation images, not for checks. |
 | `exec [--in DESIGN] [--save F] COMMAND [json]` | Runs one command on an empty headless design, or on `--in`; `--save` writes the resulting design. It refuses `--connect` (`exec doesn't take --connect`). |
 | `commands [FILTER] [--schemas] \| --id ID` | The registry as JSON: id, label, `params` signature, `enabled`, `disabled_reason`. Unfiltered it is about 1.4 MB, so filter it (`FILTER` matches ids, in any case) or use `sc_commands.py`. `--schemas` adds each command's input and output JSON Schemas. `--id` prints one command's docs and schemas. |
@@ -65,7 +65,7 @@ format. `eval` and `run` replay it.
 `--camera` takes `{target:[x,y,z], yaw, pitch, distance, fov?}` in mm and radians.
 `--section` takes `z=27` (keeps the smaller side), `z=27,flip`, `XY`, `XZ` or `YZ`.
 Two global flags work with any subcommand: `--max-file-size 2GB` reads STEP and design
-files above the 512 MB / 256 MB defaults, and `--debug` logs to stderr. The 0.74.0 help (unchanged from 0.73.0; with `snapshot --labels bodies`, new since 0.62.0) also
+files above the 512 MB / 256 MB defaults, and `--debug` logs to stderr. The 0.75.0 help (0.74.0's plus `snapshot --threads`; with `snapshot --labels bodies`, new since 0.62.0) also
 lists plugin-session flags (`--plugins-dir DIR`, `--keep-plugin-approvals`, `--plugin-limits F.json`) and
 `render --legacy-memory-admission`; the skill uses none of them. `run --timings`
 (with `--profile` for the kernel's share) prints per-step milliseconds for a slow script.
@@ -107,14 +107,16 @@ show a cutter inside the stock.
 - `params` lists **user** parameters only. Sketch dimensions and feature inputs (`d1`…)
   come from `parameters.list {filter: "all"}`, which `sc_params.py --all` runs.
 - A STEP file opens as one `BaseFeature`, with no history or parameters.
-- The default density is 1.29 g/cm³. Mass only means something after `material.assign`.
+- The default density is 1.29 g/cm³. Mass only means something after `material.assign` or
+  `body.mass`. With `body.mass`, `mass_g` is the given mass but `density_g_cm3` still shows the
+  material's, so don't recompute one from the other.
 
 ## Formats
 
 | Direction | Formats |
 |---|---|
 | Export (`--out`, `file.export`, MCP `export`) | `.step/.stp`, `.stl` (binary), `stla` (ASCII STL), `.obj`, `.3mf`, `3mf-tagged`, `.glb`, `.usd`, `.3dm`, `.urdf`, `.mjcf`, `.sdf` (a Gazebo model folder), `.json`. `.igs/.iges` by extension through `--out` and MCP `export` (IGES 5.3; `file.export`'s `format` help omits it, but `format: "iges"` works). `file.export` also takes `chord` (mm) in place of `quality`. STL/OBJ/3MF take `quality: standard\|fine\|finest`. `eval` reads STEP, IGES, glTF and USD back; it can't read its own `.3dm`. |
-| Open (`--in`, MCP `open`) | `.sc`/`.solidcraft`, `.step/.stp`, `.igs`, `.3mf`, `.stl`, `.obj`, `.glb/.gltf`, `.usd`. A mesh opens as a mesh body (one `MeshFeature`), so `eval` measures it but B-rep features can't use it, and it exports to mesh formats only: STEP and IGES are refused (``STEP export writes solids and surfaces, and `NAME` is a mesh: convert it to a solid with Convert Mesh first, or export it as STL, OBJ or 3MF``). |
+| Open (`--in`, MCP `open`) | `.sc`/`.solidcraft`, `.step/.stp`, packed STEP `.stpZ`/`.step.gz` (gzip; new in 0.75.0, read only), `.igs`, `.3mf`, `.stl`, `.obj`, `.glb/.gltf`, `.usd`. A mesh opens as a mesh body (one `MeshFeature`), so `eval` measures it but B-rep features can't use it, and it exports to mesh formats only: STEP and IGES are refused (``STEP export writes solids and surfaces, and `NAME` is a mesh: convert it to a solid with Convert Mesh first, or export it as STL, OBJ or 3MF``). |
 | Insert into the open design (`file.insert_step`, `file.insert_mesh`) | STEP, IGES, FreeCAD `.FCStd`, Rhino `.3dm`, meshes. |
 | 2D | `sketch.export_dxf`, `sheet.export_dxf` (flat patterns), `file.export_view_dxf`. |
 
@@ -127,7 +129,7 @@ which:
   `--param-check strict` too;
 - file access is limited to the `--allow-path` folders, the open design's folder and a
   temp folder. `--allow-any-path` lifts the limit; don't use it;
-- `tools/list` names only the core tools in 0.74.0 (`find_commands`, `call_command`,
+- `tools/list` names only the core tools in 0.75.0 (`find_commands`, `call_command`,
   `batch`, `run_script` (new in 0.67.0, see below), `measure`, `inspect_design`, `body_topology`, `screenshot` (core since
   0.60.1), `conjure_mode` (new in 0.70.0), `skill_reference`, `pending`);
   every other tool still answers by name, which is how the scripts call them, and
@@ -159,7 +161,8 @@ which:
 command is a function: `solid.box({length: 80, width: 50, height: 6}, {expect: {bodies: 1,
 volume_mm3: 24000}})`. It stops at the first wrong step, a failed `expect` included, names
 its line and rolls the design back; `dry_run: true` measures and puts the design back after
-a success too. Unknown keys are refused in a strict session. It is an MCP tool only, with no
+a success too. Unknown keys are refused in a strict session. It runs for up to two minutes, or
+`timeout_ms` up to 600000 (new in 0.75.0). It is an MCP tool only, with no
 CLI subcommand, and `sc_run.py` does not use it: prefer a command script there, whose
 outputs are measured again. It helps in an MCP session when positions must be computed in a
 loop, but numbers worked out in the program do not follow parameters. Guide:
