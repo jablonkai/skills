@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.73.0)
+# Command ids by task (pinned to 0.74.0)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.73.0, which
-has 1247 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.74.0, which
+has 1253 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed signature, `--schemas` for the
@@ -31,6 +31,36 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.74.0:** the registry grew from 1247 to 1253 ids, diffed against the 0.73.0 CLI's
+own registry: `sketch.snap.{next,previous}`, `form.prototype.{interpolate,cage_check}`,
+`annotation.zone` and `appearance.identification_color` added, none removed. New options,
+exercised with hand-calculated results:
+- `solid.fillet` `between_faces: [a, b]` also takes two flat faces with one straight chamfer
+  between them and replaces the chamfer with a round (a 3 mm chamfer on a 40×20×10 box, then
+  radius 4: 7862.7 mm³); 0.73.0 refuses it;
+- `solid.parting_draft` `angle2` drafts the side opposite the plane normal at its own angle (a
+  20 mm cube cut at mid-height, 5° and 2°, `method: "shrink"`: 7522.2 mm³);
+- `inspect.section` `follow: true` with `save` and a named construction plane: the saved section
+  moves with the plane when a parameter changes (`{body, face}` and `{feature, path}` supports
+  not exercised);
+- `surface.loft` `keep_between: [first, last]` shapes the loft by every section and keeps the
+  part between two of them. Earlier CLIs drop the key in a plain `run` and keep the whole loft;
+- `inspect.measure` with a flat face in `items` returns `area_moments` (40×20 face: 26666.7 and
+  106666.7 mm⁴); an edge as the second item sets the X axis;
+- `inspect.holes` reports `thread_depth` for a tapped hole;
+- `appearance.identification_color {body|feature|component, color}` marks a body without changing
+  its appearance or volume.
+
+Also new, not exercised: `file.export` `couplings?`, `follower_margin?`, `floating_base?`,
+`physics_scene?`, `link_names?` and `name?`, `file.send_to_slicer` `objects?`,
+`file.export_view_dxf` `tangent_edges?`, `construct.plane.midplane` `other_bisector?`,
+`surface.fillet` `hold?`, `surface.chamfer` `reference?`, `form.pipe` `start?` and `end?`,
+`pointcloud.deviation` `mesh?`, `frame.rotate_member` `line_1?` and `line_2?`, `route.check`
+`guide?`. By the help text, `surface.{extrude,revolve,sweep,loft,boundary}` now leave construction
+curves out unless `omit_construction: false`, and a STEP export with a hidden body keeps the
+components of the shown ones instead of going flat. The MCP tool list and the CLI help are
+unchanged. All six recipes rebuilt to the same volumes.
 
 **Changed in 0.73.0:** the registry grew from 1241 to 1247 ids, diffed against the 0.72.1 CLI's
 own registry: `surface.inset`, `inspect.section.measure` and `drawing.manual_weld.{add,edit,inspect,remove}`
