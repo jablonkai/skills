@@ -1,11 +1,11 @@
-# solidcraft-cli 0.75.0
+# solidcraft-cli 0.76.0
 
 Use the CLI inside the app (`/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli`).
 A separately installed standalone copy (`~/.local/bin/solidcraft-cli`, a link into
 `~/.local/share/artcraft-cli/solidcraft/current/`, itself a link to a version folder
-such as `0.75.0/`; there is no `artcraft-cli` command on PATH) can be
+such as `0.76.0/`; there is no `artcraft-cli` command on PATH) can be
 older: it was once 0.22.1, with 461 commands instead of 493, and at the 0.58.0 check it
-was still 0.57.0. At 0.59.0, 0.60.1, 0.60.2, 0.61.0, 0.62.0, 0.63.0, 0.64.0, 0.65.0, 0.66.0, 0.67.0, 0.68.0, 0.69.1, 0.70.0, 0.71.0, 0.72.0, 0.72.1, 0.73.0, 0.74.0 and 0.75.0 both copies match (same version, help text and
+was still 0.57.0. At 0.59.0, 0.60.1, 0.60.2, 0.61.0, 0.62.0, 0.63.0, 0.64.0, 0.65.0, 0.66.0, 0.67.0, 0.68.0, 0.69.1, 0.70.0, 0.71.0, 0.72.0, 0.72.1, 0.73.0, 0.74.0, 0.75.0 and 0.76.0 both copies match (same version, help text and
 registry), and without the app the standalone copy works on its own. When they differ,
 `sclib.cli()` warns and uses the app's copy.
 The files differ: the app's `solidcraft-cli` is a small launcher that runs the app binary
@@ -16,11 +16,11 @@ and shows as `solidcraft-cli …`.
 
 ```sh
 SC=/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli
-$SC --version          # solidcraft-cli 0.75.0
+$SC --version          # solidcraft-cli 0.76.0
 $SC --help             # the full usage text below
 ```
 
-Designs are `.sc` files in 0.75.0 (the help and the registry call them that). A
+Designs are `.sc` files in 0.76.0 (the help and the registry call them that). A
 `.solidcraft` design from an earlier release opens as before, and `--save` or `file.save`
 to a `.solidcraft` path still writes the same container, so either name works; the
 scripts accept both.
@@ -65,7 +65,7 @@ format. `eval` and `run` replay it.
 `--camera` takes `{target:[x,y,z], yaw, pitch, distance, fov?}` in mm and radians.
 `--section` takes `z=27` (keeps the smaller side), `z=27,flip`, `XY`, `XZ` or `YZ`.
 Two global flags work with any subcommand: `--max-file-size 2GB` reads STEP and design
-files above the 512 MB / 256 MB defaults, and `--debug` logs to stderr. The 0.75.0 help (0.74.0's plus `snapshot --threads`; with `snapshot --labels bodies`, new since 0.62.0) also
+files above the 512 MB / 256 MB defaults, and `--debug` logs to stderr. The 0.76.0 help (the same as 0.75.0's, which added `snapshot --threads`; with `snapshot --labels bodies`, new since 0.62.0) also
 lists plugin-session flags (`--plugins-dir DIR`, `--keep-plugin-approvals`, `--plugin-limits F.json`) and
 `render --legacy-memory-admission`; the skill uses none of them. `run --timings`
 (with `--profile` for the kernel's share) prints per-step milliseconds for a slow script.
@@ -116,7 +116,7 @@ show a cutter inside the stock.
 | Direction | Formats |
 |---|---|
 | Export (`--out`, `file.export`, MCP `export`) | `.step/.stp`, `.stl` (binary), `stla` (ASCII STL), `.obj`, `.3mf`, `3mf-tagged`, `.glb`, `.usd`, `.3dm`, `.urdf`, `.mjcf`, `.sdf` (a Gazebo model folder), `.json`. `.igs/.iges` by extension through `--out` and MCP `export` (IGES 5.3; `file.export`'s `format` help omits it, but `format: "iges"` works). `file.export` also takes `chord` (mm) in place of `quality`. STL/OBJ/3MF take `quality: standard\|fine\|finest`. `eval` reads STEP, IGES, glTF and USD back; it can't read its own `.3dm`. |
-| Open (`--in`, MCP `open`) | `.sc`/`.solidcraft`, `.step/.stp`, packed STEP `.stpZ`/`.step.gz` (gzip; new in 0.75.0, read only), `.igs`, `.3mf`, `.stl`, `.obj`, `.glb/.gltf`, `.usd`. A mesh opens as a mesh body (one `MeshFeature`), so `eval` measures it but B-rep features can't use it, and it exports to mesh formats only: STEP and IGES are refused (``STEP export writes solids and surfaces, and `NAME` is a mesh: convert it to a solid with Convert Mesh first, or export it as STL, OBJ or 3MF``). |
+| Open (`--in`, MCP `open`) | `.sc`/`.solidcraft`, `.step/.stp`, packed STEP `.stpZ`/`.step.gz` (gzip; new in 0.75.0, read only), STEP XML assemblies `.stpx` with their part files in the same folder (new in 0.76.0, not exercised), `.igs`, `.3mf`, `.stl`, `.obj`, `.glb/.gltf`, `.usd`. A mesh opens as a mesh body (one `MeshFeature`), so `eval` measures it but B-rep features can't use it, and it exports to mesh formats only: STEP and IGES are refused (``STEP export writes solids and surfaces, and `NAME` is a mesh: convert it to a solid with Convert Mesh first, or export it as STL, OBJ or 3MF``). |
 | Insert into the open design (`file.insert_step`, `file.insert_mesh`) | STEP, IGES, FreeCAD `.FCStd`, Rhino `.3dm`, meshes. |
 | 2D | `sketch.export_dxf`, `sheet.export_dxf` (flat patterns), `file.export_view_dxf`. |
 
@@ -129,7 +129,7 @@ which:
   `--param-check strict` too;
 - file access is limited to the `--allow-path` folders, the open design's folder and a
   temp folder. `--allow-any-path` lifts the limit; don't use it;
-- `tools/list` names only the core tools in 0.75.0 (`find_commands`, `call_command`,
+- `tools/list` names only the core tools in 0.76.0 (`find_commands`, which takes `fields` since 0.76.0 to return only those, `call_command`,
   `batch`, `run_script` (new in 0.67.0, see below), `measure`, `inspect_design`, `body_topology`, `screenshot` (core since
   0.60.1), `conjure_mode` (new in 0.70.0), `skill_reference`, `pending`);
   every other tool still answers by name, which is how the scripts call them, and
