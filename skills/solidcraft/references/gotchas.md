@@ -1,4 +1,4 @@
-# Gotchas (SolidCraft 0.75.0)
+# Gotchas (SolidCraft 0.76.0)
 
 ## Silent failures
 
@@ -27,42 +27,55 @@
   on a cylinder, sphere or cone (0.71.0 dropped the diameter), or an arc whose `end`
   and `sweep` differ. Since 0.73.0 a sketch circle or polygon is refused too; 0.72.1 kept the
   radius and dropped the diameter, with exit 0. Give one of them.
-- **Known wrong parts without a warning in 0.75.0** (from the vendor's release notes, not
+- **Known wrong parts without a warning in 0.76.0** (from the vendor's release notes, not
   reproduced here). Measure the volume and take a section after these:
-  - a fillet or chamfer along the foot of a wall with a hole, pin, tube or low pad in its way,
-    or with a radius too large for the floor or wall beside such a hole or boss: make the
-    fillet first, then the hole;
-  - one fillet on both the top edge and the foot of a low step, with a radius over half the
-    step's height, or a fillet or chamfer at the foot of a step whose top edge is already
-    rounded, larger than the flat left on the wall: keep it below that flat, and cut any hole
-    in the step after it;
-  - a fillet at the foot of a round boss exactly as wide as the flat between two rounded or
-    chamfered plate edges (4 to 13 % off; 0.74.0 refused it): make the boss 0.01 mm narrower;
-  - a chamfer larger than fits on the slanted end of a shaft, or one chamfer on the feet of two
-    pins on a round bar: chamfer one foot at a time;
-  - a slot cut right across a turned block, which can lose one of the pieces, or a disc cut along
-    a screw-shaped groove as wide as the disc, which can remove nothing;
+  - a fillet or chamfer along the foot of a wall with a hole, pin, tube, boss, slot or groove in its
+    way, or with a radius larger than the floor, the wall or the strip beside it: keep the radius
+    within the flat part, make the fillet first, then the hole, boss or slot;
+  - a fillet at the foot of a low step whose top slopes or whose top edge is already rounded, or one
+    on both the top edge and the foot with a radius over half the step's height;
+  - a variable fillet round a circular edge: the start point given is ignored, and the radius
+    between the points can be slightly off;
+  - moving a face that already has a fillet or chamfer on its edge: `solid.offset_face` can resize or
+    drop the chamfer, and `solid.transform_face` also leaves the fillet behind. Move the face first, then
+    make the fillet or chamfer;
   - `solid.offset_face` on a wall beside an inside corner, or on a plate's side when a hole
     reaches the rounded corner beside it: make the hole after the move;
+  - a chamfer between a cylinder and a flat that leans to its axis, on the slanted end of a shaft, on
+    the feet of two pins on a round bar in one step (use one chamfer each), with two sizes on
+    a leaning hole, or in two steps on the foot of a leaning blade (pick both edges at once);
   - deleting one corner round of a pocket whose rim is rounded, or of a boss whose foot is;
-  - a shell `Outside` or `Both` that opens a face meeting another at an inner corner (an L, a
-    step, a slot) or beside a round: it can cut a notch into the wall or leave part of it out.
-    Use `Inside`, which takes the wall from the part instead;
-  - a shell of a block with slots or holes running into each other or close to the open face, or
-    with a small boss over a pocket's edge, which can stay partly solid, or of a round bar whose
-    cross hole breaks through the open end;
   - a shell of one body made of several solids, such as two blocks from a STEP file: touching
-    solids can stay full (`Inside`), and solids up to two wall thicknesses apart can get a wrong
-    wall (`Outside`, `Both`);
+    solids can stay full (`inside`), solids up to two wall thicknesses apart can get a wrong wall
+    (`outside`, `both`), and the wall round a closed hollow can be missing;
+  - a shell `outside` that opens a rounded end running smoothly into the sides, which leaves metal
+    past the opening;
+  - a shell of a block with slots or holes running into each other or close to the open face,
+    which can stay partly solid, or of a round bar with a cross hole near or through an open end;
+  - a slot cut right across a turned block, which can lose one of the pieces, or a disc cut along
+    a screw-shaped groove as wide as the disc, which can remove nothing;
   - a sweep around a closed path with sharp corners when the profile stands on a corner:
     draw it at the middle of a long side;
+  - a loft on two rails when one runs along a flat side: use one rail;
+  - `solid.scale` with different factors on a part with a half sphere or a slice of a ball
+    (`inspect.check_body` reports it, by the vendor's notes);
+  - `surface.stitch` of all the faces of two overlapping solids at once, and `surface.extend` or
+    `surface.trim` with extending on: check the area;
+  - sheet metal cut at a corner or an end after its flanges were added: cut the sheet first;
   - joins and cuts where two faces all but touch, or between pieces of one ball: let the
     parts overlap clearly;
-  - a parameter edit that changes a part by half its length or more in one step, when a sketch
-    has a short line dimensioned from a projected edge: the line can jump to the edge's other
-    side. Change the size in steps of at most 10 %;
   - a STEP import whose solids share a wall, which can come in with material missing.
 
+  Measured distances can be wrong too: between two round faces `inspect.measure` can read too
+  large (vendor notes: by up to 10 mm for two cylinders at an angle). Give one part as a whole body.
+
+  Fixed in 0.76.0, so check parts built in 0.75.0 or earlier: a shell `outside` or `both` that opens a
+  face ending at an inside corner (reproduced: an L of two 20 mm deep blocks, 2 mm wall, 11704 instead of
+  11904 mm³) and, by the vendor's notes, a small boss over a pocket's edge that stayed solid in
+  a shell, a chamfer whose two faces meet at a changing angle, a fillet as wide as the flat round
+  a boss, a sketch line that jumped to the other side of a projected edge, a STEP part given both
+  exactly and as a mesh that came in twice (double mass), and a sweep short at the corner between a
+  straight side and an arc.
   Fixed in 0.75.0 (vendor notes), so check parts built in 0.74.0 or earlier: a `surface.thicken`
   of a stitched sheet that lost a wall, an `Outside` or `Both` shell of touching solids, a chamfer
   on several edges beside a round face, a plate that lost the piece between holes that touch all
@@ -110,6 +123,10 @@
 - **`solid.offset_face` past the round beside the face is refused since 0.72.0** (vendor notes):
   remove the round, move the face, then round it again. 0.71.0 could leave part of the round
   standing.
+- **Moving a wall beside a fillet that is wider than the ledge at its foot is refused since 0.76.0**
+  (`the fillet beside this face rests on an edge`). 0.75.0 left the fillet behind with exit 0 (an r5 fillet on
+  a 3 mm ledge, wall moved 2 mm: 24120 instead of 23815 mm³), so check such parts. Move the face
+  first, then make the fillet.
 - **A primitive cut against curved faces** (`solid.box`/`solid.cylinder` with
   `operation: cut`) can fail with `planar faces only`, according to the vendor's
   modeling reference. In 0.72.0 and later a box through a cylinder, a cylinder through a sphere
@@ -178,6 +195,6 @@
   `--in`, and refuses `--connect` (`exec doesn't take --connect`; earlier releases
   ignored the flag silently).
 - **The CLI on PATH may be older than the app** (0.22.1 against 0.25.0 once, 0.57.0
-  against 0.58.0 later; matching from 0.59.0 to 0.75.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
+  against 0.58.0 later; matching from 0.59.0 to 0.76.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
   designs saved by the newer app (`format 41; reads up to 36`). Use the app's copy,
   which `sclib.cli()` picks.

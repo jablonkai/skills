@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.75.0)
+# Command ids by task (pinned to 0.76.0)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.75.0, which
-has 1264 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.76.0, which
+has 1268 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed signature, `--schemas` for the
@@ -31,6 +31,44 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.76.0:** the registry grew from 1264 to 1268 ids, diffed against the 0.75.0 CLI's
+own registry: `assembly.clash_review.{list,save_check,set}` and `sketch.line.segment_kind` added,
+none removed. Exercised, with hand-calculated results where there is a number:
+- `solid.hole` `allowance` (a length, may be negative) is added to the hole's diameter and to a
+  recess that `head` sizes, so one parameter widens every hole for a 3D printer while each stays an
+  M3 hole (M3 with 0.2 mm: Ø3.6; `inspect.holes` shows `clearance` and `allowance`). A plain `run`
+  in 0.75.0 drops the key and leaves Ø3.4. Not with `modeled`;
+- `solid.hole` `clearance` also takes a text parameter (`parameters.add {name: "screw", expression:
+  "\"M3\"", unit: "text"}`): changing it to `"M4"` resizes the hole. `head` still needs the size
+  written out;
+- `surface.thicken` `thickness: {sizes: [{at: [x,y,z], size}, {at, size}]}` tapers the wall of a
+  flat sheet (40×20, 2 to 4 mm: 2400 mm³);
+- `solid.loft` `keep_circle_starts: true` keeps the angle each circle was drawn from, so circles a
+  quarter turn apart twist the walls (r10, 20 high: 4188.8 instead of 6283.2 mm³);
+- `surface.loft` between closed outlines in one plane makes the flat ring between them;
+- `assembly.clash_review.save_check` saves the overlaps found, `set {a, b, state: accepted|to_fix|open,
+  reason}` records a decision, and `inspect.clearance` `review: true` then marks each pair `new`,
+  `changed`, `accepted`… (a moved body showed as `changed`, with the old volume);
+- `file.export_step` / `file.export` `sketch_curves` (`true` or names) and `sketch_curves_only` write
+  sketch curves to STEP. SolidCraft can't read them back: `eval` warns, or fails on a curves-only file;
+- `timeline.suppress` replies with `warnings` (`[{feature, warning}]`; `null` means the warning
+  ended) when, for example, a joined piece now floats free. By the help text `timeline.delete`,
+  `timeline.reorder` and `sketch.finish` do too. Read them after an edit;
+- `sketch.arc.tangent` `direction: left|right` starts the arc square to the line, and
+  `sketch.line3d` `ids` names the lines (first `sketch.options {sketch_3d: true}`).
+
+**Behaves differently since 0.76.0:** `solid.split_body` leaves the original name on the largest
+piece (0.75.0 went by the plane's side: a 40 mm box cut at x 30 kept `A` on the 10 mm piece), so
+give `keep_name_at` when a later step names a piece. `solid.pattern.circular` refuses an angle that
+puts every copy on the original (720° with count 3; 0.75.0 exited 0 with one hole and a warning).
+
+Also new, not exercised: `.stpx` in `doc.open` and `file.insert_step`, `solid.move` turning until one
+edge points like another, leaning sides on `sheet.flange`, `iso_4161` flange nuts in `parts.insert`,
+`pointcloud.deviation` `shown_only?`, `sketch.group.make` with patterns, and `faces_one_way?` on
+`surface.stitch` and `surface.midsurface`. The CLI help and the 42 MCP tools are the same, with new
+`fields` on `find_commands` and `sketch_curves` on `export`. All six recipes rebuilt to the same
+volumes.
 
 **Changed in 0.75.0:** the registry grew from 1253 to 1264 ids, diffed against the 0.74.0 CLI's
 own registry: `inspect.check_body`, `surface.convert_to_nurbs`, `material.contact`,
