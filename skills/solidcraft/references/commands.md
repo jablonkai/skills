@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.76.0)
+# Command ids by task (pinned to 0.77.0)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.76.0, which
-has 1268 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.77.0, which
+has 1271 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed signature, `--schemas` for the
@@ -21,16 +21,43 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Sketch features | `solid.extrude`, `solid.revolve`, `solid.sweep`, `solid.loft`, `solid.rib`, `solid.web`, `solid.emboss`, `solid.coil`, `solid.pipe` | `extrude {distance\|through_all\|to_next, operation?: new\|join\|cut\|intersect, direction?: positive\|negative\|symmetric, profiles?, body_name?, name?}`. A cut (extrude, revolve, sweep, loft, pipe, coil, primitives) takes `keep_removed?` (new in 0.60.1): the removed material becomes a new body |
 | Holes | `solid.hole`, `solid.thread` | `hole {position:[x,y,z] on a face \| sketch (+points), diameter \| clearance:"M3", type?: simple\|counterbore\|countersink, depth?}` (through all by default) |
 | Edges and faces | `solid.fillet`, `solid.chamfer`, `solid.vertex_chamfer` (new in 0.54.0), `solid.shell`, `solid.draft`, `solid.offset_face`, `solid.press_pull`, `solid.replace_face` | `fillet {edges:[[x,y,z] on the edge], radius, overflow?: keep_edges\|roll_past}` (see [gotchas.md](gotchas.md#picks-and-geometry)); `shell {faces:[[x,y,z]], thickness}` |
-| Repeats | `solid.pattern.rectangular`, `solid.pattern.circular`, `solid.pattern.path`, `solid.mirror` | `rectangular {features\|bodies, dir1, count1, spacing1, dir2?, count2?, spacing2?}`. `circular {features, axis, count, angle?}` |
+| Repeats | `solid.pattern.rectangular`, `solid.pattern.circular`, `solid.pattern.path`, `solid.mirror` | `rectangular {features\|bodies, dir1, count1, spacing1, dir2?, count2?, spacing2?}`. `circular {features, axis, count, angle?}`. `features` may list another pattern or mirror: name the feature it repeats too (`["Peg", "PegRow"]`) |
 | Booleans and bodies | `solid.combine`, `solid.split_body`, `solid.move`, `solid.scale`, `solid.remove`, `body.rename` | `combine {target, tools:[…], operation?: join\|cut\|intersect, keep_tools?}` |
 | Timeline | `timeline.inspect`, `timeline.edit`, `timeline.roll_to`, `timeline.suppress`, `timeline.delete`, `timeline.dependents`, `timeline.compute_all`, `timeline.export_script` | `edit {feature, set:{…}}`, using the field shapes `timeline.inspect` shows |
 | Undo and safety | `edit.undo`, `edit.redo`, `edit.checkpoint`, `edit.restore_checkpoint` | |
-| Measure and check | `inspect.measure`, `inspect.holes`, `inspect.section`, `inspect.interference`, `inspect.clearance`, `inspect.center_of_mass`, `inspect.compare`, `inspect.parameter_sweep`, `inspect.minimum_radius`, `inspect.check_body` (new in 0.75.0), `document.inspect` | `measure {bodies?}` or `{items:[1-2 selections]}`; `holes {body}` (centre, axis, diameter, depth of each); `section {plane, at?\|offset?, flip?}` |
+| Measure and check | `inspect.measure`, `inspect.holes`, `inspect.section`, `inspect.interference`, `inspect.clearance`, `inspect.center_of_mass`, `inspect.compare`, `inspect.parameter_sweep`, `inspect.minimum_radius`, `inspect.check_body` (new in 0.75.0), `document.inspect` | `measure {bodies?, summary?}` or `{items:[1-2 selections]}`; `holes {body}` (centre, axis, diameter, depth of each); `section {plane, at?\|offset?, flip?}` |
 | Materials | `material.assign`, `material.inspect`, `body.mass`, `appearance.assign` | Mass uses the assigned material. The default density is 1.29 g/cm³ |
 | Files | `file.new`, `file.save`, `file.save_as`, `file.export` (or `file.export_step`/`_stl`/`_3mf`/`_obj`, new in 0.30.0, which fix the format whatever the extension; `file.export_sdf` writes a Gazebo model folder), `file.package` (new in 0.54.0: the design and every design it links as one `.sc`), `file.save_mesh`, `file.insert_step`, `file.insert_mesh`, `sketch.export_dxf`, `file.send_to_slicer`, `file.send_to_app` (new in 0.60.1; targets from `file.apps`) | `export {path, format?, bodies?, quality?}` |
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.77.0:** the registry grew from 1268 to 1271 ids, diffed against the 0.76.0 CLI's
+own registry: `form.revolve`, `frame.profile_file.inspect` and `annotation.zone.check` added, none
+removed. Exercised, with hand-calculated results where there is a number:
+- `inspect.measure {summary: true}` returns only name, volume, bbox, faces and closed per body, plus
+  `total` (two 10 mm cubes: 2000 mm³); prefer it to the full reply;
+- `solid.rib` / `solid.web` `direction: "custom"` with `growth` (`[x,y,z]`, an axis, an edge or a
+  sketch line) grows the wall that way; one straight run, no `extend` or `symmetric` (a 25×25×4 rib
+  in an L of two plates: 12500 mm³). 0.76.0 refuses both keys;
+- a pattern of a pattern (3 pegs, then that row twice: 6 pegs, 30377.0 mm³). It works in 0.76.0 too,
+  whose guide said it did not.
+
+**Behaves differently since 0.77.0** (vendor notes, not reproduced):
+- a line, circle or arc tangent to a spline, conic or ellipse now really touches it (it could be off
+  by up to 0.77 mm), so a saved sketch with one can move when the design opens, with a message. The
+  body stays as saved; compare `eval` before and after an edit;
+- `motion.simulate` and `motion.load_case` give an error when a mechanism that starts assembled
+  comes apart; `require_closure: false` in `motion.simulate` returns the poses anyway;
+- `solid.hole` at a point where two bodies touch can cut the other body than before: name it
+  with `targets`;
+- in the open app, `file.new`, an import or a close that would drop unsaved work is refused unless it
+  names the design, but only when another design is open too: with one design open its changes are lost.
+
+Also new, not exercised: `color` on `note.add` / `note.update`, `drives` and `study` on
+`motion.load_case`, and rails and copes in `frame.trim`. The CLI help and the 42 MCP tools are the
+same, with new `rollback_on_read_error` on `run_script` and `document` on `new_design`. All six
+recipes rebuilt to the same volumes.
 
 **Changed in 0.76.0:** the registry grew from 1264 to 1268 ids, diffed against the 0.75.0 CLI's
 own registry: `assembly.clash_review.{list,save_check,set}` and `sketch.line.segment_kind` added,
