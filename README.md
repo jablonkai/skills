@@ -101,6 +101,7 @@ portable beyond a single tool.
 - `github-do-issue`: fetch GitHub issues — the named ones, or every open one when none is named — and implement them one at a time, each reviewed, committed and shipped as its own PR
 - `github-fix-ci-error`: diagnose the latest failing GitHub Actions run on the current branch, apply a targeted fix locally, and — after user approval — commit and push; refuses to run on main/master/develop or the default branch
 - `github-issues`: standardized issue creation (including batch filing from audit reports), labeling, triage, commenting, and issue management through the GitHub CLI
+- `github-land-all-issues`: implement every open GitHub issue with subagents and merge each as its own PR once CI or the local checks are green, without stopping until all are landed or provably blocked
 
 ### Development & analysis
 - `code-analyzer`: holistic read-only project audit for bugs, security vulnerabilities, code quality issues, performance risks, missing tests, documentation gaps, and prioritized improvement ideas

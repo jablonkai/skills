@@ -1,6 +1,6 @@
 ---
 name: github-do-issue
-description: "Fetch GitHub issues, understand their requirements, plan and implement the solution, then run verification — without committing, pushing, or creating a PR. Works one issue at a time: when several issues are named, or when no issue number is given at all (then it takes every open issue of the current repo as the queue), implement them sequentially so each one lands as its own commit and its own pull request, never bundled together. Use when someone says 'work on issue #N', 'do #N', 'implement #N', 'fix issue #N', 'work through the open issues', 'do all the issues' or pastes GitHub issue URLs to implement. Not for an unattended run shipping a PR per issue (github-do-all-issues), or for creating, labeling or triaging issues (github-issues) or for committing and opening the PR (github-commit-pr, which runs once per issue afterwards). The user always reviews each issue's result and decides when to commit."
+description: "Fetch GitHub issues, understand their requirements, plan and implement the solution, then run verification — without committing, pushing, or creating a PR. Works one issue at a time: when several issues are named, or when no issue number is given at all (then it takes every open issue of the current repo as the queue), implement them sequentially so each one lands as its own commit and its own pull request, never bundled together. Use when someone says 'work on issue #N', 'do #N', 'implement #N', 'fix issue #N', 'work through the open issues', 'do all the issues' or pastes GitHub issue URLs to implement. Not for an unattended run shipping a PR per issue (github-do-all-issues, or github-land-all-issues to merge them too), or for creating, labeling or triaging issues (github-issues) or for committing and opening the PR (github-commit-pr, which runs once per issue afterwards). The user always reviews each issue's result and decides when to commit."
 summary: "fetch GitHub issues — the named ones, or every open one when none is named — and implement them one at a time, each reviewed, committed and shipped as its own PR"
 category: development-workflow
 compatibility: "Requires an authenticated GitHub CLI (gh) and git."
@@ -14,7 +14,7 @@ allowed-tools: Bash, Read, Grep, Glob, Edit, Write
 argument-hint: "[<issue-number-or-url> ...]  (none = all open issues)"
 license: GPL-3.0-only
 metadata:
-  version: "1.0.5"
+  version: "1.0.6"
   author: "Tamás Jablonkai"
 ---
 
@@ -23,6 +23,14 @@ metadata:
 ## Purpose
 
 Structured workflow for implementing GitHub issues in any project. For each issue: fetch it, understand the requirements, plan the approach, implement, verify — then stop and let the user review before any git operation happens.
+
+## When the user wants them merged without stopping
+
+If the request itself says to commit and merge the issues, or not to stop until all are done
+("do the issues, merge when CI is green, don't stop until they're finished"), follow
+[github-land-all-issues](../github-land-all-issues/SKILL.md) instead of this workflow. The user has
+already given the approvals that the stops below exist for. If they want open PRs but no merge, it
+is [github-do-all-issues](../github-do-all-issues/SKILL.md).
 
 ## Which issues: the queue
 
