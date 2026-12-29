@@ -1,4 +1,4 @@
-# notecraft-cli 0.0.44 reference
+# notecraft-cli 0.0.45 reference
 
 There is no `--help` and no `help`: with a notebooks folder named they fail as an unknown
 command, without one `--help` hung until killed. `notecraft-cli` alone prints the usage line. Only the
@@ -41,9 +41,12 @@ all take `--format html|cmgfm` (default **html**: pass `cmgfm` for Markdown page
 - `import obsidian VAULT [--notebook NAME]`: one notebook named after the folder; a folder
   of notes → section, of folders → section group; notes beside subfolders go in a section
   **Notes**. `[[Wikilinks]]` become page links, embeds are copied into `assets/`; front
-  matter and `%%comments%%` are dropped; `.obsidian`, `.trash` skipped.
+  matter and `%%comments%%` are dropped; `.obsidian`, `.trash` skipped. Deep vaults import at once
+  since 0.0.45 (a note 40 folders down: 0.0.44 was still planning after 25 s). Notes more than 64
+  folders down are left out, and 0.0.45 reports them (vendor notes, not exercised).
 - `import joplin SOURCE.jex [--notebook NAME]`: top-level Joplin notebooks → notebooks,
-  resources → `assets/`.
+  resources → `assets/`. Since 0.0.45 (vendor notes, not exercised) a notebook that fails is listed
+  as skipped with its error and the rest still import; 0.0.44 stopped there with no report.
 - `--existing replace` builds the new OneNote section first and recycles the old one since
   0.0.43 (vendor notes, not exercised); 0.0.42 deleted it first.
 - `import onenote [SOURCE] [--all-versions]`: a folder of `.one` files (searched all the
@@ -81,4 +84,5 @@ and window-only `inspect`, `close_dialog`, `screenshot` (need `--connect`). Reso
 
 Since 0.0.43 a session, and the app's control channel, refuse every command that takes a path
 outside the notebooks folder (list in [gotchas.md](gotchas.md)); `notecraft-cli run` accepts
-them. The command list, usage and MCP tools of 0.0.44 are the same as in 0.0.43.
+them. The command ids, usage and MCP tools of 0.0.45 are the same as in 0.0.44; `cloud.folders`
+now also looks for pCloud.

@@ -6,7 +6,7 @@
     nc_commands.py --id page.save   one command in full
 
 There is no `--help` on run and no `describe`: this is the lookup. The registry is ~74
-commands in 0.0.44; print only the part you need.
+commands in 0.0.45; print only the part you need.
 """
 import argparse
 import os

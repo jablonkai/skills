@@ -1,4 +1,4 @@
-# Gotchas (NoteCraft 0.0.44)
+# Gotchas (NoteCraft 0.0.45)
 
 | Trap | What happens | Fix |
 |---|---|---|
@@ -23,12 +23,13 @@
 | `page.versions` | not one version per save: quick successive saves keep no intermediate copies; a restore snapshots the current body first | keep the loaded body yourself, or `backup.now` before bulk rewrites |
 | `expected_body` mismatch | "This page changed in another window or on disk…" exit 1 | reload, merge, save again |
 | Read-only or hard-linked `settings.toml` | every settings change fails since 0.0.43 (vendor notes, not reproduced); a `settings.toml.lock` beside it is normal | make the file writable, a single plain file |
+| Page file that is a symbolic link | since 0.0.45 `page.save` writes through a link that stays inside the notebook (vendor notes) and refuses one that leaves it ("is a link to a file outside its notebook, so it was not saved", exit 1); 0.0.44 replaced the link with a plain copy, so the linked file missed the edit | edit the linked file itself, or put a plain file in its place |
 | Read-only page | `page.save` fails "this page is locked read only" | `page.read_only locked=false`, save, lock again if it was locked |
 | `node.delete disposition=permanent` outside a protected section | "section protection changed, review the deletion again" | plain `node.delete` recycles; `recycle.purge` to remove for good |
 | `backup.restore node=…` | "the notebook this backup came from is not open" when the notebook was recreated (new id) | restore the whole backup (no `node`) as a new notebook |
 | `task.create`, `backup.now` folder | created if missing; same title → `-2.ics` | expect the suffix, list the folder |
 | Tags | `#important ` counts only at the start of a line, list item or To Do, with the space after; `mid #important word` and `#ideas` are not tags | start the line with the tag word and a space |
 | Bare `<` in an HTML page (`a < b`) | up to 0.0.43 the app's HTML reader could drop the words after it (vendor notes); `page.save` and `page.load` keep it as written in both | write `&lt;` |
-| `notecraft-cli --help` with no notebooks folder named | hangs (0.0.43 and 0.0.44) | `notecraft-cli` alone prints usage |
+| `notecraft-cli --help` with no notebooks folder named | hangs (0.0.43 to 0.0.45) | `notecraft-cli` alone prints usage |
 | Front matter in `body` | duplicated metadata block on the page | send only the part after the front matter / inside `<body>` |
 | Running the app binary | `/Applications/NoteCraft.app/Contents/MacOS/notecraft` with any flag opens the window | do not call it to probe; the skill stays headless |
