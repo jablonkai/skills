@@ -1,13 +1,13 @@
-# photocraft-cli reference (0.24.6)
+# photocraft-cli reference (0.25.0)
 
-Verified against `photocraft-cli 0.24.6 (3d66f4ef4, 2026-12-10)`; it takes every flag listed here. Every subcommand prints
+Verified against `photocraft-cli 0.25.0 (ce1b4ec66, 2026-12-28)`; it takes every flag listed here. Every subcommand prints
 its own help with `photocraft-cli <sub> --help`; a flag the subcommand doesn't take is
 an error. The CLI is the trusted local route: unlike `serve`, MCP and the desktop
 control port, it may use ordinary filesystem paths.
 
 ## Contents
 - [run](#run) · [info](#info) · [convert](#convert) · [batch](#batch) · [droplet](#droplet)
-- [commands](#commands) · [serve](#serve) · [mcp](#mcp) · [Formats and quality](#formats-and-quality)
+- [commands](#commands) · [serve](#serve) · [mcp](#mcp) · [perf-report](#perf-report) · [Formats and quality](#formats-and-quality)
 
 ## run
 
@@ -21,11 +21,13 @@ The format flags, shared by `run`, `convert` and `batch`: `--tiff-layers`,
 `--tiff-compression none|lzw|zip`, `--jpeg-format baseline|optimized|progressive`,
 `--tga-bits 24|32`, `--dpx-bits 8|10|12|16`, `--dds-compression none|bc1|bc2|bc3`,
 `--dds-mipmaps`.
-Further flags seen in 0.24.6 help: `--metadata all|none|scrub` (flat exports embed the XMP packet
-by default; `scrub` also drops EXIF and is refused for PSD/PSB/.pcraft output, verified on 0.24.6), `--tiff-transparency on|off`, `--tiff-pyramid`, `--no-maximize-compatibility`
+Further flags in the help: `--metadata all|none|scrub` (flat exports embed the XMP packet
+by default; `scrub` also drops EXIF and is refused for PSD/PSB/.pcraft output, verified on 0.25.0), `--tiff-transparency on|off`, `--tiff-pyramid`, `--no-maximize-compatibility`
 (layered PSD without the merged image), `--pcraft-full-composite`, `--gpu`/`--no-gpu`,
 `--approve-high-memory` (PSD/PSB imports), and for `convert` `--pdf-dpi`, `--pdf-pages`
-and `--pdf-editable` (experimental). Not exercised by this skill.
+and `--pdf-editable` (experimental). New in 0.25.0: `--no-system-fonts` (draw text with the bundled
+fonts only, so a file renders the same on another computer) and `--scratch-dir DIR`. Apart from
+`--metadata scrub` and `--no-system-fonts`, not exercised by this skill.
 
 - Opens the file (or creates one with `file.new` params), runs the commands in order, and
   saves to `--out`. Each `--params` belongs to the `--cmd` before it.
@@ -87,7 +89,7 @@ photocraft-cli batch --actions <actions.json | set.atn> [--action <name>] \
   (0.21.0), which puts every result straight into `--out`, so same-named files in
   subfolders overwrite each other: add `--naming '{serial}-{name}.{ext}'` (tokens `{name}`,
   `{serial}`, `{date}`, `{ext}`; `--start-serial N`; a template without `{ext}` writes
-  files with no extension, verified on 0.24.6) or use `file.automate.batch` with
+  files with no extension, verified on 0.25.0) or use `file.automate.batch` with
   `"includeSubfolders": true` plus `namingComponents` to keep the tree (see
   [recipes.md](recipes.md#folder-batch-resize-sharpen-convert)). The output keeps the
   base name and takes the `--format` extension. `--stop-on-error` halts at the first
@@ -123,12 +125,15 @@ to it. Droplet `quality` is **0..12** (Photoshop's JPEG scale), not 1..100.
 ## commands
 
 ```sh
-photocraft-cli commands [--json] [--filter <text>] [<id>]
+photocraft-cli commands [--all] [--json] [--filter <text>] [<id|group>…]
 ```
 
-The engine registry: 1040 commands in 0.24.6. `--filter` matches the id and label. The
-list shows no params; `--json`, or an exact id (`photocraft-cli commands file.new`, which
-prints its label, menu and `params` signature), does. `scripts/pc_inspect.py commands
+The engine registry: 1133 commands in 0.25.0. **With no argument it prints only a summary by
+group since 0.25.0**; `--all` gives the full list that 0.24.6 printed, a group name
+(`commands layerComp`) lists that group, and several ids can be asked for at once. `--filter`
+matches the id and label. The lists show no params; `--json` (every command, as before) or an
+exact id (`photocraft-cli commands file.new`, which prints its label, menu and `params`
+signature) does. `scripts/pc_inspect.py commands
 <words…>` shows the signatures of every match. That's the source of truth
 whenever this reference and the binary disagree.
 
@@ -151,14 +156,21 @@ photocraft-cli mcp [--headless] [--when-closed launch|headless|error] \
   [--automation-read-root <dir>] [--automation-write-root <dir>]
 ```
 
-An MCP server on stdio. In 0.24.6 it drives the open PhotoCraft window when the person has
-allowed agents (ArtCraft Launcher › Settings › AI agents), otherwise it runs headless;
+An MCP server on stdio. **Since 0.25.0 it refuses to start without both automation roots**
+(unless `--bridge` is given), so a client configured for 0.24.6 without them must be updated. It
+drives the open PhotoCraft window when the person has allowed agents (ArtCraft Launcher ›
+Settings › AI agents) and the window's agent folders lie inside the roots, otherwise it runs headless;
 `--headless` forces headless, `--when-closed` picks what happens while the app is closed,
 and `--bridge` targets an app started with `--control <port>`. The skill doesn't need it:
 `run`, `serve` and `scripts/pc_live.py` cover the same commands without registering an
 MCP client. Mention it only if the user wants PhotoCraft as an MCP server in their own
-client. Options that don't fit the mode are errors: the automation roots go with headless
-mode only (a bridged app sets its own roots at launch).
+client. A bridged app keeps to its own roots, set at launch or in its preferences.
+
+## perf-report
+
+`photocraft-cli perf-report [--quick] [--out FILE]` (new in 0.25.0) times a fixed set of
+operations and writes a JSON report with no names or paths; by its help nothing is sent anywhere.
+The skill doesn't need it.
 
 ## Formats and quality
 

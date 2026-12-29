@@ -1,4 +1,4 @@
-# Gotchas (verified on 0.24.6)
+# Gotchas (verified on 0.25.0)
 
 Each of these was hit while building the skill. Most fail silently, so a read-back is the
 only way to notice them.
@@ -66,16 +66,16 @@ Use `"what": "position"` or `"appearance"` for those kinds of change. See
   cap height above it. Place text, read its bounds, then `layer.translate` to the target
   (`pc_compose.py` does this for `anchor`).
 - `type.create` defaults to 12 pt Inter. Always pass `size` (and `font`/`color`). It
-  ignores a misspelled key: `"sizee": 40` gives 12 pt text and exit 0 (0.24.6).
+  ignores a misspelled key: `"sizee": 40` gives 12 pt text and exit 0 (0.25.0).
   `type.edit` does the same, so `"txt"` leaves the text as it was.
 - `doc.place` defaults to `fit: true`: an image larger than the canvas is shrunk to fit.
   Pass `fit: false` with an explicit `scale` (percent of its pixel size) when the size
   matters. `center` positions the layer's centre.
-- `layer.smartObjects.replaceContents` (and `serve`'s `doc.replaceSmartObject`) keeps
-  the old **scale**, not the old frame: a
-  1600 px replacement in a slot placed at 40% lands 640 px wide. Refit it with
-  `edit.transform {"layer": id, "quad": [[x0,y0],[x1,y0],[x1,y1],[x0,y1]]}`, using a quad
-  with the new image's aspect ratio inside the old box. Bicubic edges can add 1–2 px.
+- `layer.smartObjects.replaceContents` (and `serve`'s `doc.replaceSmartObject`) **fills the
+  old frame since 0.25.0**: an image of another shape is stretched, with exit 0 (600×600 into a
+  160×80 slot came out 160×80). `"fit": "contain"` or `"cover"` keeps its shape. 0.24.6 kept the
+  old **scale** (a 1600 px replacement in a slot placed at 40% landed 640 px wide); `"fit":
+  "none"` still does. Scripts that refit with `edit.transform` and a `quad` keep working.
 - Fill layers report `bounds: null`. A fill created without a selection covers the
   canvas; one created from a selection draws its shape through the **mask**. To measure
   the shape, run `select.loadSelection {"channel": "mask", "layer": id}` and then read
@@ -100,10 +100,12 @@ Use `"what": "position"` or `"appearance"` for those kinds of change. See
   add `{index}` to `naming` when set names may repeat.
 - `layer.hideLayers` toggles: it shows the layers if they are all hidden already. Use
   `layer.setProps {"visible": false}` for an idempotent hide.
-- Data-set CSVs: the first column names the sets only when its header is exactly
-  `dataSet`. With `name` or `Name` it is treated as a variable, and the sets come out as
-  "Data Set 1…" and the files as `Data Set 1.png…` (0.24.5 keeps the spaces, in `run`
-  and `serve` alike; older builds wrote `Data_Set_1.png`).
+- Data-set CSVs: since 0.25.0 the first column names the sets only with
+  `"useFirstColumnForNames": true`, in `run` (`file.import.variableDataSets`) and `serve`
+  (`doc.importDataSets`) alike. Without it the sets come out as "Data Set 1…" and the files as
+  `Data Set 1.png…`, with exit 0. 0.24.6 went by the header instead: exactly `dataSet`.
+- Layer-style defaults can change between releases: a drop shadow with no values is opacity 35,
+  distance 3, size 7 in 0.25.0 and was 75, 5, 5 in 0.24.6. Set them all for a stable look.
 - A layer style set with `"enabled": false` (0.24.5) stays in `info`'s `effects.items`
   with `enabled: false` and doesn't render. Read the flag, not just the `kind`;
   `pc_verify.py --effect` checks only enabled effects.
@@ -120,7 +122,7 @@ Use `"what": "position"` or `"appearance"` for those kinds of change. See
 - `photocraft-cli batch` does not recurse into subfolders unless given `--recursive`
   (0.21.0), and then every result lands flat in `--out`, so same-named files overwrite
   each other: add `--naming '{serial}-{name}.{ext}'`. `file.automate.batch` with
-  `"includeSubfolders": true` is flat too (on 0.24.6 a later same-named file silently
+  `"includeSubfolders": true` is flat too (on 0.25.0 a later same-named file silently
   replaces the earlier one); add `"namingComponents": [{"component":"name"},
   {"component":"extension"}]` to keep each result in its subfolder.
 - Export presets (`file.export.presets.save`) live in the process that saved them: a
