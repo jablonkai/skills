@@ -1,4 +1,4 @@
-# Gotchas (SolidCraft 0.76.0)
+# Gotchas (SolidCraft 0.77.0)
 
 ## Silent failures
 
@@ -27,13 +27,15 @@
   on a cylinder, sphere or cone (0.71.0 dropped the diameter), or an arc whose `end`
   and `sweep` differ. Since 0.73.0 a sketch circle or polygon is refused too; 0.72.1 kept the
   radius and dropped the diameter, with exit 0. Give one of them.
-- **Known wrong parts without a warning in 0.76.0** (from the vendor's release notes, not
+- **Known wrong parts without a warning in 0.77.0** (from the vendor's release notes, not
   reproduced here). Measure the volume and take a section after these:
   - a fillet or chamfer along the foot of a wall with a hole, pin, tube, boss, slot or groove in its
     way, or with a radius larger than the floor, the wall or the strip beside it: keep the radius
     within the flat part, make the fillet first, then the hole, boss or slot;
   - a fillet at the foot of a low step whose top slopes or whose top edge is already rounded, or one
     on both the top edge and the foot with a radius over half the step's height;
+  - a fillet on the edge of a slanted face that meets its neighbour at less than about 10°, or on the
+    upright corner of a square outlet under a funnel (0.76.0 builds that one right);
   - a variable fillet round a circular edge: the start point given is ignored, and the radius
     between the points can be slightly off;
   - moving a face that already has a fillet or chamfer on its edge: `solid.offset_face` can resize or
@@ -57,18 +59,23 @@
   - a sweep around a closed path with sharp corners when the profile stands on a corner:
     draw it at the middle of a long side;
   - a loft on two rails when one runs along a flat side: use one rail;
-  - `solid.scale` with different factors on a part with a half sphere or a slice of a ball
-    (`inspect.check_body` reports it, by the vendor's notes);
   - `surface.stitch` of all the faces of two overlapping solids at once, and `surface.extend` or
     `surface.trim` with extending on: check the area;
   - sheet metal cut at a corner or an end after its flanges were added: cut the sheet first;
   - joins and cuts where two faces all but touch, or between pieces of one ball: let the
-    parts overlap clearly;
+    parts overlap clearly. A join of several bodies at once now also fills gaps up to about 0.01 mm;
   - a STEP import whose solids share a wall, which can come in with material missing.
 
   Measured distances can be wrong too: between two round faces `inspect.measure` can read too
   large (vendor notes: by up to 10 mm for two cylinders at an angle). Give one part as a whole body.
 
+  Fixed in 0.77.0, so check parts built in 0.76.0 or earlier: `solid.scale` with different factors on
+  a part with a half sphere on its +X face (reproduced: a 20×24×24 block with an r10 half ball, factors
+  2, 1, 1.5: 65853.8 instead of 40843.2 mm³, with exit 0) and, by the vendor's notes, a fillet at a
+  wall's foot that filled the hole in a low boss (now refused: make the hole afterwards) or a slot
+  that opens at a rounded end wall, `surface.trim` and `surface.extend` that cut off another part of
+  the sheet, a second corner cut off sheet metal with tear reliefs, a loft between turned
+  sections, and a STEP hollow stored as a second closed shell that came in as material.
   Fixed in 0.76.0, so check parts built in 0.75.0 or earlier: a shell `outside` or `both` that opens a
   face ending at an inside corner (reproduced: an L of two 20 mm deep blocks, 2 mm wall, 11704 instead of
   11904 mm³) and, by the vendor's notes, a small boss over a pocket's edge that stayed solid in
@@ -141,6 +148,9 @@
   "value": 5}` on its end arc; then `eval` shows `dof: 0` and the width holds. A polygon's
   `radius` drifts the same way, and `sketch.polygon.inscribed` takes only a number there.
 
+- **A round across the fold of a drafted wall can be refused in 0.77.0** (vendor notes). A design
+  saved by 0.76.0 with one opens without the round and says so: try a smaller radius, and don't save
+  over the original.
 - **Changing an angle dimension turns only its second line since 0.74.0**; the first stays where
   it is. 0.73.0 could turn both: two free lines set from 45° to 20° came out at 8.4° and 28.4°.
   Name the line that must not move first, or fix it.
@@ -195,6 +205,6 @@
   `--in`, and refuses `--connect` (`exec doesn't take --connect`; earlier releases
   ignored the flag silently).
 - **The CLI on PATH may be older than the app** (0.22.1 against 0.25.0 once, 0.57.0
-  against 0.58.0 later; matching from 0.59.0 to 0.76.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
+  against 0.58.0 later; matching from 0.59.0 to 0.77.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
   designs saved by the newer app (`format 41; reads up to 36`). Use the app's copy,
   which `sclib.cli()` picks.

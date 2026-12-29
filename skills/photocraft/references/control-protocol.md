@@ -1,7 +1,7 @@
 # Control protocol: headless `serve` and the desktop control port
 
 Condensed from the vendor's `docs/control-protocol.md` (storytold/photocraft, v0.9.0),
-which is not shipped with the CLI, and checked against the installed 0.16.0, 0.17.0, 0.18.0, 0.19.0, 0.20.1, 0.22.0, 0.23.1, 0.24.1, 0.24.2, 0.24.3, 0.24.4, 0.24.5 and 0.24.6, where 0.16.0 added
+which is not shipped with the CLI, and checked against the installed 0.16.0, 0.17.0, 0.18.0, 0.19.0, 0.20.1, 0.22.0, 0.23.1, 0.24.1, 0.24.2, 0.24.3, 0.24.4, 0.24.5, 0.24.6 and 0.25.0 (`serve` only; the desktop port was last run on 0.23.1), where 0.16.0 added
 `doc.replaceSmartObject`.
 
 ## Contents
@@ -31,13 +31,13 @@ keeps serving.
 | `doc.new` | `file.new` params → `{document}` |
 | `doc.open` | `{path}` → `{index, name, width, height, layers, warnings}` |
 | `doc.place` | `{path, scale? (%), fit? (true), center? ([x, y]), index?}` → `{layer, scale, bounds [x0,y0,x1,y1], smartObject}`. Embeds a Smart Object above the active layer. `fit` defaults to true (shrinks to the canvas when larger); pass `fit:false` with an explicit `scale` |
-| `doc.replaceSmartObject` | `{path, layer? (active layer), index?}` → `{layer, instances, warnings}`. Replace Contents from the read root. Keeps the old **scale**, so refit with `edit.transform` + `quad` |
+| `doc.replaceSmartObject` | `{path, layer? (active layer), index?, fit? (contents\|cover\|contain\|none)}` → `{layer, instances, warnings}`. Replace Contents from the read root. Fills the old frame by default since 0.25.0 (see [gotchas.md](gotchas.md#geometry)) |
 | `doc.save` | `{path?, format?, quality? (1..100), index?, tiffLayers?, tgaBits?}`. `.pcraft`/`.psd`/`.psb` keep layers; any other extension writes a flattened copy and returns a warning. With no `path` only PSD/PSB/.pcraft writes back to its own file |
 | `doc.render` | `{index?, maxSide? (1024; 0 = full, max 2048), path?}`: a PNG preview to `path`, else `{mime, base64}` |
 | `doc.inspect` | `{index?}`: the same JSON as `photocraft-cli info` |
 | `doc.exportLayers` | `{dir, format? (png), prefix?, visibleOnly? (true), quality?, index?}` → `{files, count}`. Refuses to overwrite existing files |
 | `doc.exportDataSets` | `{dir, format?, dataSets?, naming? ("{name}\|{index}\|{document}"), index?}` → `{files, count}` |
-| `doc.importDataSets` | `{path, delimiter? (,), index?}` → `{imported}` |
+| `doc.importDataSets` | `{path, delimiter? (,), useFirstColumnForNames? (false), index?}` → `{imported}` |
 | `doc.select` / `doc.close` | `{index}` / `{index?}` |
 | `session.list` | open documents (with `dirty`) and the active index |
 | `engine.commands` | `{filter?}`: the registry with `params`, `enabled`, `disabledReason` |

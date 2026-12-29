@@ -1,6 +1,6 @@
-# Engine commands most tasks need (pinned to 0.24.6)
+# Engine commands most tasks need (pinned to 0.25.0)
 
-The registry has 1040 commands (0.24.2 added `select.brush`, `edit.importProfile` and `file.scripts.loadMultipleDicomFiles`, which always errors; 0.24.3 added `paint.transformSymmetry`, `paint.symmetryHide` and `paint.symmetryLastUsed`, and `paint.setSymmetry` gained `radial`/`mandala` modes with `axes`; 0.24.4 added no ids; 0.24.5 added `layer.copyShapeAttributes`, `layer.pasteShapeAttributes` and `file.rawSaveImages`; 0.24.6 has the same number, and every id in this file is present). This table pins the ids that were exercised for this
+The registry has 1133 commands (0.24.2 added `select.brush`, `edit.importProfile` and `file.scripts.loadMultipleDicomFiles`, which always errors; 0.24.3 added `paint.transformSymmetry`, `paint.symmetryHide` and `paint.symmetryLastUsed`, and `paint.setSymmetry` gained `radial`/`mandala` modes with `axes`; 0.24.4 added no ids; 0.24.5 added `layer.copyShapeAttributes`, `layer.pasteShapeAttributes` and `file.rawSaveImages`; 0.24.6 added none; 0.25.0 added 93 and removed none, see [New in 0.25.0](#new-in-0250), and every id in this file is present). This table pins the ids that were exercised for this
 skill. For anything else, look it up instead of guessing an id:
 
 ```sh
@@ -11,7 +11,7 @@ python3 scripts/pc_inspect.py commands --exact image.imageSize
 
 A guessed id fails with `unknown command`. A wrong param key is refused by most commands
 (``unknown parameter `opacty` (expected: …)``), but `type.create` and `type.edit` ignore it
-(0.24.6), so read the signature. `layer` params take a **numeric id** (see
+(0.25.0), so read the signature. `layer` params take a **numeric id** (see
 [gotchas.md](gotchas.md#layer-names-vs-ids)). A trailing `?` marks an optional param; `=x`
 is the default.
 
@@ -62,7 +62,7 @@ is the default.
 | `layer.copyShapeAttributes` / `layer.pasteShapeAttributes` | `layer` (0.24.5): copy one shape layer's fill and stroke, paste onto `layer` or every selected shape layer → `{layers}` (verified on 0.24.6) |
 | `layer.newAdjustmentLayer.<kind>` | `curves`, `levels`, `brightnessContrast`, `hueSaturation`, `vibrance`, `colorBalance`, `blackWhite`, `photoFilter`, `exposure`, `gradientMap`, `colorLookup`, `selectiveColor`, `channelMixer`, `invert`, `posterize`, `threshold` |
 | `file.placeEmbedded` / `file.placeLinked` | `path`, `scale`, `fit`, `center` (CLI `run` only; in serve use `doc.place`) |
-| `layer.smartObjects.replaceContents` | `layer`, `path` (CLI `run` only; in `serve` use `doc.replaceSmartObject`) |
+| `layer.smartObjects.replaceContents` | `layer`, `path`, `fit` contents\|cover\|contain\|none (0.25.0; default `contents` stretches to the old frame) (CLI `run` only; in `serve` use `doc.replaceSmartObject`) |
 
 ## Selections and masks
 
@@ -77,8 +77,8 @@ is the default.
 
 ## Layer styles
 
-`layer.layerStyle.dropShadow` (`color`, `opacity` 0..100, `angle`, `distance`, `spread`,
-`size`), `.stroke` (`size`, `position`, `color`), `.outerGlow`, `.innerShadow`,
+`layer.layerStyle.dropShadow` (`color`, `opacity` 0..100 = 35, `angle`, `distance` = 3, `spread`,
+`size` = 7; up to 0.24.6 the defaults were 75, 5 and 5), `.stroke` (`size`, `position`, `color`), `.outerGlow`, `.innerShadow`,
 `.innerGlow`, `.colorOverlay`, `.gradientOverlay`, `.patternOverlay`, `.bevelEmboss`,
 `.satin`. Each takes `layer` (numeric id); without it they act on the selected layer(s).
 `"enabled": false` (0.24.5) switches an effect off but keeps it: `info` lists it with
@@ -108,10 +108,26 @@ These act on the active pixel layer. On a Smart Object they become smart filters
 | `file.export.layerCompsToFiles` | `dir`, `format` png\|png8\|png24\|jpg\|psd\|tiff\|tga\|bmp\|pdf (0.24.2; other formats the encoder writes, such as `gif`, work too, verified on 0.24.6; an unknown type errors and writes nothing), `prefix`, `comps` [id], `tiffLayers` (default true; false writes a flat TIFF), `index` (default true; false names files `<prefix>_<comp>.<ext>`, verified on 0.24.3). Files are named `<prefix>_NNNN_<comp>.<ext>`. `dir` must exist: a missing one fails with `Destination does not exist` and is not created (CLI `run` only) |
 | `file.export.layersToFiles` | `dir`, `format`, `prefix`, `visibleOnly` (CLI `run` only; in serve use `doc.exportLayers`) |
 | `image.variables.define` | `defs: [{name, layer: <numeric id>, type: textReplacement\|visibility\|pixelReplacement}]` (**names are refused here**) |
-| `file.import.variableDataSets` | `path` (CSV), `delimiter`. Header = variable names; a first column headed **`dataSet`** names each set |
+| `file.import.variableDataSets` | `path` (CSV), `delimiter`, `useFirstColumnForNames` (0.25.0, **default false**: without it the sets are `Data Set N`), `replace` (default true), `encoding`. Header = variable names |
 | `image.variables.dataSets` | `dataSets: [{name, values: [{variable, kind, value}]}]`, `append` |
 | `file.export.dataSetsAsFiles` | `dir`, `format`, `naming` "{name}" \| "{index}" \| "{document}", and in 0.24.5 "{number}" (one-based) \| "{paddedNumber}" (`{index}` came out as `002`, verified on 0.24.6); `start` is a zero-based first set. Colliding file names are rejected before anything is written |
 | `file.export.presets.save` / `.get` / `.list` / `.delete` | `name`, `settings` {format, quality 1..100, scale, width, height, metadata…}. Not kept between `run` processes (see [gotchas.md](gotchas.md#process)) |
+
+## New in 0.25.0
+
+Exercised:
+- `layer.newFilterLayer.<group>.<filter>` (blur, noise, sharpen, stylize, pixelate, other): a
+  filter as a layer of its own, edited with `layer.setFilterLayer`. **Only `.pcraft` can hold it**: a
+  PSD drops it with a warning on stderr and exit 0;
+- `layer.newAdjustmentLayer.clarityDehaze`: a PSD turns it into a pixel layer, with a warning.
+  Save `.pcraft` for both, and read the warnings.
+
+Not exercised: `layer.newAdjustmentLayer.light` / `.grain` / `.rawDevelop`, `layer.setPosition`,
+`layer.copySvg` (refuses a smart object), `layer.fillBehind`, `layer.convertToMockup`,
+`layer.blendIntoScene`, `shape.roundCorners`, `slice.combine` / `.arrange`, `type.dynamicText.*`,
+`type.characterStyle.load`, `brush.presets.exportAbr`, `gradient.presets.exportGrd`,
+`document.before` / `.openBefore`, and `pdfStandard` (PDF/X) on `file.saveACopy`,
+`file.automate.batch` and `file.export.layersToFiles`.
 
 ## Actions and automation
 

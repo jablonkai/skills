@@ -1,6 +1,6 @@
 # Recipes
 
-Recipes are verified end to end on 0.9.0, and again on 0.24.6 (composition, template
+Recipes are verified end to end on 0.9.0, and again on 0.25.0 (composition, template
 and comps, data sets, session measuring, smart-object swap, batch, droplet; the live app
 last on 0.23.1), except
 the `.atn` playback and the `pixelReplacement` variable, which follow the registry docs. `S` is this skill's `scripts/` folder, so
@@ -72,7 +72,7 @@ exact size use `image.imageSize`; for a crop-to-fill use `image.crop` with
 The `batch` subcommand reads only the top level of `--in` unless `--recursive`, which
 writes flat. For a folder tree, call the engine's batch command (0.10.0+). With
 `includeSubfolders` alone its output is flat too, and a later same-named file replaces an
-earlier one (0.24.6); `namingComponents` keeps each result in its subfolder under
+earlier one (0.25.0); `namingComponents` keeps each result in its subfolder under
 `output`. The reply lists every written file:
 
 ```sh
@@ -136,29 +136,35 @@ above. For bottom-right with a 40 px margin: `dx = W - 40 - (x + w)`,
 (a badge's shape and its text), with `layer.translate {"layer": id, "dx", "dy"}`, and
 save. The measuring selection only lives in that session, so run `select.deselect` there
 (in a later `photocraft-cli run` there is nothing to clear: it failed with "no selection"
-in older builds and is a no-op on 0.24.6). For alignment within a selection or the canvas,
+in older builds and is a no-op on 0.25.0). For alignment within a selection or the canvas,
 `layer.align.*` with `"to": "canvas"` works on the selected layers.
 
 ## Replace a smart-object image
 
 ```sh
 photocraft-cli run mockup.psd \
-  --cmd layer.smartObjects.replaceContents --params '{"layer":7,"path":"/abs/new.jpg"}' \
-  --cmd edit.transform --params '{"layer":7,"quad":[[880,40],[1040,40],[1040,200],[880,200]]}' \
+  --cmd layer.smartObjects.replaceContents --params '{"layer":7,"path":"/abs/new.jpg","fit":"contain"}' \
   --out out/mockup-new.psd
 ```
 
-The replacement keeps the old *scale*. The quad (the old `[x, y, w, h]` box from `info`,
-as its corners clockwise from top-left) refits it. If the aspect ratio differs, shrink
-the quad to the new aspect inside the old box so the image isn't distorted.
+`fit` (0.25.0) decides how the new image sits in the old box. A 600×600 image in a 160×80 slot:
+
+| `fit` | Result |
+|---|---|
+| `contents` (default) | 160×80: fills the box, **stretched** when the shape differs |
+| `contain` | 80×80, centred in the box |
+| `cover` | 160×160, centred; it is not cropped, so it sticks out of the box |
+| `none` | the old scale, from the old top-left corner (what 0.24.6 always did) |
+
+For any other box, follow with `edit.transform {"layer": id, "quad": [[x0,y0],[x1,y0],[x1,y1],[x0,y1]]}`.
+0.24.6 and older refuse `fit`: leave it out there and refit with that `quad`.
 
 In `serve` (`pc_session.py`), `layer.smartObjects.replaceContents` is disabled; use the
-scoped method, which has the same scale behaviour, then the same `edit.transform`:
+scoped method, which takes the same `fit`:
 
 ```json
 [{"method":"doc.open","params":{"path":"/abs/mockup.psd"}},
- {"method":"doc.replaceSmartObject","params":{"path":"/abs/new.jpg","layer":"@layer:Photo"}},
- {"cmd":"edit.transform","params":{"layer":"@layer:Photo","quad":[[880,40],[1040,40],[1040,200],[880,200]]}},
+ {"method":"doc.replaceSmartObject","params":{"path":"/abs/new.jpg","layer":"@layer:Photo","fit":"contain"}},
  {"method":"doc.save","params":{"path":"/abs/out/mockup-new.psd"}}]
 ```
 
@@ -177,12 +183,13 @@ python3 $S/pc_inspect.py ids promo.psd Title Badge      # numeric ids: define re
 mkdir -p out/variants
 photocraft-cli run promo.psd \
   --cmd image.variables.define --params '{"defs":[{"name":"headline","layer":6,"type":"textReplacement"},{"name":"showBadge","layer":8,"type":"visibility"}]}' \
-  --cmd file.import.variableDataSets --params '{"path":"/abs/variants.csv"}' \
+  --cmd file.import.variableDataSets --params '{"path":"/abs/variants.csv","useFirstColumnForNames":true}' \
   --cmd file.export.dataSetsAsFiles --params '{"dir":"/abs/out/variants","format":"png","naming":"{name}"}'
 ```
 
-This writes `spring.png` and `summer.png`. The first column must be headed `dataSet` to
-name the sets. For an image swap, define a `pixelReplacement` variable on a Smart Object
+This writes `spring.png` and `summer.png`. Without `useFirstColumnForNames` (0.25.0) they come out as
+`Data Set 1.png` and `Data Set 2.png`; 0.24.6 took the names from a first column headed `dataSet`,
+so keep that header. In `serve`, `doc.importDataSets` takes the same flag. For an image swap, define a `pixelReplacement` variable on a Smart Object
 or pixel layer (`method` fit|fill|asIs|conform). Its CSV values should be image paths:
 check with one data set before exporting all of them. Add
 `--out template-with-vars.psd` to keep the definitions.
