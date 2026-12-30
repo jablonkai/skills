@@ -1,13 +1,13 @@
-# anicraft-cli 0.3.0
+# anicraft-cli 0.4.0
 
 | Subcommand | Does |
 |---|---|
 | `new --out F [--width W] [--height H] [--fps F]` | empty document (default 1280×720; 1 frame, one `Layer 1`) |
 | `info F` | JSON: stage, scenes, layers → keyframes (0-based `start`, `duration`, element **count**, `tween` name, `motion` props, `script`, `sound`), library symbols, selection, history |
 | `exec F CMD ['{json}'] [--save OUT]` | one command; prints its result. Without `--save` nothing is written |
-| `run F script.json [--save OUT \| --in-place]` | a list of `{"cmd","params"}`, or a saved command; one undo step, and **nothing changes if a step fails**. Results can't feed later steps |
+| `run F script.json [--save OUT \| --in-place]` | a list of `{"cmd","params"}`, or a saved command. Stops at the first failing step and `--save` then writes nothing, but with a bare list **files that earlier steps exported stay**. Results can't feed later steps |
 | `serve F` | JSON lines: `{"id","cmd","params"}` in → `{"id","ok","result"|"error","frame","revision"}` out. Keeps going after an error. First line is `{"ready":true,"version":…}` |
-| `mcp [F]` | Model Context Protocol server on stdio (not used by this skill) |
+| `mcp [F]` | Model Context Protocol server on stdio (not used by this skill). Can act on the open AniCraft window, see [security.md](security.md) |
 | `render F --out f.png [--frame N] [--scale S]` | one frame, **1-based** |
 | `render-seq F --out-dir D [--from A] [--to B] [--scale S]` | `frame_00001.png`…, 1-based |
 | `gif F --out a.gif [--from A] [--to B] [--scale S] [--overwrite yes]` | quick GIF, 1-based |
@@ -42,6 +42,8 @@ already reaches index 29 it inserts one more frame instead.
 - `layer.new` → `{layer}`; `file.import` → `{bitmap, layer, …}` (a new layer, made active);
   `file.import_to_library` → `{bitmap}` or `{sound}`.
 - `bone.add` → `{bone, layer, created}`; `text.create` → `{element, font, width, height}`.
-- `timeline.create_motion_tween` → `{motion, target, frames}`; `create_tween` / `create_shape_tween` → `{tween, kind, easing}`.
+- `timeline.create_motion_tween` → `{motion, target, frames, converted}`, plus `symbol, symbol_name,
+  symbol_kind` when it had to make a symbol (`kind` picks its type, since 0.4.0); `create_tween` / `create_shape_tween` → `{tween, kind, easing}`.
 - Exports → `{written, frames, bytes, …}` plus format specifics (`width/height/fps/audio`,
+  video `encoder: built-in|ffmpeg` and `encoding`, GIF `movie_frames`,
   sprite `columns/rows/map`, Lottie/HTML `notes` and `report` on what was approximated).

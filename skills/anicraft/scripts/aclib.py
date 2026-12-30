@@ -5,7 +5,7 @@ headless session in which each command's result (element, instance, bone, layer 
 available to the next one. `run` can't do that, so every multi-step build goes through
 `Serve`.
 
-Frame bases (verified on 0.3.0):
+Frame bases (verified on 0.4.0):
 - CLI flags (`render --frame`, `render-seq/gif --from/--to`) are 1-based, like the timeline.
 - Command params (`frame`, export `from`/`to`), `info` and the file are 0-based.
 """
@@ -15,14 +15,15 @@ import shutil
 import subprocess
 import sys
 
-PINNED_VERSION = "0.3.0"
+PINNED_VERSION = "0.4.0"
 
 # Commands whose `from` / `to` params are frames (in all others `from`/`to` are ids,
 # e.g. bone.add). `frame` is a frame index in every command that takes it at top level.
 FRAME_RANGE_COMMANDS = {
     "file.export_video", "file.export_gif", "file.export_png_sequence",
     "file.export_sprite_sheet", "file.export_lottie", "file.export_audio",
-    "timeline.move_keyframes",
+    "file.export_apng", "file.export_webp", "file.export_svg_sequence",
+    "timeline.move_keyframes", "timeline.move_spans",
 }
 
 

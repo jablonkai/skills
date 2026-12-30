@@ -10,7 +10,7 @@ Spec (paths in it are relative to the spec's folder):
     "new": {"width": 1080, "height": 1080, "fps": 30, "background": "#ffffff"},
     "source": "in.anicraft",          # instead of "new": edit a copy of an existing file
     "out": "ball.anicraft",            # never the source; --overwrite replaces it and
-                                     # any existing export files
+                                     # any existing export files and renders
     "frames": "timeline",              # default: frame numbers in the spec are 1-based
                                        # (as in the timeline); "engine": 0-based, as sent
     "steps": [
@@ -112,7 +112,7 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("spec")
     ap.add_argument("--overwrite", action="store_true",
-                    help="replace an existing out file and existing export files")
+                    help="replace an existing out file, export files and renders")
     ap.add_argument("--dry-run", action="store_true",
                     help="print the steps with frames converted; run nothing")
     ap.add_argument("--plugins", help="WebAssembly plug-in folder (off by default)")
@@ -133,6 +133,14 @@ def main():
         sys.exit("out must not be the source file: edit a copy")
     if os.path.exists(out) and not args.overwrite and not args.dry_run:
         sys.exit("%s exists (pass --overwrite to replace it)" % out)
+    renders = spec.get("renders")
+    pngs = []
+    if renders:
+        rdir = os.path.abspath(renders.get("dir", "renders"))
+        pngs = [(n, os.path.join(rdir, "frame_%04d.png" % n)) for n in renders.get("frames", [1])]
+        taken = [p for _, p in pngs if os.path.exists(p)]
+        if taken and not args.overwrite and not args.dry_run:
+            sys.exit("%s exists (pass --overwrite to replace it)" % taken[0])
 
     steps = spec.get("steps", [])
     if args.dry_run:
@@ -217,13 +225,12 @@ def main():
         "frames": info.get("frames"),
         "layers": layer_summary(info),
     })
-    renders = spec.get("renders")
     if renders:
-        rdir = os.path.abspath(renders.get("dir", "renders"))
         os.makedirs(rdir, exist_ok=True)
         report["renders"] = []
-        for n in renders.get("frames", [1]):
-            png = os.path.join(rdir, "frame_%04d.png" % n)
+        for n, png in pngs:
+            if os.path.exists(png):
+                os.unlink(png)  # --overwrite was given; `render` never replaces a file
             cmd = ["render", out, "--out", png, "--frame", str(n)]
             if renders.get("scale"):
                 cmd += ["--scale", str(renders["scale"])]

@@ -1,4 +1,4 @@
-# Gotchas (AniCraft 0.3.0)
+# Gotchas (AniCraft 0.4.0)
 
 Each of these was hit while building the skill.
 
@@ -37,11 +37,13 @@ Each of these was hit while building the skill.
 - Shape tweens need raw shapes on both ends; hints are inactive until both ends are
   placed, and `move_hint` fails if the side's keyframe has no shape ("no shape on that
   keyframe") — usually because the end shape was drawn on the wrong keyframe.
-- No bounce/elastic easing — eight presets only (see recipes).
+- Easing takes more than the menu names: `BounceOut`, `ElasticOut`, `BackOut` and their In/InOut
+  forms, or `{bezier: [x1, y1, x2, y2]}`, for motion, classic and shape tweens (see recipes).
 
 ## Camera and bones
 - `camera.set {frame}` without a camera keyframe at that frame changes the whole span
-  (zoom 140 everywhere). Key it, then `create_tween` on the camera layer.
+  (zoom 140 everywhere). Since 0.4.0 the result has `keyframe` and a `note` that says so; 0.3.0 was
+  silent. Key it, then `create_tween` on the camera layer.
 - A camera zoom crops the stage edges: at zoom Z only stage/Z around the camera centre
   is seen. Objects near the edges at the zoomed end are cut off — move them inward and
   run `ac_verify.py edges … --color <fill>`.
@@ -57,6 +59,8 @@ Each of these was hit while building the skill.
 - Colours: `#rrggbb` only (`#e33` → "must be a colour like #ff8800").
 - Overwrite needs `"confirm": true` (`file.save_as`, exports); serve returns an error
   instead of prompting.
+- The CLI's `render --out` never replaces an existing PNG and has no overwrite flag: delete the old
+  one or use a new name (`ac_build.py --overwrite` does it for the spec's `renders`).
 - `serve` keeps going after an error. `ac_build.py` stops and saves nothing.
 - `info` counts elements; element detail (text content, bitmaps, transforms) is only in
   the saved JSON — `ac_inspect.py` reads it.
@@ -64,5 +68,12 @@ Each of these was hit while building the skill.
   changes nothing. Check the result values, not just `ok`.
 - Drawing while the camera layer is active fails ("'Camera' is the camera layer") — pass
   `on.layer` after `camera.add`.
-- No `.fla`/XFL import. Import is SVG, PNG/JPG and WAV/OGG/MP3 only.
-- Video export needs ffmpeg; set `ANICRAFT_FFMPEG` or pass `ffmpeg` when it isn't on PATH.
+- `file.import` reads SVG, PNG, JPG, WAV/OGG/MP3 and, since 0.4.0, BMP, WebP, GIF (first frame) and PSD
+  (PSD and GIF not exercised). `.fla` and `.xfl` are opened as documents, not imported (not exercised;
+  vendor notes: a legacy `.fla` loses its classic-tween easing). `file.open` also reads a Lottie
+  `.json`, but drops images, text, mattes and animated paths; read its `left_out`.
+- **An export refuses to replace the document it came from** since 0.4.0, even with `confirm`. 0.3.0
+  overwrote the `.anicraft` file with the PNG.
+- A document that sets a video encoder setting in its publish settings is saved in a format 0.3.0
+  can't open (vendor notes).
+- WebM export needs ffmpeg, MP4 doesn't since 0.4.0; set `ANICRAFT_FFMPEG` or pass `ffmpeg` when it isn't on PATH.

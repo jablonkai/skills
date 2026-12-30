@@ -1,4 +1,4 @@
-# Gotchas (SolidCraft 0.77.0)
+# Gotchas (SolidCraft 0.78.0)
 
 ## Silent failures
 
@@ -27,15 +27,18 @@
   on a cylinder, sphere or cone (0.71.0 dropped the diameter), or an arc whose `end`
   and `sweep` differ. Since 0.73.0 a sketch circle or polygon is refused too; 0.72.1 kept the
   radius and dropped the diameter, with exit 0. Give one of them.
-- **Known wrong parts without a warning in 0.77.0** (from the vendor's release notes, not
+- **Known wrong parts without a warning in 0.78.0** (from the vendor's release notes, not
   reproduced here). Measure the volume and take a section after these:
   - a fillet or chamfer along the foot of a wall with a hole, pin, tube, boss, slot or groove in its
     way, or with a radius larger than the floor, the wall or the strip beside it: keep the radius
     within the flat part, make the fillet first, then the hole, boss or slot;
   - a fillet at the foot of a low step whose top slopes or whose top edge is already rounded, or one
     on both the top edge and the foot with a radius over half the step's height;
-  - a fillet on the edge of a slanted face that meets its neighbour at less than about 10°, or on the
-    upright corner of a square outlet under a funnel (0.76.0 builds that one right);
+  - a fillet on the edge of a slanted face that meets its neighbour at less than about 10°, or on a
+    funnel with a square outlet when the upright and the sloping edge are rounded in two fillets: pick
+    both in one;
+  - a fillet in the inside corner of an L with a radius larger than both legs, or in an inside corner
+    over two chamfers when a slot or pocket cuts into it (up to 3 % small): make the opening afterwards;
   - a variable fillet round a circular edge: the start point given is ignored, and the radius
     between the points can be slightly off;
   - moving a face that already has a fillet or chamfer on its edge: `solid.offset_face` can resize or
@@ -46,6 +49,10 @@
   - a chamfer between a cylinder and a flat that leans to its axis, on the slanted end of a shaft, on
     the feet of two pins on a round bar in one step (use one chamfer each), with two sizes on
     a leaning hole, or in two steps on the foot of a leaning blade (pick both edges at once);
+  - an equal-distance chamfer between a flat and a round side that reaches the middle of the flat, which
+    can cut almost nothing: give the same distance twice as two distances;
+  - editing a hole, even only its diameter, when its component was moved or its face touches another
+    part: the hole can jump, so check `inspect.holes`;
   - deleting one corner round of a pocket whose rim is rounded, or of a boss whose foot is;
   - a shell of one body made of several solids, such as two blocks from a STEP file: touching
     solids can stay full (`inside`), solids up to two wall thicknesses apart can get a wrong wall
@@ -58,6 +65,7 @@
     a screw-shaped groove as wide as the disc, which can remove nothing;
   - a sweep around a closed path with sharp corners when the profile stands on a corner:
     draw it at the middle of a long side;
+  - `surface.sweep` of an open profile along a closed path with an arc, which can lose half its walls;
   - a loft on two rails when one runs along a flat side: use one rail;
   - `surface.stitch` of all the faces of two overlapping solids at once, and `surface.extend` or
     `surface.trim` with extending on: check the area;
@@ -69,6 +77,14 @@
   Measured distances can be wrong too: between two round faces `inspect.measure` can read too
   large (vendor notes: by up to 10 mm for two cylinders at an angle). Give one part as a whole body.
 
+  Fixed in 0.78.0, so check parts built in 0.77.0 or earlier: a shell `outside` over a blind hole
+  narrower than twice the wall, which left the hole open without a wall (reproduced: a 20 mm cube with a
+  Ø3×10 hole, 2 mm wall, open below: 4657.9 instead of 4742.7 mm³, with exit 0) and, by the vendor's notes, a
+  chamfer by distance and angle beside a curved face that was built at another size (now refused with the
+  largest one that fits), the rounds of a funnel's square outlet, a sweep whose profile is too wide for a
+  sharp corner and a loft whose two rails pass each other (both now refused), an extrude of a spline that crosses
+  itself, and a STEP in inches that came in at the wrong size. A design saved with one of these opens
+  as it was saved, with a message.
   Fixed in 0.77.0, so check parts built in 0.76.0 or earlier: `solid.scale` with different factors on
   a part with a half sphere on its +X face (reproduced: a 20×24×24 block with an r10 half ball, factors
   2, 1, 1.5: 65853.8 instead of 40843.2 mm³, with exit 0) and, by the vendor's notes, a fillet at a
@@ -148,9 +164,8 @@
   "value": 5}` on its end arc; then `eval` shows `dof: 0` and the width holds. A polygon's
   `radius` drifts the same way, and `sketch.polygon.inscribed` takes only a number there.
 
-- **A round across the fold of a drafted wall can be refused in 0.77.0** (vendor notes). A design
-  saved by 0.76.0 with one opens without the round and says so: try a smaller radius, and don't save
-  over the original.
+- **A round across the fold of a drafted wall was refused only by 0.77.0** (vendor notes); 0.78.0
+  builds it again.
 - **Changing an angle dimension turns only its second line since 0.74.0**; the first stays where
   it is. 0.73.0 could turn both: two free lines set from 45° to 20° came out at 8.4° and 28.4°.
   Name the line that must not move first, or fix it.
@@ -205,6 +220,6 @@
   `--in`, and refuses `--connect` (`exec doesn't take --connect`; earlier releases
   ignored the flag silently).
 - **The CLI on PATH may be older than the app** (0.22.1 against 0.25.0 once, 0.57.0
-  against 0.58.0 later; matching from 0.59.0 to 0.77.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
+  against 0.58.0 later; matching from 0.59.0 to 0.78.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
   designs saved by the newer app (`format 41; reads up to 36`). Use the app's copy,
   which `sclib.cli()` picks.

@@ -1,11 +1,11 @@
-# solidcraft-cli 0.77.0
+# solidcraft-cli 0.78.0
 
 Use the CLI inside the app (`/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli`).
 A separately installed standalone copy (`~/.local/bin/solidcraft-cli`, a link into
 `~/.local/share/artcraft-cli/solidcraft/current/`, itself a link to a version folder
-such as `0.77.0/`; there is no `artcraft-cli` command on PATH) can be
+such as `0.78.0/`; there is no `artcraft-cli` command on PATH) can be
 older: it was once 0.22.1, with 461 commands instead of 493, and at the 0.58.0 check it
-was still 0.57.0. At 0.59.0, 0.60.1, 0.60.2, 0.61.0, 0.62.0, 0.63.0, 0.64.0, 0.65.0, 0.66.0, 0.67.0, 0.68.0, 0.69.1, 0.70.0, 0.71.0, 0.72.0, 0.72.1, 0.73.0, 0.74.0, 0.75.0, 0.76.0 and 0.77.0 both copies match (same version, help text and
+was still 0.57.0. At 0.59.0, 0.60.1, 0.60.2, 0.61.0, 0.62.0, 0.63.0, 0.64.0, 0.65.0, 0.66.0, 0.67.0, 0.68.0, 0.69.1, 0.70.0, 0.71.0, 0.72.0, 0.72.1, 0.73.0, 0.74.0, 0.75.0, 0.76.0, 0.77.0 and 0.78.0 both copies match (same version, help text and
 registry), and without the app the standalone copy works on its own. When they differ,
 `sclib.cli()` warns and uses the app's copy.
 The files differ: the app's `solidcraft-cli` is a small launcher that runs the app binary
@@ -16,11 +16,11 @@ and shows as `solidcraft-cli …`.
 
 ```sh
 SC=/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli
-$SC --version          # solidcraft-cli 0.77.0
+$SC --version          # solidcraft-cli 0.78.0
 $SC --help             # the full usage text below
 ```
 
-Designs are `.sc` files in 0.77.0 (the help and the registry call them that). A
+Designs are `.sc` files in 0.78.0 (the help and the registry call them that). A
 `.solidcraft` design from an earlier release opens as before, and `--save` or `file.save`
 to a `.solidcraft` path still writes the same container, so either name works; the
 scripts accept both.
@@ -65,7 +65,7 @@ format. `eval` and `run` replay it.
 `--camera` takes `{target:[x,y,z], yaw, pitch, distance, fov?}` in mm and radians.
 `--section` takes `z=27` (keeps the smaller side), `z=27,flip`, `XY`, `XZ` or `YZ`.
 Two global flags work with any subcommand: `--max-file-size 2GB` reads STEP and design
-files above the 512 MB / 256 MB defaults, and `--debug` logs to stderr. The 0.77.0 help (the same as in 0.75.0 and 0.76.0, which added `snapshot --threads`; with `snapshot --labels bodies`, new since 0.62.0) also
+files above the 512 MB / 256 MB defaults, and `--debug` logs to stderr. The 0.78.0 help (which adds `compare` and `eval --fail-on-warnings`; `snapshot --threads` is from 0.75.0; with `snapshot --labels bodies`, new since 0.62.0) also
 lists plugin-session flags (`--plugins-dir DIR`, `--keep-plugin-approvals`, `--plugin-limits F.json`) and
 `render --legacy-memory-admission`; the skill uses none of them. `run --timings`
 (with `--profile` for the kernel's share) prints per-step milliseconds for a slow script.
@@ -129,7 +129,7 @@ which:
   `--param-check strict` too;
 - file access is limited to the `--allow-path` folders, the open design's folder and a
   temp folder. `--allow-any-path` lifts the limit; don't use it;
-- `tools/list` names only the core tools in 0.77.0 (`find_commands`, which takes `fields` since 0.76.0 to return only those, `call_command`,
+- `tools/list` names only the core tools in 0.78.0 (`find_commands`, which takes `fields` since 0.76.0 to return only those, `call_command`,
   `batch`, `run_script` (new in 0.67.0, see below), `measure`, `inspect_design`, `body_topology`, `screenshot` (core since
   0.60.1), `conjure_mode` (new in 0.70.0), `skill_reference`, `pending`);
   every other tool still answers by name, which is how the scripts call them, and
@@ -163,7 +163,7 @@ volume_mm3: 24000}})`. It stops at the first wrong step, a failed `expect` inclu
 its line and rolls the design back; `dry_run: true` measures and puts the design back after
 a success too. Unknown keys are refused in a strict session. It runs for up to two minutes, or
 `timeout_ms` up to 600000 (new in 0.75.0). `rollback_on_read_error: false` (new in 0.77.0, not
-exercised) keeps the edits when a trailing step that only reads, such as `inspect.*`, fails. It is an MCP tool only, with no
+exercised) keeps the edits when a trailing step that only reads, such as `inspect.*`, fails. `steps` (new in 0.78.0, not exercised) can leave the steps that went well out of the reply. It is an MCP tool only, with no
 CLI subcommand, and `sc_run.py` does not use it: prefer a command script there, whose
 outputs are measured again. It helps in an MCP session when positions must be computed in a
 loop, but numbers worked out in the program do not follow parameters. Guide:

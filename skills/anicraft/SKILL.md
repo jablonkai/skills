@@ -3,12 +3,12 @@ name: anicraft
 description: 'Automate AniCraft (Flash/Animate-style 2D vector animation) headless with anicraft-cli: build .anicraft documents from a step spec (symbols, layers, classic, motion and shape tweens with easing and hints, motion paths, bone rigs with limits and poses, a camera, sounds, frame actions and ActionScript checked by script.check and test_movie); edit .anicraft files (swap text and bitmaps, add tweens); export MP4/WebM, GIF, PNG sequence, sprite sheet with JSON map, Lottie, HTML and SVG, with read-back and rendered frames. Use when the user mentions AniCraft, anicraft-cli or a .anicraft file, or wants Flash/Animate-style tweened or rigged vector animation: "animate a bouncing ball in AniCraft", "rig this arm with bones and make it wave", "add a stop() action and test the movie", "export this .anicraft as Lottie and a sprite sheet". Not for Cavalry (cavalry), After Effects-style comps (effectcraft), painted animation (rebelle), Godot scenes (godot), or turning existing video or images into GIFs (ffmpeg, imagemagick).'
 summary: "automate AniCraft headless with anicraft-cli — tweened and rigged vector animation from a step spec with symbols, motion paths, easing, shape hints, bone rigs and a camera, frame actions checked by script.check and test_movie, MP4/GIF/PNG-sequence/sprite-sheet/Lottie/HTML export, info and render read-back verified"
 category: motion-design
-compatibility: "Built for AniCraft 0.3.0 and anicraft-cli 0.3.0 on macOS, Python 3.9+, FFmpeg 7+ (ffmpeg for video export, ffprobe for checks); pre-1.0, so command ids may change."
+compatibility: "Built for AniCraft 0.4.0 and anicraft-cli 0.4.0 on macOS, Python 3.9+, FFmpeg 7+ (ffprobe for checks, ffmpeg for WebM; MP4 needs no ffmpeg since 0.4.0); pre-1.0, so command ids may change."
 risk: low
 tags: [anicraft, animate, flash, 2d-animation, tween, bones, lottie, sprite-sheet, headless]
 license: GPL-3.0-only
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   author: "Tamás Jablonkai"
 ---
 
@@ -17,15 +17,15 @@ metadata:
 AniCraft is a Flash/Animate-style vector animation app: a document (`.anicraft`, JSON)
 holds scenes, each scene a timeline of layers, each layer keyframes with elements
 (shapes, text, symbol instances, bitmaps). Every menu item is a command in one engine
-registry (406 in 0.3.0); the same commands run in the app, from `anicraft-cli exec`/`run`,
+registry (437 in 0.4.0); the same commands run in the app, from `anicraft-cli exec`/`run`,
 and in a stateful `serve` session. This skill drives them **headless** — no window opens —
 and checks every result by reading the document, the exports or rendered frames back.
-Verified against **AniCraft 0.3.0** and **anicraft-cli 0.3.0** on macOS; pre-1.0, so when a
+Verified against **AniCraft 0.4.0** and **anicraft-cli 0.4.0** on macOS; pre-1.0, so when a
 pinned id fails, look it up rather than guess.
 
 ```sh
 command -v anicraft-cli || ls ~/.local/bin/anicraft-cli
-anicraft-cli --version        # 0.3.0
+anicraft-cli --version        # 0.4.0
 ```
 
 ## Pick the route
@@ -49,7 +49,7 @@ anicraft-cli --version        # 0.3.0
 `S=<this skill>/scripts`; call as `python3 $S/<script>`. Python 3.9+, standard library
 only, each with a full `--help`.
 
-- **`ac_build.py SPEC.json [--overwrite] [--dry-run]`** — (`--overwrite` also replaces existing export files) `{"new": {width,height,fps,background}}`
+- **`ac_build.py SPEC.json [--overwrite] [--dry-run]`** — (`--overwrite` also replaces existing export files and renders) `{"new": {width,height,fps,background}}`
   or `{"source": "in.anicraft"}`, `"out"`, `"steps"`, optional `"renders"`. Each step is
   `{"cmd", "params", "as", "on"}`: `"$name.key"` uses an earlier result, `"$layer:Name"` a
   layer id, `"on": {"layer", "frame"}` activates a layer and moves the playhead first.
@@ -78,8 +78,8 @@ only, each with a full `--help`.
    cropping an object at the end of a zoom only show up there. `ac_verify.py edges F
    --frames 1 15 30 [--color #rrggbb]` flags anything cut off by the frame edge.
 6. **Report** outputs, the checks that passed, and anything you could not verify. Pass
-   on every export's `notes`/`report` — e.g. Lottie in 0.2.1 left bitmap fills out, so
-   a swapped logo is missing there even though the HTML and the document have it.
+   on every export's `notes`/`report`: they name what a format left out, such as layer
+   filters in Lottie.
 
 ## The traps that cost the most (details in [gotchas.md](references/gotchas.md))
 
@@ -99,7 +99,9 @@ only, each with a full `--help`.
   shape tweens and fails on a motion tween ("this span has no tween").
 - **Camera moves need keyframes on the camera layer**: `insert_keyframe` →
   `camera.set {frame}` → `timeline.create_tween` on the camera layer. Without the key,
-  `camera.set` changes the whole span.
+  `camera.set` changes the whole span; since 0.4.0 its result says so in `note`.
+- **A GIF above 50 fps has fewer frames than the movie since 0.4.0** (60 → 50), at the right
+  speed. Check it against the export's `frames`, not the timeline length.
 - **Colours are `#rrggbb` only**; overwriting a file needs `"confirm": true`; exports don't
   create folders (`ac_build.py` does); sprite sheets are capped at 16.7 Mpx — pass `scale`.
 - **Ids are integers.** `bone.*` takes the bone id `bone.add` returned, not its name.
@@ -107,7 +109,7 @@ only, each with a full `--help`.
 ## References
 
 - [references/cli.md](references/cli.md) — subcommands, `serve`/`mcp`, frame bases, plug-ins.
-- [references/commands.md](references/commands.md) — pinned 0.3.0 ids by task, with key params.
+- [references/commands.md](references/commands.md) — pinned 0.4.0 ids by task, with key params.
 - [references/recipes.md](references/recipes.md) — spec recipes for each workflow.
 - [references/export.md](references/export.md) — export commands, outputs, and how to check them.
 - [references/gotchas.md](references/gotchas.md) — silent failures and surprises.
