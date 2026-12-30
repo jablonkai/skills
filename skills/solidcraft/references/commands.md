@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.77.0)
+# Command ids by task (pinned to 0.78.0)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.77.0, which
-has 1271 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.78.0, which
+has 1289 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed signature, `--schemas` for the
@@ -31,6 +31,46 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.78.0:** the registry grew from 1271 to 1289 ids, diffed against the 0.77.0 CLI's
+own registry; none removed. Exercised, with hand-calculated results where there is a number; 0.77.0
+refuses each of these:
+- `solid.extrude` `profile_offset` moves every side of the profile before extruding, so one sketch
+  makes a pin and its hole with clearance (Ø10 circle, 0.2 mm, 10 high: Ø10.4, 849.5 mm³);
+- `solid.fillet` / `solid.chamfer` `after: "Base"` puts the feature right after that one in the
+  timeline and rebuilds the rest (r2 on a 20 mm cube before a joined lip: 8982.8 mm³);
+- `solid.rib` / `solid.web` `start_mode`, `end_mode` (`auto|sketch|distance|support`) set each end
+  on its own (a 20×20×4 rib in a corner, both ends `sketch`: 800 mm³);
+- `inspect.undercuts {body, pull}` lists the faces that can't come free along a pull direction, and
+  `clear` is true only when there are none (a cross hole Ø6 through a 20 mm cube: 377.0 mm²);
+- `inspect.parameter_variants` `suppress: {feature: true}` measures a variant with a feature off and
+  keeps no edit; `inspect.measure {body}` takes one name; `inspect.value_at` gives normal and draft;
+- `measurement.add` / `list` / `edit` / `delete` keep a measurement in the design (`edit` and
+  `delete` not exercised);
+- `file.export_parts {folder, name: "{component}"}` writes one STEP per component; bodies that are in
+  no component are skipped, so check `files`. `dry_run: true` lists them first;
+- `file.export` to `.scad` writes OpenSCAD code; features it has no command for, such as fillets,
+  become facets and are named in `warnings`. `eval` can't check it, so export it with a step, not `--out`;
+- `appearance.assign` `emissive: {color, strength}` (with `color`) is accepted and saved; GLB carries it
+  by the vendor's notes;
+- CLI: `solidcraft-cli compare A B [--json] [--tolerance MM]` names the bodies added, removed or
+  changed with both volumes (exit 0 either way), and `eval --fail-on-warnings` exits 1 on a feature warning
+  (exercised on a clean design only).
+
+**Behaves differently since 0.78.0:**
+- copies made by a pattern or mirror of features take the source's material and colour, in older
+  designs too: three 1 cm³ steel cubes from one pattern weigh 23.55 g; 0.77.0 said 10.43 g;
+- `solid.move` with `copy: true` and no `name` is called `Copy/Move1`, not `Move1`: give it a name when
+  a later step refers to it;
+- by the vendor's notes, welds are rebuilt on opening and can change size, and `solid.emboss` without a target
+  face follows a round it runs onto.
+
+Also new, not exercised: `attachment` on `sketch.create` and the `construct.plane.*` commands, taper
+ratios such as `1:10` in `sketch.dimension`, `coordinates` on `sketch.equation_curve`, `body.visual_style`, IPE/HEA/UPN
+sections in `frame.member`, `offset` and large washers in `parts.insert`, `face_ids` on GLB export,
+`annotation.graphics.read`, `form.prototype.edit_curve`, `occurrence.rename` and drawing line weights.
+The 42 MCP tools are the same, with new `steps` on `run_script` and `base_frame` and `face_ids` on
+`export`. All six recipes rebuilt to the same volumes.
 
 **Changed in 0.77.0:** the registry grew from 1268 to 1271 ids, diffed against the 0.76.0 CLI's
 own registry: `form.revolve`, `frame.profile_file.inspect` and `annotation.zone.check` added, none
