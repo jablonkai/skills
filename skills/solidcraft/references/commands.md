@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.78.0)
+# Command ids by task (pinned to 0.79.0)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.78.0, which
-has 1289 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.79.0, which
+has 1304 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed signature, `--schemas` for the
@@ -31,6 +31,45 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.79.0:** the registry grew from 1289 to 1304 ids, diffed against the 0.78.0 CLI's
+own registry; none removed. Exercised, with hand-calculated results where there is a number; 0.78.0
+refuses each of these:
+- `solid.extrude` with `thin: true` takes `close_ends: none|start|end|both`, a plate as thick as the wall
+  over the start (sketch) end, the far end or both (30×20 outline, 2 mm wall inside, 10 high: 1840, one
+  end 2672, both 3504 mm³);
+- `inspect.section.curves {bodies, planes: [{plane: "XY", at: 5}]}` returns a cut as exact lines and arcs
+  with each region's `area`, without a sketch (recipe 1's plate at z 5: 2342.0 mm²). The reply is long;
+- `inspect.section {box: {around: [body], space}}` shows only what lies in a box;
+- `inspect.value_at` `values` also takes `thickness` and `overhang` (the plate: 10 mm; its underside: 90°,
+  `on_build_plate: true`);
+- `inspect.parameter_variants` `export: {variant, paths: [one .stl, one .3mf]}` writes one variant and
+  leaves the design as it was (recipe 2 at wall 5: the STL measures 16054.3 mm³);
+- `tolerance.study.evaluate {definition}` checks a gap against its limits, worst case and predicted
+  spread (30 ±0.1 less 29.8 ±0.05: 0.05 to 0.35 mm, `violated` for a 0.1 mm minimum), and
+  `tolerance.study.simulate` counts good assemblies with a fixed seed;
+- `sketch.spline.fit_point` `connect: true` joins the spline to points already at its ends;
+- `timeline.dependents {features: […]}` checks several features as one delete, and `timeline.inspect`
+  lists `created_bodies`, `changed_bodies` and `removed_bodies`.
+
+**Behaves differently since 0.79.0:**
+- `file.export` to the name of a design (`part.sc` with `format: "step"`) is refused; 0.78.0 replaced the
+  design with the STEP and exited 0;
+- an MCP session without `--allow-path` has no folder limit ([security.md](security.md#file-access));
+- by the vendor's notes, `inspect.measure` from a cylinder's axis to a straight edge stops at the edge's
+  end, so it can be larger, a line that ends square on another gets a perpendicular constraint, and
+  `run` and `eval` name each sketch that did not follow the model.
+
+Also new, not exercised: `orientation: {faces, body}` on `solid.sweep` (Square to Faces), `profile_edges`
+on `surface.sweep`, curvature on all four sides of `surface.boundary`, `reverse` on `joint.create`, inch
+screws, nuts and lock washers in `parts.insert`, `read_back` on `file.export` and `dry_run` on
+`file.export_step` with PMI, `unlocked` on `doc.open`, `route.guide`, `motion.motor_check`,
+`select.same_surface`, `timeline.inspect_pick`, `annotation.check.compare`,
+`annotation.datum_system.list`, `drawing.dimension.compare`, `browser.name_order`, `browser.see_through`,
+`sketch.snap.hold` and `view.roll_left` / `view.roll_right`. Chamfer's *Keep edges* is `overflow:
+"keep_edges"`, which the registry text leaves out; on two plain blocks it cut past the edge with the warning
+`Couldn't keep the edge here`, in 0.78.0 too. The 42 MCP tools are the same. All six recipes
+rebuilt to the same volumes.
 
 **Changed in 0.78.0:** the registry grew from 1271 to 1289 ids, diffed against the 0.77.0 CLI's
 own registry; none removed. Exercised, with hand-calculated results where there is a number; 0.77.0

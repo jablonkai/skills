@@ -19,7 +19,7 @@ import sys
 import tempfile
 import zlib
 
-PINNED_VERSION = "0.78.0"
+PINNED_VERSION = "0.79.0"
 APP_CLI = "/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli"
 _CLI = None
 
@@ -276,12 +276,14 @@ class Session:
     """A headless SolidCraft MCP session with strict parameter checks.
 
     File access is limited to `allow` folders (plus the open design's folder and a temp
-    folder, which the server always allows)."""
+    folder, which the server always allows). Since 0.79.0 a server without --allow-path has no
+    limit at all, so with no `allow` folder the session gets an empty temp folder."""
 
     def __init__(self, allow=()):
         self._id = 0
-        args = [cli(), "mcp", "--headless", "--param-check", "strict"]
-        for d in sorted(set(os.path.realpath(d) for d in allow)):
+        self._tmp = None if allow else tempfile.TemporaryDirectory(prefix="solidcraft-skill-")
+        args = [cli(), "mcp", "--headless", "--param-check", "strict", "--require-allow-path"]
+        for d in sorted(set(os.path.realpath(d) for d in (allow or [self._tmp.name]))):
             args += ["--allow-path", d]
         self._err = tempfile.TemporaryFile(mode="w+")
         self.proc = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -380,6 +382,8 @@ class Session:
                 f.close()
             except Exception:  # noqa: BLE001
                 pass
+        if self._tmp:
+            self._tmp.cleanup()
 
 
 _LIVE = set()
