@@ -106,3 +106,27 @@ notecraft-cli run page.paper_size path=P size="a4 portrait 20,20,20,20" --notebo
 notecraft-cli run section.set_template path=client-acme/meetings template=builtin:meeting-notes --notebooks "$NB"
 notecraft-cli run page.read_only path=P locked=true --notebooks "$NB"
 ```
+
+## Calendars, diagrams and equations
+
+```sh
+notecraft-cli run page.insert_calendar path=P kind=month year=2027 month=2 week_start=1 --notebooks "$NB"
+notecraft-cli run page.insert_calendar path=P kind=year year=2027 style=meadow size=small --notebooks "$NB"
+notecraft-cli run page.from_template parent=client-acme/tasks template=builtin:fiscal-year year=2027 --notebooks "$NB"
+notecraft-cli run page.insert_object path=P kind=flowchart --notebooks "$NB"
+```
+
+New in 0.0.46. A calendar is an ordinary table (`week_start=1` is Monday; `first_month=7` makes a
+July to June year), so days can be edited with `page.save`. Both insert commands print the block
+number they used and append to the end unless `after=N` is given (blocks count from 0).
+
+In an `nc_build.py` spec, a calendar page takes its month from `template_options`:
+
+```json
+{"page": "February", "template": "builtin:monthly-calendar",
+ "template_options": {"year": 2027, "month": 2, "week_start": 1}}
+```
+
+`page.insert_object` inserts a sample to edit. When you already have the content, write it in the
+body: a ```` ```mermaid ```` block for a diagram and `$$ … $$` for an equation in a Markdown
+page, `<pre class="diagram">…</pre>` in an HTML one.

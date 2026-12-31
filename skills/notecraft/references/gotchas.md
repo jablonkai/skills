@@ -1,4 +1,4 @@
-# Gotchas (NoteCraft 0.0.45)
+# Gotchas (NoteCraft 0.0.46)
 
 | Trap | What happens | Fix |
 |---|---|---|
@@ -8,6 +8,9 @@
 | `notebook.create` without `empty=true` | adds "New Section 1" with an "Untitled page" | `empty=true`, as `nc_build.py` does |
 | Import default format | `import …` writes **html** pages | `--format cmgfm` for Markdown pages |
 | `page.from_template` | page has no title, folder `untitled-page` (`-2`, `-3`…) | `node.title` after; keep the returned path, the folder is not renamed |
+| Calendar without `year`/`month` | made for **this month**, and weeks start on Sunday | pass `year=2027 month=2 week_start=1` (Monday); other templates ignore these keys without an error |
+| `page.insert_object` | puts in a **sample** (a pie of Work/Rest/Play, the quadratic formula, an empty code block), not your data | write the block into the body with `page.save` instead, or replace the sample after inserting |
+| `page.box_background` on an ordinary page | "the page has 0 boxes" | give the page boxes with `page.containers` first; the `yearly-grid` and `fiscal-year` templates already have them |
 | `node.title` | renames the title only; the folder and path stay | use paths from `tree`, never rebuild them from titles |
 | Same title twice | second folder is `kickoff-2` | use the path the create command printed |
 | `notecraft-cli tree PATH` | PATH ignored, whole tree printed | `run tree.read path=PATH` or `nc_verify.py tree PATH` |
@@ -30,6 +33,6 @@
 | `task.create`, `backup.now` folder | created if missing; same title → `-2.ics` | expect the suffix, list the folder |
 | Tags | `#important ` counts only at the start of a line, list item or To Do, with the space after; `mid #important word` and `#ideas` are not tags | start the line with the tag word and a space |
 | Bare `<` in an HTML page (`a < b`) | up to 0.0.43 the app's HTML reader could drop the words after it (vendor notes); `page.save` and `page.load` keep it as written in both | write `&lt;` |
-| `notecraft-cli --help` with no notebooks folder named | hangs (0.0.43 to 0.0.45) | `notecraft-cli` alone prints usage |
+| `notecraft-cli --help` with no notebooks folder named | hangs (0.0.43 to 0.0.46) | `notecraft-cli` alone prints usage |
 | Front matter in `body` | duplicated metadata block on the page | send only the part after the front matter / inside `<body>` |
 | Running the app binary | `/Applications/NoteCraft.app/Contents/MacOS/notecraft` with any flag opens the window | do not call it to probe; the skill stays headless |

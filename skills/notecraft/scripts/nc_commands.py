@@ -5,8 +5,8 @@
     nc_commands.py --prefix page.   every id under a namespace
     nc_commands.py --id page.save   one command in full
 
-There is no `--help` on run and no `describe`: this is the lookup. The registry is ~74
-commands in 0.0.45; print only the part you need.
+There is no `--help` on run and no `describe`: this is the lookup. The registry is 77
+commands in 0.0.46; print only the part you need.
 """
 import argparse
 import os

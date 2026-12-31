@@ -1,4 +1,4 @@
-# Gotchas (SolidCraft 0.78.0)
+# Gotchas (SolidCraft 0.79.0)
 
 ## Silent failures
 
@@ -27,11 +27,21 @@
   on a cylinder, sphere or cone (0.71.0 dropped the diameter), or an arc whose `end`
   and `sweep` differ. Since 0.73.0 a sketch circle or polygon is refused too; 0.72.1 kept the
   radius and dropped the diameter, with exit 0. Give one of them.
-- **Known wrong parts without a warning in 0.78.0** (from the vendor's release notes, not
-  reproduced here). Measure the volume and take a section after these:
+- **Known wrong parts without a warning in 0.79.0** (from the vendor's release notes, not
+  reproduced here unless it says so). Measure the volume and take a section after these:
   - a fillet or chamfer along the foot of a wall with a hole, pin, tube, boss, slot or groove in its
     way, or with a radius larger than the floor, the wall or the strip beside it: keep the radius
     within the flat part, make the fillet first, then the hole, boss or slot;
+  - upright edges rounded after the top and bottom rims, with a smaller radius than one of the rims
+    (reproduced: a 40×40×20 box with rims r5 and r2 and uprights r2 measures 30972.9 mm³ with the uprights
+    last and 30995.0 with them first). The vendor knows no sure way round it: avoid that combination, or
+    round the uprights first and check the corners;
+  - a fillet on a wall's top edge and on the foot of its other side in one step, with a radius larger than
+    the wall is thick, or one on the edge above a rib whose side edges are already rounded;
+  - two edges close together in one chamfer, such as both rims of a tube with a slanted top: use one
+    chamfer for each;
+  - a fillet or chamfer that runs into a separate small piece of the same body, which counts the
+    shared volume twice: round first, then join the piece;
   - a fillet at the foot of a low step whose top slopes or whose top edge is already rounded, or one
     on both the top edge and the foot with a radius over half the step's height;
   - a fillet on the edge of a slanted face that meets its neighbour at less than about 10°, or on a
@@ -70,6 +80,13 @@
   - `surface.stitch` of all the faces of two overlapping solids at once, and `surface.extend` or
     `surface.trim` with extending on: check the area;
   - sheet metal cut at a corner or an end after its flanges were added: cut the sheet first;
+  - `surface.thicken` to one side when a free end of the sheet lies inside another wall's thickness;
+  - `sheet.unfold` when the sheet got narrower and the bend reached the picked panel point: pick the panel
+    far from the flange;
+  - `frame.member` with butt corners where a tube crosses close to another's end: use the automatic
+    corner;
+  - a size without a unit in an inch design (`1/4`, a sketch fillet's `0.25`), which some commands read as
+    millimetres: write `0.25 in`;
   - joins and cuts where two faces all but touch, or between pieces of one ball: let the
     parts overlap clearly. A join of several bodies at once now also fills gaps up to about 0.01 mm;
   - a STEP import whose solids share a wall, which can come in with material missing.
@@ -77,6 +94,14 @@
   Measured distances can be wrong too: between two round faces `inspect.measure` can read too
   large (vendor notes: by up to 10 mm for two cylinders at an angle). Give one part as a whole body.
 
+  Fixed in 0.79.0, so check parts built in 0.78.0 or earlier: upright edges rounded after two rims of
+  different radii, when the upright radius is not the smaller one (reproduced: the box above with uprights r5:
+  30647.6 instead of 30668.5 mm³, with exit 0) and, by the vendor's notes, a chamfer between a flat wall and a short
+  round that runs smoothly into the next side, `solid.offset_face` that cut the crest off a turned
+  spline wall (now mostly refused), a midsurface wall that came out short past a flush plate, a cut that left a
+  torus whole, a feature that moved to another piece of a split face, an extrude that missed new copies
+  of a sketch pattern, and a STEP void lying outside its solid that was taken off the volume. A design saved
+  with one of these opens as it was saved, with a message.
   Fixed in 0.78.0, so check parts built in 0.77.0 or earlier: a shell `outside` over a blind hole
   narrower than twice the wall, which left the hole open without a wall (reproduced: a 20 mm cube with a
   Ø3×10 hole, 2 mm wall, open below: 4657.9 instead of 4742.7 mm³, with exit 0) and, by the vendor's notes, a
@@ -192,6 +217,8 @@
 - **`surface.stitch` refuses solids that overlap since 0.75.0** and says to use Combine with Join.
   0.74.0 made one body that counted the shared part twice (two 10 mm cubes overlapping by half:
   2000 instead of 1500 mm³, with exit 0), so check such designs.
+- **An export can't replace a design since 0.79.0.** `file.export` with `format: "step"` to an existing
+  `part.sc` is refused; 0.78.0 wrote the STEP over the design with exit 0.
 - **`--save` must not be the input file.** Write `NAME-v2.solidcraft`. `file.save {}` in a
   session also overwrites the opened file.
 - **Saving over an existing design leaves `NAME.sc.bak` beside it** (the previous file),
@@ -220,6 +247,6 @@
   `--in`, and refuses `--connect` (`exec doesn't take --connect`; earlier releases
   ignored the flag silently).
 - **The CLI on PATH may be older than the app** (0.22.1 against 0.25.0 once, 0.57.0
-  against 0.58.0 later; matching from 0.59.0 to 0.78.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
+  against 0.58.0 later; matching from 0.59.0 to 0.79.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
   designs saved by the newer app (`format 41; reads up to 36`). Use the app's copy,
   which `sclib.cli()` picks.
