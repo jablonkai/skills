@@ -1,4 +1,4 @@
-# notecraft-cli 0.0.45 reference
+# notecraft-cli 0.0.46 reference
 
 There is no `--help` and no `help`: with a notebooks folder named they fail as an unknown
 command, without one `--help` hung until killed. `notecraft-cli` alone prints the usage line. Only the
@@ -84,5 +84,7 @@ and window-only `inspect`, `close_dialog`, `screenshot` (need `--connect`). Reso
 
 Since 0.0.43 a session, and the app's control channel, refuse every command that takes a path
 outside the notebooks folder (list in [gotchas.md](gotchas.md)); `notecraft-cli run` accepts
-them. The command ids, usage and MCP tools of 0.0.45 are the same as in 0.0.44; `cloud.folders`
-now also looks for pCloud.
+them. 0.0.46 adds three commands (`page.insert_calendar`, `page.insert_object`,
+`page.box_background`, all of which a session accepts) and the calendar parameters of
+`page.from_template`; nothing was removed, and the usage line and the ten MCP tools are the same as
+in 0.0.45.

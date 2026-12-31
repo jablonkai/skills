@@ -21,6 +21,8 @@ A new notebook is created empty (no stray "New Section 1" / "Untitled page").
 "format" (html or cmgfm) may sit on the notebook, a section, a group or a page; a page
 with body_file *.md or *.html takes that format unless it names one. An html page's body
 must be HTML (what goes inside <body>): Markdown saved there stays literal text.
+template_options: parameters for a calendar template (year, month, week_start, first_month,
+style, layout, size; NoteCraft 0.0.46+), e.g. {"year": 2027, "month": 2, "week_start": 1}.
 attach: each file is copied into the page's assets folder; "show" is picture (default for
 images), link (default otherwise) or none, and adds an image or a link at the end of the body.
 
@@ -36,6 +38,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nclib import Session, ToolError, add_notebooks_arg, check_problems, notebooks_dir, rel  # noqa: E402
 
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".bmp", ".heic", ".avif"}
+
+CALENDAR_OPTIONS = {"year", "month", "week_start", "first_month", "style", "layout", "size"}
 
 
 def norm(text):
@@ -88,12 +92,18 @@ class Builder:
         if body is not None and fmt == "html" and not body.lstrip().startswith("<"):
             raise ToolError("page %r is html but its body is not HTML; give it \"format\": \"cmgfm\" "
                             "or an HTML body" % title)
+        options = item.get("template_options") or {}
+        unknown = sorted(set(options) - CALENDAR_OPTIONS)
+        if unknown or (options and "template" not in item):
+            raise ToolError("page %r: template_options needs a template and takes only %s%s" % (
+                title, ", ".join(sorted(CALENDAR_OPTIONS)), "; got " + ", ".join(unknown) if unknown else ""))
         self.say("%spage %s%s" % ("  " * depth, title, " (%s)" % item["template"] if "template" in item else ""))
         if self.dry:
             path = "%s/<%s>" % (parent, title)
         else:
             if "template" in item:
-                path = self.path_of(self.s.run("page.from_template", parent=parent, template=item["template"]))
+                path = self.path_of(self.s.run("page.from_template", parent=parent, template=item["template"],
+                                               **options))
                 self.s.run("node.title", path=path, title=title)  # template pages come untitled
             else:
                 params = {"parent": parent, "kind": "page", "title": title}
