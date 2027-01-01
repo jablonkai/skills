@@ -1,4 +1,4 @@
-# Gotchas (SolidCraft 0.79.0)
+# Gotchas (SolidCraft 0.80.0)
 
 ## Silent failures
 
@@ -27,7 +27,7 @@
   on a cylinder, sphere or cone (0.71.0 dropped the diameter), or an arc whose `end`
   and `sweep` differ. Since 0.73.0 a sketch circle or polygon is refused too; 0.72.1 kept the
   radius and dropped the diameter, with exit 0. Give one of them.
-- **Known wrong parts without a warning in 0.79.0** (from the vendor's release notes, not
+- **Known wrong parts without a warning in 0.80.0** (from the vendor's release notes, not
   reproduced here unless it says so). Measure the volume and take a section after these:
   - a fillet or chamfer along the foot of a wall with a hole, pin, tube, boss, slot or groove in its
     way, or with a radius larger than the floor, the wall or the strip beside it: keep the radius
@@ -38,6 +38,15 @@
     round the uprights first and check the corners;
   - a fillet on a wall's top edge and on the foot of its other side in one step, with a radius larger than
     the wall is thick, or one on the edge above a rib whose side edges are already rounded;
+  - a chamfer wider than the gap to a wall along the whole edge, which cuts under the wall (reproduced: 4 mm
+    beside a wall 2 mm in, on a 40 mm edge: 17680 mm³; `overflow: "keep_edges"` stops at the wall: 17840);
+  - a top edge and the opposite bottom edge in one fillet or chamfer when a boss stands over both, or two
+    edges that meet at about 10° chamfered one after the other: use one feature for each, check the volume;
+  - a fillet or chamfer larger than the height of a step with an arm in front of it that ends level with the
+    step's top: keep the size within the step's height;
+  - a fillet or chamfer on both the curved edge of a window with leaning walls and another edge of a round
+    bar: use one feature for each edge;
+  - a curvature (G2) fillet on an edge that ends between two sloped faces;
   - two edges close together in one chamfer, such as both rims of a tube with a slanted top: use one
     chamfer for each;
   - a fillet or chamfer that runs into a separate small piece of the same body, which counts the
@@ -73,13 +82,17 @@
     which can stay partly solid, or of a round bar with a cross hole near or through an open end;
   - a slot cut right across a turned block, which can lose one of the pieces, or a disc cut along
     a screw-shaped groove as wide as the disc, which can remove nothing;
-  - a sweep around a closed path with sharp corners when the profile stands on a corner:
-    draw it at the middle of a long side;
   - `surface.sweep` of an open profile along a closed path with an arc, which can lose half its walls;
-  - a loft on two rails when one runs along a flat side: use one rail;
   - `surface.stitch` of all the faces of two overlapping solids at once, and `surface.extend` or
     `surface.trim` with extending on: check the area;
+  - a shell of a pin open at its domed end when a hole, notch or flat reaches the hollow (6 to 22 % off);
+  - a draft on a wall whose top or floor folds at its corner (mostly under 0.1 %);
+  - a rib whose line starts inside an upright wall, which can leave a thin crack of air: pass `extend: true`;
+  - a ball joined with or cut by a swept tube of the same radius whose circle is not square to the path;
+  - one fillet weld on the foot of two crossing ribs (make one for each rib), or a flat one round the foot
+    of a dome;
   - sheet metal cut at a corner or an end after its flanges were added: cut the sheet first;
+  - a flange or hem on the shorter of two lines in a row, which can land on the longer one: make it first;
   - `surface.thicken` to one side when a free end of the sheet lies inside another wall's thickness;
   - `sheet.unfold` when the sheet got narrower and the bend reached the picked panel point: pick the panel
     far from the flange;
@@ -94,6 +107,13 @@
   Measured distances can be wrong too: between two round faces `inspect.measure` can read too
   large (vendor notes: by up to 10 mm for two cylinders at an angle). Give one part as a whole body.
 
+  Fixed in 0.80.0, so check parts built in 0.79.0 or earlier: a chamfer wider than the gap to a pin or
+  round boss, which cut under it (reproduced: a 40×40×10 plate, Ø6 pin 2 mm from the edge, 4 mm chamfer:
+  15962.7 instead of 15969.6 mm³, with exit 0; two distances, or a distance and an angle, are now refused
+  there) and, by the vendor's notes, a fillet too large for a leaning wall, one that closed a hole through a
+  rib or took a pin away, a shell of a block with two overlapping turned slots, a solid sweep round a closed
+  path with sharp corners, a loft on two rails that come level, a pocket wall moved past two rounds that
+  touch, a cut of a frame with a slot inside it in sheet metal, and a mirrored part that lost its mass override.
   Fixed in 0.79.0, so check parts built in 0.78.0 or earlier: upright edges rounded after two rims of
   different radii, when the upright radius is not the smaller one (reproduced: the box above with uprights r5:
   30647.6 instead of 30668.5 mm³, with exit 0) and, by the vendor's notes, a chamfer between a flat wall and a short
@@ -205,6 +225,14 @@
   (some shells, variable fillets, sketches on a converted mesh whose parts run through each other) open as saved but
   stop following edits; don't save over such a file. Since 0.71.0 a join that would lose part of a body, and a
   cut that would leave the body whole with the tool inside it, are refused.
+- **A design from an older release can hold a body that 0.80.0 builds differently, and the routes
+  disagree on it.** `eval` and `run` (also `run --in … --out`) use the rebuilt body and only warn on
+  stderr. An MCP session and the app keep the saved body as a base feature that no longer follows
+  earlier features or parameters: the chamfer plate above, saved by 0.79.0 and its length set from 40 to
+  60, stayed 40 mm long with exit 0, and the CLI's `run --param` gave 60. `sc_params.py --set`
+  now refuses such a design, `sc_run.py` warns and lists it under `kept_as_saved`, and `--use-rebuilt`
+  runs `timeline.use_rebuilt` first (23809.6 mm³ at 60 mm, as calculated). Tell the user when the
+  volume changes, because the shape does. `sc_inspect.py` measures the rebuilt body.
 - **Boundary Surface with curves past their crossings** (over about 0.5 mm) was refused only by
   0.72.0. In 0.72.1 such a design follows edits again. One changed and saved in 0.72.0 keeps
   its old size until the user picks *Use Rebuilt Body* in the app (vendor notes, not
@@ -231,6 +259,9 @@
 - **A mesh can't become a STEP.** An STL, 3MF or OBJ opens as a mesh body: `run --in
   part.stl --out part.step` (or `.igs`) exits 1 with ``STEP export writes solids and surfaces, and `part` is a mesh: convert it to a solid with Convert Mesh first…``,
   and a fillet on it fails with `mesh bodies have no edges`. Mesh to mesh converts.
+- **An STL or OBJ exported with `units` other than mm reads back at the wrong size**, because those
+  files carry no unit and `eval` takes them as mm (a 12903.2 mm³ box written as an OBJ in inches measures
+  0.79). STEP states its unit and reads back right. The scripts always export in mm.
 - **Mesh volumes differ by about 0.01–0.1 %** from the B-rep (tessellation). Compare an
   STL/3MF export with a tolerance of about 1 %, and a STEP export with 0.1 %.
 - **OBJ exports from 0.30.0 read back open** in `eval`: that OBJ wrote one vertex per face
@@ -247,6 +278,6 @@
   `--in`, and refuses `--connect` (`exec doesn't take --connect`; earlier releases
   ignored the flag silently).
 - **The CLI on PATH may be older than the app** (0.22.1 against 0.25.0 once, 0.57.0
-  against 0.58.0 later; matching from 0.59.0 to 0.79.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
+  against 0.58.0 later; matching from 0.59.0 to 0.80.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
   designs saved by the newer app (`format 41; reads up to 36`). Use the app's copy,
   which `sclib.cli()` picks.

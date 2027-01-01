@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.79.0)
+# Command ids by task (pinned to 0.80.0)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.79.0, which
-has 1304 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.80.0, which
+has 1346 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed signature, `--schemas` for the
@@ -31,6 +31,47 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.80.0:** the registry grew from 1304 to 1346 ids, diffed against the 0.79.0 CLI's
+own registry; none removed. Exercised, with hand-calculated results where there is a number; 0.79.0
+refuses each of these:
+- `solid.split_body` takes `more_bodies: [names]` (two 20×20×10 boxes at z 4: 2400 and 1600 mm³ each,
+  the smaller pieces named `A (1)` and `B (1)`);
+- `sketch.offset` takes `ends: "line"|"arc"`, which closes an open offset into a profile (a 20 mm line,
+  10 high: 5 mm one side with lines 1000 mm³; `symmetric: true` with arcs, a slot, 2785.4);
+- `sketch.fillet` takes `type: "curvature"` (G2; a 40×30×10 plate with one r5 corner: 11941.7 mm³, an
+  arc 11946.3), and `sketch.fillet.edit {curves, type}` turns one into the other;
+- `sketch.spline.rebuild {curve, tolerance?, points?}` makes a spline with fewer points (31 fit points at
+  0.01 mm: 6012.1 instead of 6012.0 mm³);
+- `solid.rib` takes `thickness_at: "support"`, the thickness at the foot of a drafted rib (2 mm, 5° and
+  10 high, 20 long on a 40×40×5 plate: 8225.0 mm³; the default `sketch` 8575.0);
+- `construct.plane.square_to_line` takes `distance` (35 mm along an edge: the plane is at x 35);
+- `sketch.text` takes `width`, a box that breaks the lines, and returns the text's `size`;
+- `file.list {path, pattern?}` lists a folder inside the allowed ones, and `create_folders: true` on
+  `file.save` makes missing folders there; outside them both are refused;
+- `file.export_step`/`_stl`/`_obj` take `units: mm|cm|m|in|ft` (STL and OBJ then read back at the wrong
+  size, see [gotchas.md](gotchas.md#files-and-runs)), and STL and 3MF take `side_by_side: true`, which
+  lays the parts out 5 mm apart on Z 0 for printing: same volume, other positions;
+- `mesh.check {body}` says whether a mesh is closed and what `mesh.convert` would repair, without
+  changing it; `inspect.classify_points` takes `classes_only: true`;
+- `sketch.mirror` takes `join: true` for curves mirrored one after another across one line.
+
+**Behaves differently since 0.80.0:**
+- a chamfer wider than the gap to a pin or round boss stops at it, and a design saved before can keep its
+  old body ([gotchas.md](gotchas.md#files-and-runs); `timeline.use_rebuilt` switches to the new one);
+- by the vendor's notes: a small arc between two lines of a contour flange bends at the sheet rule's radius
+  (pass the radius you want as the flange's bend radius); new welds start with other sizes, and in an inch
+  design a plain number in a weld's formula is now inches; `surface.unstitch` can number its pieces
+  differently, so check the names later steps use; a loft whose walls pass through one point is refused.
+
+Also new, not exercised: `annotation.query`, `construct.plane.best_fit`, `scan.mesh` / `scan.mesh_source`,
+`select.components` / `select.region` / `select.tangent_faces`, `form.prototype.merge_edge` /
+`slide_edge`, `frame.joint_plate.joints`, `inspect.weld_check`, `weld.part.*`, `weld.library.*`,
+`weld.procedure.*`, `weld.along`, `weld.like`, `weld.renumber`, `view.camera`, `distance` on
+`construct.plane.along_path`, a second cylinder on `construct.plane.tangent`, `match_planar_faces` and
+`match_round_faces` on `joint.create`, `from` on `route.create`, `strength` for a tangent end in
+`solid.loft`, `order: "mirror"` on `surface.match` and `welds: true` on `assembly.bom`. The 42
+MCP tools are the same. All six recipes rebuilt to the same volumes.
 
 **Changed in 0.79.0:** the registry grew from 1289 to 1304 ids, diffed against the 0.78.0 CLI's
 own registry; none removed. Exercised, with hand-calculated results where there is a number; 0.78.0
