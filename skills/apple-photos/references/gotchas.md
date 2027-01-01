@@ -1,7 +1,7 @@
 # Gotchas
 
 All reproduced on Photos 12.0 and osxphotos 0.77.2, with the read and export notes
-rechecked on 0.78.3, unless noted.
+rechecked on 0.78.4, unless noted.
 
 ## Library and permissions
 
@@ -53,6 +53,8 @@ rechecked on 0.78.3, unless noted.
   and darktable expect `NAME.xmp`.
 - A RAW+JPEG pair or a Live Photo gets **one** sidecar, named after the main file
   (`IMG_1.JPG.xmp`, nothing for `IMG_1.cr2`).
+- **Keep osxphotos at 0.78.4+ when using `--exiftool`.** Older versions let a crafted file
+  name inject arguments into exiftool and run commands.
 - `--update` only knows about files recorded in `DEST/.osxphotos_export.db`. Exporting
   to a new folder starts from scratch.
 - `--cleanup` deletes every file in DEST that this run didn't export, including the

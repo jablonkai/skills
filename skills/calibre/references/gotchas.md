@@ -11,7 +11,7 @@
 ## The library lock
 - While the GUI or `calibre-server` has a library open, `calibredb` on that path
   prints *"Another calibre program such as calibre-server or the main calibre program is
-  running…"*. Writes and reads both exit 1 on 9.21. **Up to 9.20 reads exited 0 with no
+  running…"*. Writes and reads both exit 1 since 9.21. **Up to 9.20 reads exited 0 with no
   data**, so a script that only checks the exit code sees an empty library there.
   `cal_common.calibredb()` looks at the message and turns both into exit 6.
 - **The lock is machine-wide.** While *any* calibre GUI or `calibre-server` runs,
@@ -60,12 +60,15 @@
 - calibre's frozen Python has no Markdown extension entry points. `markdown.Markdown(
   extensions=["extra"])` fails with `No module named 'fenced_code'`. Use dotted names
   (`markdown.extensions.footnotes` …) in custom scripts.
-- PDF input (9.21):
+- PDF input (9.22):
   - The default engine rejoins words split at a line end and puts the headings it finds
     into the TOC, with or without `--enable-heuristics` (9.20 needed heuristics for the
     split words). `--pdf-engine pdftohtml` does neither: "con-tinued" stays, running
     headers stay, and the TOC is a single "Start" entry.
   - Lines broken mid-sentence can still come out as separate paragraphs.
+  - Soft hyphens become spaces: a PDF made with hyphenation on (calibre's own
+    `--pdf-hyphenate` does this) converts to "con tin ues", and no split-word check
+    can see it. `pdftotext` still shows the soft hyphens (U+00AD).
   - Every document's `<title>` is the PDF's own title or file name, not the chapter's.
   - `pdf_to_epub.py` fixes all of these.
 - PDF input with the default engine strips running headers and page numbers in most
@@ -97,5 +100,8 @@
   and a temporary staging folder, which is deleted afterwards.
 - **Stop path (#35):** every call runs under `CALIBRE_TIMEOUT` (default 600 s) and is
   killed on expiry. There is nothing else to stop.
+- **Keep calibre at 9.22 or newer.** It fixes several high-severity holes where a
+  malicious book file, or anyone with access to the Content server, could run programs or
+  read files. Say so if `check` shows an older version.
 - `fetch-ebook-metadata` and `--cover URL` go to the network. Use them only when the
   user wants an online lookup.

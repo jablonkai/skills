@@ -257,12 +257,18 @@ def smell_list(s, toc_level1, words):
     return issues
 
 
+PDF_UTILS = os.environ.get("CALIBRE_UTILS", "/Applications/calibre.app/Contents/utils.app/Contents/MacOS")
+
+
+def pdf_text(path, *opts):
+    return subprocess.run([os.path.join(PDF_UTILS, "pdftotext"), "-enc", "UTF-8", *opts, path, "-"],
+                          capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
+
+
 def pdf_report(path):
-    utils = os.environ.get("CALIBRE_UTILS", "/Applications/calibre.app/Contents/utils.app/Contents/MacOS")
-    info = subprocess.run([os.path.join(utils, "pdfinfo"), path], capture_output=True, text=True).stdout
+    info = subprocess.run([os.path.join(PDF_UTILS, "pdfinfo"), path], capture_output=True, text=True).stdout
     pages = int(re.search(r"Pages:\s+(\d+)", info).group(1)) if "Pages:" in info else None
-    text = subprocess.run([os.path.join(utils, "pdftotext"), "-l", "10", path, "-"],
-                          capture_output=True, text=True).stdout
+    text = pdf_text(path, "-l", "10")
     per_page = len(text.strip()) / max(1, min(10, pages or 1))
     return {"pages": pages, "text_layer": per_page > 200,
             "chars_per_page_first10": round(per_page),

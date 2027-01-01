@@ -1,6 +1,6 @@
 # osxphotos CLI reference
 
-Checked against `--help` of **osxphotos 0.78.3** on Photos 12. Only the
+Checked against `--help` of **osxphotos 0.78.4** on Photos 12. Only the
 flags this skill relies on are listed. `osxphotos help <command>` has the rest.
 
 Every command takes `--library PATH`. Without it, osxphotos opens the **system**
@@ -35,6 +35,7 @@ library, which is not necessarily the one Photos has open (see
 | `--place TEXT` | substring of Photos' reverse-geocoded place names (empty until Photos has geocoded) |
 | `--location` / `--no-location` | has GPS / doesn't |
 | `--favorite`, `--hidden`, `--not-hidden`, `--edited`, `--not-edited` | flags |
+| `--rating N` / `--rating 4-5` | star rating, `0` = unrated. Repeat for OR (osxphotos 0.78.4+, libraries from macOS 27+; older ones count as unrated) |
 | `--only-photos` / `--only-movies` | media type |
 | `--not-in-album`, `--missing`, `--cloudasset`, `--shared` | state |
 | `--deleted` / `--deleted-only` | include or only Recently Deleted. Excluded by default |
@@ -54,7 +55,8 @@ Different flags AND together. Repeating the same flag ORs its values.
 | *(default)* | the original, plus `NAME_edited.ext` for edited items (`--edited-suffix` changes it) |
 | `--sidecar XMP` / `JSON` / `exiftool` | sidecar per file, named `NAME.ext.xmp`. `--sidecar-drop-ext` gives `NAME.xmp`. Repeat for several kinds |
 | `--exiftool` | writes metadata into the exported files. Needs `exiftool` on PATH |
-| `--favorite-rating`, `--person-keyword`, `--album-keyword` | extra metadata in sidecars/exiftool |
+| `--person-keyword`, `--album-keyword` | extra metadata in sidecars/exiftool |
+| `--favorite-rating` | `XMP:Rating` 5 for favourites, and the star rating (0 if unrated) for the rest. Without it, sidecars carry the star rating of rated photos only |
 | `--directory TEMPLATE` | subfolders, e.g. `"{created.year}/{created.mm}"`, `"{album}"`, `"{folder_album}"` |
 | `--filename TEMPLATE` | file names, e.g. `"{created.strftime,%Y%m%d_%H%M%S}_{original_name}"` |
 | `--update` | export only new or changed items. Tracks state in `DEST/.osxphotos_export.db` |
@@ -72,7 +74,7 @@ Name collisions get ` (1)` suffixes.
 `{uuid}`, `{original_name}` (no extension), `{photo.original_filename}`,
 `{created}` (date), `{created.year}`, `{created.mm}`, `{created.dd}`,
 `{created.strftime,%Y-%m-%d %H:%M}`, `{place.name}`, `{place.country_code}`,
-`{album}`, `{folder_album}`, `{keyword}`, `{person}`, `{title}`, `{descr}`,
+`{album}`, `{folder_album}`, `{keyword}`, `{person}`, `{title}`, `{descr}`, `{rating}`,
 `{photo.<attr>}` for any PhotoInfo attribute. A boolean renders as the attribute name
 when true and `_` when false (e.g. `{photo.favorite}` → `favorite` or `_`). A missing
 value also renders as `_`. Multi-valued fields (`{keyword}`, `{album}`) expand to one
@@ -81,7 +83,7 @@ output per value in `--directory`.
 ## `query --json` fields used most
 
 `uuid`, `original_filename`, `filename`, `date` (ISO with offset), `date_added`,
-`ismovie`, `isphoto`, `favorite`, `hidden`, `intrash`, `hasadjustments`, `keywords`,
+`ismovie`, `isphoto`, `favorite`, `rating`, `hidden`, `intrash`, `hasadjustments`, `keywords`,
 `persons`, `albums`, `album_info[].folder_names`, `latitude`, `longitude`, `place`
 (dict, `{}` until geocoded), `title`, `description`, `path` (None when not on disk),
 `ismissing`, `iscloudasset`, `live_photo`, `has_raw`, `original_filesize`, `width`,
