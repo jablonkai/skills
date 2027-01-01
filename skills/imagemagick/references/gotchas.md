@@ -1,7 +1,7 @@
 # Gotchas
 
 Each of these produces output that looks fine in a quick check and is still wrong.
-Behaviour verified on ImageMagick 7.1.2-38 Q16-HDRI (Homebrew).
+Behaviour verified on ImageMagick 7.1.2-39 Q16-HDRI (Homebrew).
 
 ## Syntax and versions
 
@@ -23,8 +23,8 @@ Behaviour verified on ImageMagick 7.1.2-38 Q16-HDRI (Homebrew).
   no undo. Even with `-format webp` and no `-path`, it writes next to the inputs, which
   mixes outputs into the source folder.
 - **Same stem, different extensions.** `photo.jpg` and `photo.png` both become
-  `photo.webp`, and the second one silently overwrites the first. `im_batch.py` refuses
-  such collisions.
+  `photo.webp`, and the second one silently overwrites the first. `im_batch.py` keeps
+  both, writing the second as `photo_png.webp`.
 
 ## Fonts
 

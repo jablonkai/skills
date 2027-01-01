@@ -19,6 +19,8 @@ Markers that round to the same frame are merged (editors allow one marker per fr
 """
 import argparse, csv, io, json, sys
 
+START_TOLERANCE = 0.03  # s; the fitted grid may put the first beat just before 0
+
 MARKER_COLORS = {"Blue", "Cyan", "Green", "Yellow", "Red", "Pink", "Purple", "Fuchsia", "Rose",
                  "Lavender", "Sky", "Mint", "Lemon", "Sand", "Cocoa", "Cream"}
 
@@ -73,7 +75,10 @@ def markers(kind, rows, a):
                         "duration": e - s})
     for m in out:
         m["seconds"] = round(m["seconds"] + a.offset, 4)
-    return [m for m in out if m["seconds"] >= 0]
+        if -START_TOLERANCE <= m["seconds"] < 0:
+            m["seconds"] = 0.0
+    keep = [m for m in out if m["seconds"] >= 0]
+    return keep, len(out) - len(keep)
 
 
 def dedupe(ms, fps):
@@ -149,7 +154,8 @@ def main():
         print("note: fractional fps — EDL timecode is non-drop-frame", file=sys.stderr)
 
     kind, rows = load(a.csv)
-    ms, dropped = dedupe(markers(kind, rows, a), a.fps)
+    ms, before_start = markers(kind, rows, a)
+    ms, dropped = dedupe(ms, a.fps)
     if not ms:
         sys.exit("error: no markers selected")
     if a.format == "resolve-json":
@@ -165,7 +171,7 @@ def main():
     with open(a.out, "w", newline="") as f:
         f.write(text)
     print(json.dumps({"out": a.out, "source": kind, "format": a.format, "markers": len(ms),
-                      "merged_same_frame": dropped, "first_s": ms[0]["seconds"], "last_s": ms[-1]["seconds"],
+                      "merged_same_frame": dropped, "dropped_before_start": before_start, "first_s": ms[0]["seconds"], "last_s": ms[-1]["seconds"],
                       "fps": a.fps, "offset_s": a.offset}))
 
 

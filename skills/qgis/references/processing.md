@@ -56,8 +56,9 @@ $Q process run script.py -- …                     # a Processing script (QgsPr
   existing GeoPackage and keep its other layers:
   `OUTPUT="ogr:dbname='x.gpkg' table=\"roads_eov\" (geom)"`.
 - **Don't read and write the same GPKG in one run.** A plain `OUTPUT=` on the input
-  file replaces it first, so the output layer comes out with 0 features (the table
-  syntax into the source file worked in 4.4.0, but don't rely on it). Write to a temporary file, then run `native:savefeatures` with
+  file replaces it first, so the output layer comes out with 0 features. The table
+  syntax into the source file exits 1 in 4.4.1 and leaves an empty layer. Write to a
+  temporary file, then run `native:savefeatures` with `LAYER_NAME=name` and
   `ACTION_ON_EXISTING_FILE=1` (create or overwrite the layer) into the target.
 - GPKG adds an `fid` column. When a source attribute is named `fid` and isn't a unique
   integer, the write fails. Rename it first with `native:renametablefield`.

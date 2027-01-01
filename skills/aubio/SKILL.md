@@ -3,7 +3,7 @@ name: aubio
 description: 'Analyse audio with the aubio CLI: BPM and a beat grid with bar numbers, onsets, monophonic pitch and notes (CSV or MIDI), and quiet regions in music, voice or a video soundtrack, with FFmpeg normalising each input. Bundled scripts correct aubio 0.4.9''s sparse beats and wrong tempo and report confidence and half/double-time ambiguity; beats, onsets and pauses export as timeline marker JSON or EDL, Final Cut Pro marker CSV, or plain CSV. Use for "what BPM is this track", "beat times of song.wav as CSV", "a marker on every bar for my edit", "find pauses longer than a second in this lecture", "which notes does this melody play, export MIDI", "detect onsets in this drum loop", or any mention of aubio. Not for making sound or click tracks (sonic-pi, supercollider), transcoding or loudness normalising (handbrake, compressor), editing the timeline itself (final-cut-pro; when its markers must come from the music, run this first), notation (musescore), or speech-to-text.'
 summary: "analyse audio with the aubio CLI — corrected BPM and beat grids, onsets, pitch and note extraction to CSV or MIDI, silence detection, exported as marker JSON/EDL or FCPXML marker CSV"
 category: audio
-compatibility: "Built for aubio 0.4.9 (Homebrew, Python 3.14, numpy 2.5) and FFmpeg 9.1 on macOS (arm64)."
+compatibility: "Built for aubio 0.4.9 (Homebrew, Python 3.14, numpy 2.6) and FFmpeg 9.1 on macOS (arm64)."
 risk: low
 tags:
     - aubio
@@ -16,7 +16,7 @@ tags:
     - markers
 license: GPL-3.0-only
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
   author: "Tamás Jablonkai"
 ---
 
@@ -140,6 +140,8 @@ columns.
   example, a song placed at 00:00:10:00 needs `--offset 10`.
 - Markers that round to the same frame are merged and counted in `merged_same_frame`,
   because editors refuse a second marker on a frame.
+- A beat fitted up to 30 ms before the start of the timeline is placed at 0. Markers
+  further before it are left out and counted in `dropped_before_start`.
 - Quiet regions and notes become markers with a duration.
 
 ## Checking the result

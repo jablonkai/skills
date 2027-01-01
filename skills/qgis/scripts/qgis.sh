@@ -27,7 +27,7 @@ find_app() {
     printf '%s' "${QGIS_APP%/}"
     return
   fi
-  # Bundle names vary (QGIS.app, QGIS-LTR.app, QGIS-final-4_4_0.app), so pick the
+  # Bundle names vary (QGIS.app, QGIS-LTR.app, QGIS-final-4_4_1.app), so pick the
   # newest by CFBundleShortVersionString rather than by name.
   local app="" cand ver
   app=$(

@@ -3,7 +3,7 @@ name: qgis
 description: 'Automate QGIS 4 headless on macOS with PyQGIS and qgis_process: load GPX, GeoJSON, GeoPackage, Shapefile and GeoTIFF data, reproject (WGS 84, UTM, EOV/EPSG:23700, Web Mercator), run Processing algorithms (buffer, clip, merge, dissolve, kernel-density heatmaps), style layers (e.g. elevation-coloured route segments) and export print layouts to PDF/PNG with legend, scale bar and north arrow, inspecting any GIS file (layers, feature counts, CRS, extent). Use whenever a task needs real GIS processing or a cartographic map: "render this GPX route as a PDF map coloured by elevation", "heatmap from all my GPX runs", "clip this layer to the county and save it as GeoPackage in EOV", "export the print layout from my .qgz", "which CRS and how many features are in this gpkg", "qgis_process". Not for GPX stats without a map (plain Python), DUV race data (duv), hand-drawn poster maps (inkscape), 3D terrain (blender), web maps (Leaflet) or diagrams (drawio).'
 summary: "automate QGIS 4 headless with PyQGIS and qgis_process — GPX/GeoJSON/GeoPackage/raster loading, reprojection, Processing algorithms (buffer, clip, heatmap), graduated styling, and print-layout PDF/PNG map export with verified feature counts and CRS"
 category: gis
-compatibility: "Built for QGIS 4.4.0 (Qt 6.11.3, GDAL 3.13.3, PROJ 9.9.0, Python 3.12) on macOS."
+compatibility: "Built for QGIS 4.4.1 (Qt 6.11.3, GDAL 3.13.3, PROJ 9.9.0, Python 3.12) on macOS."
 risk: low
 tags:
   - qgis
@@ -16,7 +16,7 @@ tags:
   - heatmap
 license: GPL-3.0-only
 metadata:
-  version: "1.0.5"
+  version: "1.0.6"
   author: "Tamás Jablonkai"
 ---
 
@@ -26,7 +26,7 @@ Every call is **one short headless process** on the QGIS app bundle's own tools:
 scripts run on the bundled Python, and Processing algorithms run through `qgis_process`.
 Nothing listens on a port, the GUI doesn't need to be open, and the user's QGIS profile
 and plugins are never loaded. The runs use a skill-owned profile in
-`~/Library/Caches/qgis-skill/`. Verified against **QGIS 4.4.0** (Qt 6.11.3, GDAL 3.13.3,
+`~/Library/Caches/qgis-skill/`. Verified against **QGIS 4.4.1** (Qt 6.11.3, GDAL 3.13.3,
 PROJ 9.9.0) on macOS.
 
 Always go through `scripts/qgis.sh`. Outside the GUI the bundle is not
@@ -57,7 +57,7 @@ $Q check                     # app, version, proj.db, PyQGIS
 
 If it says QGIS is not found, ask before installing (`brew install --cask qgis`), or
 set `QGIS_APP=/path/to/QGIS.app` for a copy outside `/Applications`. Bundle names vary
-(`QGIS.app`, `QGIS-final-4_4_0.app`); the wrapper picks the highest
+(`QGIS.app`, `QGIS-final-4_4_1.app`); the wrapper picks the highest
 `CFBundleShortVersionString` among `QGIS*.app`, so `check` shows which one it uses.
 
 ## 2. Pick the tool
@@ -138,8 +138,9 @@ echo '{"inputs": {"INPUT": "a.gpx|layername=tracks", "DISTANCE": 500, "OUTPUT": 
   `routes`, `route_points` and `waypoints`.
 - **GeoPackage outputs:** `OUTPUT=file.gpkg` **replaces the whole file**, including
   other layers. To add a layer use `OUTPUT="ogr:dbname='file.gpkg' table=\"name\"
-  (geom)"`. A plain `OUTPUT=` pointing at the GPKG you are reading from wipes it first,
-  so the result comes out empty. Chain through a temporary file instead.
+  (geom)"`. Never write into the GPKG you are reading from: a plain `OUTPUT=` wipes it
+  first, and the table syntax fails with `Loading of layer failed` and leaves an empty
+  layer behind. Chain through a temporary file instead.
 - Add `--json` (e.g. `run native:clip --json -- …`) for machine-readable results. The output paths are in
   `results`.
 

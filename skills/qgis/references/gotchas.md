@@ -1,9 +1,9 @@
-# Gotchas (QGIS 4.4.0, macOS)
+# Gotchas (QGIS 4.4.1, macOS)
 
 ## Environment
 - **Bare `qgis_process` gives `Cannot find proj.db`** (and `GDAL_DATA is not defined`),
   and `--version` shows an empty EPSG registry. In 4.2 every CRS lookup then failed
-  silently. In 4.4.0 plain EPSG reprojections (EPSG:23700, UTM) still came out right
+  silently. In 4.4.1 plain EPSG reprojections (EPSG:23700, UTM) still came out right
   through QGIS's own CRS database, but PROJ-only features (grids, transform pipelines
   from proj.db) are still missing, so never rely on it. **The bundled python3.12 dies with `No module named
   'encodings'`** unless `PYTHONHOME=Contents/Frameworks` (what the bundle's own
@@ -60,8 +60,9 @@
   `actionOnExistingFile = CreateOrOverwriteLayer`.
 - **A plain `OUTPUT=x.gpkg` while reading from `x.gpkg` gives an empty layer**: the
   file is replaced before it is read. Writing a *new table* into the source GPKG with the
-  table syntax came out complete in 4.4.0 (it was empty in 4.2), but a temporary file is
-  still the safe route.
+  table syntax fails in 4.4.1 (exit 1, `Could not create layer … Loading of layer failed`)
+  and leaves an empty table behind; it worked in 4.4.0. Go through a temporary file. Adding
+  a table to a GPKG that is *not* the input works.
 - **Memory layers aren't saved in a `.qgz`.** Persist them to a GPKG first and repoint
   them with `setDataSource`.
 - Shapefile truncates field names to 10 characters and needs sidecar files. Prefer GPKG
