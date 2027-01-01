@@ -19,7 +19,7 @@ import sys
 import tempfile
 import zlib
 
-PINNED_VERSION = "0.79.0"
+PINNED_VERSION = "0.80.0"
 APP_CLI = "/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli"
 _CLI = None
 
@@ -351,8 +351,24 @@ class Session:
     def cmd(self, command_id, params=None):
         return self.tool("execute", {"command": command_id, "params": params or {}, "verbose": False})
 
-    def open(self, path):
-        return self.tool("open", {"path": os.path.realpath(path)})
+    def open(self, path, use_rebuilt=False):
+        """Open a design or part; return its warnings that name a body kept as it was saved.
+
+        A design from an older release can hold a body this version builds differently. A
+        session then keeps the saved body as a base feature, which no longer follows edits of
+        earlier features or parameters, while `solidcraft-cli eval` and `run` use the rebuilt one.
+        use_rebuilt=True switches to the rebuilt bodies, and returns what is still kept.
+        """
+        def kept(res):
+            warnings = res.get("warnings") if isinstance(res, dict) else None
+            return [w for w in warnings or [] if "as it was saved is kept" in str(w)]
+
+        found = kept(self.tool("open", {"path": os.path.realpath(path)}))
+        if found and use_rebuilt:
+            res = self.cmd("timeline.use_rebuilt", {})
+            still = res.get("still_saved") if isinstance(res, dict) else None
+            return ["still kept as saved: %s" % b for b in still or []]
+        return found
 
     def save(self, path):
         return self.tool("save", {"path": os.path.realpath(path)})

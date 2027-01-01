@@ -18,7 +18,7 @@ SolidCraft's recovery folder, and refuses any other path. The skill never passes
 `--allow-any-path`. The plain `eval`, `run` and `snapshot` subcommands read and write as
 the user, so keep their paths to the task's folders.
 
-**Without `--allow-path`, a 0.79.0 MCP server can read, write and delete in every folder the user
+**Without `--allow-path`, an MCP server since 0.79.0 can read, write and delete in every folder the user
 can** (reproduced: a save to an unrelated folder works; 0.78.0 refused it with "outside the folders
 this agent may use"). `--allow-any-path` also cancels an `--allow-path` beside it. This applies to the
 plain `solidcraft-cli mcp` entry described [below](#config-the-app-writes) too, and to agents
@@ -77,5 +77,5 @@ Each script starts one `solidcraft-cli mcp --headless` child (the app's copy sho
 exits, on success, on an error, on Ctrl-C, SIGTERM or SIGHUP, and at interpreter exit.
 The order is EOF on stdin, then terminate, then kill (`sclib.Session.close`). A script
 killed with SIGKILL cannot clean up, but its child gets EOF on stdin and exits on its
-own once its current call ends. Checked against 0.79.0:
+own once its current call ends. Checked against 0.80.0:
 no headless server was left after success, an error, Ctrl-C, SIGTERM or SIGKILL.

@@ -13,6 +13,9 @@ nothing. Then it saves the copy, exports, and reads both back with `solidcraft-c
 eval`: each changed parameter's new expression, no parameter added, no feature errors,
 volume before and after, and each export's volume against the design's. Exits 1 on any
 failed check. --expect-volume checks the new volume (±--tol %).
+
+A design from an older release can open with a body kept as it was saved, which parameters
+no longer change. --set refuses such a design unless --use-rebuilt is given.
 """
 import argparse
 import json
@@ -40,6 +43,8 @@ def main():
     ap.add_argument("--save", help="the changed copy (.sc or .solidcraft); required with --set")
     ap.add_argument("--out", action="append", default=[], help="export the changed design (repeat)")
     ap.add_argument("--overwrite", action="store_true")
+    ap.add_argument("--use-rebuilt", action="store_true",
+                    help="for a design whose body this version builds differently: work on the rebuilt body, not the saved one")
     ap.add_argument("--expect-volume", type=float)
     ap.add_argument("--tol", type=float, default=0.5)
     a = ap.parse_args()
@@ -69,7 +74,11 @@ def main():
     before = measure(a.design)
     try:
         with Session(dirs) as s:
-            s.open(a.design)
+            kept = s.open(a.design, use_rebuilt=a.use_rebuilt)
+            if kept:
+                sys.exit("error: this design has a body that no longer follows its parameters; nothing was written. "
+                         "Pass --use-rebuilt to work on the body this version builds, and compare the volumes.\n  "
+                         + "\n  ".join(kept))
             known = {p["name"]: p for p in s.cmd("parameters.list", {"filter": "all"}).get("parameters", [])}
             unknown = [n for n in changes if n not in known]
             if unknown:

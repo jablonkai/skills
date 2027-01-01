@@ -26,7 +26,7 @@ import sys
 from sclib import Session, ToolError, load_script, measure, refuse_existing, sha256
 
 MESH_EXT = (".stl", ".obj", ".3mf")
-DESIGN_EXT = (".sc", ".solidcraft")  # 0.79.0 names designs .sc; it still reads and writes .solidcraft
+DESIGN_EXT = (".sc", ".solidcraft")  # since 0.79.0 designs are named .sc; it still reads and writes .solidcraft
 READBACK_EXT = DESIGN_EXT + (".step", ".stp", ".igs", ".iges") + MESH_EXT
 
 
@@ -41,6 +41,8 @@ def main():
     ap.add_argument("--save", help="write the design here (.sc or .solidcraft)")
     ap.add_argument("--out", action="append", default=[], help="export by extension: .step .igs .stl .3mf .obj .glb .urdf (repeat)")
     ap.add_argument("--overwrite", action="store_true")
+    ap.add_argument("--use-rebuilt", action="store_true",
+                    help="for a design whose body this version builds differently: work on the rebuilt body, not the saved one")
     ap.add_argument("--expect-volume", type=float, help="total volume in mm³")
     ap.add_argument("--expect-size", type=float, nargs=3, metavar=("X", "Y", "Z"), help="overall bbox size in mm")
     ap.add_argument("--expect-bodies", type=int)
@@ -70,7 +72,11 @@ def main():
     try:
         with Session(dirs) as s:
             if a.inp:
-                s.open(a.inp)
+                kept = s.open(a.inp, use_rebuilt=a.use_rebuilt)
+                if kept:
+                    report["kept_as_saved"] = kept
+                    print("warning: a body of the input is kept as it was saved and does not follow edits of earlier "
+                          "features or parameters; --use-rebuilt works on the rebuilt one", file=sys.stderr)
             if steps:
                 s.batch(steps)
             if a.save:

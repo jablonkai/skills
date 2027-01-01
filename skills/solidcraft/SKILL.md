@@ -3,31 +3,31 @@ name: solidcraft
 description: 'Automate SolidCraft, the parametric solid-modeling CAD app, headless with solidcraft-cli: build parametric parts from sketch and feature scripts (extrude, holes, fillets, chamfers, shells, patterns, booleans) and save .solidcraft; change named parameters of an existing design and re-export; measure volume, bounding box and mass of designs and STEP/STL parts; export STEP, STL, 3MF and OBJ; render iso, orthographic and section snapshots, with every result read back by eval. Use when the user mentions SolidCraft, solidcraft-cli or a .sc or .solidcraft design file, or wants a part modeled, resized or measured with SolidCraft: "model a mounting plate with four corner holes in SolidCraft", "set wall to 5 mm in this .solidcraft and re-export the STEP", "what is the volume and bounding box of this STEP in SolidCraft", "render an iso and a section view". Not for FreeCAD (freecad), BRL-CAD (brl-cad), 2D drawings or DXF (cadcraft, qcad), PCBs (kicad), or mesh and art modeling (blender).'
 summary: "automate SolidCraft headless with solidcraft-cli — parametric parts from sketch and feature scripts (extrude, holes, fillets, patterns, booleans), named-parameter edits with re-evaluation, volume, bounding-box and mass read-back, STEP/STL/3MF export and import, iso and section snapshots, eval read-back verified"
 category: cad
-compatibility: "Built for SolidCraft 0.79.0 and its bundled solidcraft-cli 0.79.0 (the standalone copy under ~/.local/share/artcraft-cli, also 0.79.0, matches it) on macOS, Python 3.9+; pre-1.0, so command ids may change."
+compatibility: "Built for SolidCraft 0.80.0 and its bundled solidcraft-cli 0.80.0 (the standalone copy under ~/.local/share/artcraft-cli, also 0.80.0, matches it) on macOS, Python 3.9+; pre-1.0, so command ids may change."
 risk: medium
 tags: [solidcraft, cad, parametric, solid-modeling, step, stl, 3mf, headless]
 license: GPL-3.0-only
 metadata:
-  version: "1.16.0"
+  version: "1.17.0"
   author: "Tamás Jablonkai"
 ---
 
 # SolidCraft via solidcraft-cli
 
-SolidCraft is a parametric solid-modeling CAD app. A design (`.sc` in 0.79.0, or `.solidcraft`
+SolidCraft is a parametric solid-modeling CAD app. A design (`.sc` since 0.79.0, or `.solidcraft`
 from an earlier release; both open and save, same format) holds user
 parameters, sketches and a feature timeline (extrude, hole, fillet, pattern…) that
-rebuild when a parameter changes. Every tool is a command in one registry (1304 in
-0.79.0). The same commands run from a script (`solidcraft-cli run`), from a headless MCP
+rebuild when a parameter changes. Every tool is a command in one registry (1346 in
+0.80.0). The same commands run from a script (`solidcraft-cli run`), from a headless MCP
 session (`solidcraft-cli mcp`) and in the app. This skill drives them **headless**, with
 no window open, and checks each result with `solidcraft-cli eval`, a measurement that
-runs independently of the build. Verified against **SolidCraft 0.79.0** with the
-**solidcraft-cli 0.79.0** inside the app on macOS. The software is pre-1.0, so if a
+runs independently of the build. Verified against **SolidCraft 0.80.0** with the
+**solidcraft-cli 0.80.0** inside the app on macOS. The software is pre-1.0, so if a
 pinned id fails, look it up rather than guessing.
 
 ```sh
 SC=/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli   # the app's own copy
-$SC --version          # solidcraft-cli 0.79.0; a copy on PATH can lag behind, so prefer this one
+$SC --version          # solidcraft-cli 0.80.0; a copy on PATH can lag behind, so prefer this one
 ```
 
 ## Pick the route
@@ -56,14 +56,14 @@ to overwrite outputs without `--overwrite`, print JSON and exit 1 on any failed 
 Each starts its own `mcp --headless` server and stops it before it exits, also on an
 error, Ctrl-C or SIGTERM.
 
-- **`sc_run.py SCRIPT [--in F] [--save F.solidcraft] [--out F]… [--expect-volume V] [--tol PCT] [--expect-size X Y Z] [--expect-bodies N]`**
+- **`sc_run.py SCRIPT [--in F] [--save F.solidcraft] [--out F]… [--expect-volume V] [--tol PCT] [--expect-size X Y Z] [--expect-bodies N] [--use-rebuilt]`**
   - SCRIPT is `{"commands":[{"command":ID,"params":{…}}]}`, from a file or inline.
   - The steps run as one all-or-nothing MCP batch with **strict parameter checks**. A
     misspelled key or a failing feature stops the run before anything is applied, and
     the error names the step.
   - After saving and exporting, every output is measured again with `eval`. Each
     export is compared with the design: 0.1 % for STEP, 1 % for meshes.
-- **`sc_params.py IN [--all] [--set NAME=EXPR …] --save OUT [--out F]… [--expect-volume V]`**
+- **`sc_params.py IN [--all] [--set NAME=EXPR …] --save OUT [--out F]… [--expect-volume V] [--use-rebuilt]`**
   - With no `--set` it lists parameters.
   - With `--set` it first refuses unknown names, then applies all values at once.
   - Then it checks each saved expression, that no parameter was added, and that no
@@ -121,6 +121,10 @@ error, Ctrl-C or SIGTERM.
   as `"wall + (30 - wall)/2"` or sketch dimensions with expression values. A slot's
   plain-number `width` isn't even held: it changes when a parameter moves the slot's ends.
 - **STEP has no history.** It opens as one base feature, so edits go on top.
+- **A design from an older release can open with a body kept as it was saved**, which parameters no
+  longer change. `sc_params.py --set` refuses it and `sc_run.py` reports it under `kept_as_saved`;
+  `--use-rebuilt` works on the body this version builds
+  ([gotchas.md](references/gotchas.md#files-and-runs)).
 - **Mass uses 1.29 g/cm³** until a material is assigned or `body.mass` gives the body its real mass.
   Pattern and mirror copies take the source's material since 0.78.0, so an older design can weigh more now.
 - **An MCP session has no folder limit unless it gets `--allow-path`** (changed in 0.79.0; 0.78.0
@@ -159,7 +163,7 @@ the default.
 ## References
 
 - [references/cli.md](references/cli.md): subcommands, script format, `eval` JSON, formats, MCP tools.
-- [references/commands.md](references/commands.md): command ids by task, pinned to 0.79.0.
+- [references/commands.md](references/commands.md): command ids by task, pinned to 0.80.0.
 - [references/recipes.md](references/recipes.md): the plate, the bracket and its parameter edit, STEP inspection, a flange with a bolt circle, mesh export, history scripts.
 - [references/gotchas.md](references/gotchas.md): silent failures and surprises.
 - [references/security.md](references/security.md): file access, the app's control channel, config the app writes.
