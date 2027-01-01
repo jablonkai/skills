@@ -1,4 +1,4 @@
-# notecraft-cli 0.0.46 reference
+# notecraft-cli 0.0.47 reference
 
 There is no `--help` and no `help`: with a notebooks folder named they fail as an unknown
 command, without one `--help` hung until killed. `notecraft-cli` alone prints the usage line. Only the
@@ -87,4 +87,5 @@ outside the notebooks folder (list in [gotchas.md](gotchas.md)); `notecraft-cli 
 them. 0.0.46 adds three commands (`page.insert_calendar`, `page.insert_object`,
 `page.box_background`, all of which a session accepts) and the calendar parameters of
 `page.from_template`; nothing was removed, and the usage line and the ten MCP tools are the same as
-in 0.0.45.
+in 0.0.45. 0.0.47 changes nothing headless: its registry, usage line, `import` help and MCP tools are
+identical to 0.0.46 (its notes list only changes in the app window, such as pasting and stickers).
