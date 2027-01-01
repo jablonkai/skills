@@ -3,7 +3,7 @@ name: apple-photos
 description: 'Query, export and organise the Apple Photos library on macOS: osxphotos for read-only searches by date, year, place, GPS area, people, keywords and albums, per-year statistics, and exports of originals or edited versions with XMP/JSON sidecars as resumable --update runs; Photos'' AppleScript for creating albums from a query and importing files. Read-only and local by default. Use for "export all photos from our Lisbon trip in May 2023 with XMP sidecars", "make an album of everything tagged hiking", "how many photos did I take each year", "which people appear most in my library", "import this folder into Photos into an album", "back up my Photos originals by year". Not for editing pixels or retouching (use gimp or krita), Lightroom or other catalogs, converting or resizing image files outside Photos, video transcoding (use handbrake), iCloud web or shared albums, or bulk metadata rewrites unless the user explicitly asks.'
 summary: "query, export and organise the Apple Photos library with osxphotos and AppleScript — searches by date, place, people and keywords, yearly statistics, original or edited exports with XMP sidecars, albums from a query, and file import"
 category: mac-automation
-compatibility: "Built for Photos 12.0 with osxphotos 0.78.3."
+compatibility: "Built for Photos 12.0 with osxphotos 0.78.4."
 risk: medium
 tags:
     - photos
@@ -13,7 +13,7 @@ tags:
     - export
 license: GPL-3.0-only
 metadata:
-  version: "1.0.7"
+  version: "1.1.0"
   author: "Tamás Jablonkai"
 ---
 
@@ -29,7 +29,7 @@ Two surfaces, split by direction:
   items, importing files. AppleScript always acts on **the library Photos has open**,
   so the write helpers check which library that is before they change anything.
 
-Verified against **Photos 12.0 with osxphotos 0.78.3**.
+Verified against **Photos 12.0 with osxphotos 0.78.4**.
 
 ## Privacy rules (read first)
 
@@ -77,6 +77,7 @@ bash $S/photos.sh --check     # osxphotos path/version, Photos version, readable
 | "taken in Lisbon" | `--place Lisbon` only works after Photos has geocoded the items (it can be empty on new imports). Reliable: a GPS box, `--query-eval 'photo.location[0] is not None and abs(photo.location[0]-38.72)<0.3 and abs(photo.location[1]+9.14)<0.3'` (≈30 km). Try `--place`, and fall back to the box if the count is 0 or too small |
 | "tagged hiking" | `--keyword hiking -i`. Without `-i`, matching is case-sensitive and misses `Hiking`. It's always an exact keyword match, so `hiking-boots` is excluded either way |
 | "with Anna" / "in album X" | `--person "Anna"` / `--album "X"`. Repeating the same flag ORs its values; different flags AND together |
+| "my 4 and 5 star photos" | `--rating 4-5` (`0` = unrated; repeat for OR). Needs star ratings, macOS 27+ |
 | "originals" / "edited versions" / "both" | `--skip-edited` / `--skip-original-if-edited` / the default (it exports the original plus `NAME_edited.ext` for edited items) |
 | "with XMP sidecars" | `--sidecar XMP` writes `NAME.jpg.xmp`. Add `--sidecar-drop-ext` for `NAME.xmp` (what Lightroom and darktable expect) |
 | "by year/month folders" | `--directory "{created.year}/{created.mm}"` |

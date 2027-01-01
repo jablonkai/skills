@@ -1,6 +1,6 @@
 # obs-websocket v5 — condensed API reference
 
-Checked against **OBS 33.0.3 / obs-websocket 5.7.6** (151 requests). The authoritative spec,
+Checked against **OBS 33.1.0 / obs-websocket 5.7.6** (151 requests). The authoritative spec,
 with every field and event, is
 [protocol.md](https://github.com/obsproject/obs-websocket/blob/master/docs/generated/protocol.md).
 On any other version, `call("GetVersion")["availableRequests"]` lists what exists.
@@ -147,7 +147,9 @@ Video: `color_filter_v2` (`brightness`, `contrast`, `saturation`, `gamma`, `hue_
 `gpu_delay`, `hdr_tonemap_filter`.
 Audio: `noise_suppress_filter_v2` (`method` rnnoise/speex, `suppress_level`), `noise_gate_filter`,
 `gain_filter` (`db`), `compressor_filter`, `limiter_filter`, `expander_filter`,
-`upward_compressor_filter`, `basic_eq_filter`, `invert_polarity_filter`, `async_delay_filter`, `vst_filter`.
+`upward_compressor_filter`, `basic_eq_filter`, `invert_polarity_filter`, `async_delay_filter`,
+`vst_filter` (VST 2), `vst3_filter` (VST 3, OBS 33.1+). Both VST kinds report empty default settings;
+have the user pick the plug-in in the Filters dialog (`OpenInputFiltersDialog`).
 
 ## Status codes
 

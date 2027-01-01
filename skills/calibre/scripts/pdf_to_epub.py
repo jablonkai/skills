@@ -5,6 +5,8 @@ pass over the result, then a quality report.
         [--title T --authors "A"] [--cover c.jpg] [--keep-headers] [--no-unwrap] [--dry-run]
 
 Repair pass (calibre's own container API, so the EPUB stays valid):
+  - words the PDF stores with soft hyphens are rejoined: calibre turns each soft hyphen
+    into a space ("con tin ues" -> "continues"), the PDF's own text says where
   - words split by a line-break hyphen are rejoined when the joined word is in
     calibre's dictionary or used elsewhere in the book ("con-tinued" -> "continued";
     "well-known" stays), including splits across two paragraphs and splits with the
@@ -26,14 +28,45 @@ from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cal_common import emit, fail, read_meta, tool  # noqa: E402
-from ebook_check import PAGE_NO, SCENE, SPLIT, SPLIT_END, Speller, epub_report, pdf_report, smell_list  # noqa: E402
+from ebook_check import PAGE_NO, SCENE, SPLIT, SPLIT_END, Speller, epub_report, pdf_report, pdf_text, smell_list  # noqa: E402
 
 XHTML = "http://www.w3.org/1999/xhtml"
+SOFT_HYPHENATED = re.compile(r"[^\W\d_]+(?:\u00ad\s*[^\W\d_]+)+")
 END_PUNCT = re.compile(r"[.!?:;\"'”’)\]…]\s*$")
 
 
 def text_of(el):
     return re.sub(r"\s+", " ", "".join(el.itertext())).strip()
+
+
+def soft_hyphen_joiner(pdf, joined):
+    """A function that rejoins words broken at the PDF's soft hyphens, or None when it has
+    none. Fragments that also occur as separate words in the PDF ("in to") stay apart."""
+    text = pdf_text(pdf)
+    words = {tuple(re.split(r"\u00ad\s*", w)) for w in SOFT_HYPHENATED.findall(text)}
+    if not words:
+        return None
+    plain = " " + " ".join(re.findall(r"\w+", re.sub(r"[-\u00ad]", " 0 ", SOFT_HYPHENATED.sub(" 0 ", text)))) + " "
+    by_first = {}
+    for parts in sorted(words, key=len, reverse=True):
+        if f" {' '.join(parts)} " not in plain:
+            rx = re.compile(r"[\s\u00ad]*-?[\s\u00ad]*".join(map(re.escape, parts)) + r"(?!\w)")
+            by_first.setdefault(parts[0], []).append((rx, "".join(parts)))
+
+    def join(s):
+        out, pos = [], 0
+        for m in re.finditer(r"[^\W\d_]+", s):
+            if m.start() < pos:
+                continue
+            for rx, word in by_first.get(m.group(), ()):
+                hit = rx.match(s, m.start())
+                if hit and hit.group() != word:
+                    out += [s[pos:m.start()], word]
+                    pos = hit.end()
+                    joined[word] += 1
+                    break
+        return "".join(out) + s[pos:]
+    return join
 
 
 def merge_into(p, q):
@@ -70,6 +103,19 @@ def repair(path, args, speller_langs):
     title_l = (meta["title"] or "").lower()
     authors_l = [a.lower() for a in meta["authors"]]
 
+    # pass 0: soft hyphens, before the vocabulary is taken from the text
+    joined = Counter()
+    join_soft = soft_hyphen_joiner(args.pdf, joined)
+    for name in spine if join_soft else ():
+        for el in c.parsed(name).iter(f"{{{XHTML}}}*"):
+            for attr in ("text", "tail"):
+                v = getattr(el, attr)
+                nv = join_soft(v) if v else v
+                if nv != v:
+                    setattr(el, attr, nv)
+                    c.dirty(name)
+    soft_joined = sum(joined.values())
+
     # pass 1: vocabulary + paragraph census
     vocab, counts = Counter(), Counter()
     for name in spine:
@@ -88,7 +134,7 @@ def repair(path, args, speller_langs):
                 or bool(re.search(r"\d", t)))
 
     stats = Counter()
-    joined, removed_headers = Counter(), Counter()
+    removed_headers = Counter()
 
     def join_words(text):
         def fix(m):
@@ -191,7 +237,8 @@ def repair(path, args, speller_langs):
     if not args.dry_run:
         c.commit()
     return {
-        "words_rejoined": sum(joined.values()), "rejoined_examples": dict(joined.most_common(12)),
+        "words_rejoined": sum(joined.values()), "soft_hyphen_words_rejoined": soft_joined,
+        "rejoined_examples": dict(joined.most_common(12)),
         "page_numbers_removed": stats["page_numbers_removed"],
         "running_headers_removed": dict(removed_headers),
         "paragraphs_merged": stats["paragraphs_merged"],
