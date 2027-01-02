@@ -1,4 +1,4 @@
-# Gotchas (SolidCraft 0.80.0)
+# Gotchas (SolidCraft 0.81.0)
 
 ## Silent failures
 
@@ -27,7 +27,7 @@
   on a cylinder, sphere or cone (0.71.0 dropped the diameter), or an arc whose `end`
   and `sweep` differ. Since 0.73.0 a sketch circle or polygon is refused too; 0.72.1 kept the
   radius and dropped the diameter, with exit 0. Give one of them.
-- **Known wrong parts without a warning in 0.80.0** (from the vendor's release notes, not
+- **Known wrong parts without a warning in 0.81.0** (from the vendor's release notes, not
   reproduced here unless it says so). Measure the volume and take a section after these:
   - a fillet or chamfer along the foot of a wall with a hole, pin, tube, boss, slot or groove in its
     way, or with a radius larger than the floor, the wall or the strip beside it: keep the radius
@@ -58,8 +58,7 @@
     both in one;
   - a fillet in the inside corner of an L with a radius larger than both legs, or in an inside corner
     over two chamfers when a slot or pocket cuts into it (up to 3 % small): make the opening afterwards;
-  - a variable fillet round a circular edge: the start point given is ignored, and the radius
-    between the points can be slightly off;
+  - a variable fillet round a circular edge: the radius between the points can be slightly off;
   - moving a face that already has a fillet or chamfer on its edge: `solid.offset_face` can resize or
     drop the chamfer, and `solid.transform_face` also leaves the fillet behind. Move the face first, then
     make the fillet or chamfer;
@@ -102,11 +101,34 @@
     millimetres: write `0.25 in`;
   - joins and cuts where two faces all but touch, or between pieces of one ball: let the
     parts overlap clearly. A join of several bodies at once now also fills gaps up to about 0.01 mm;
-  - a STEP import whose solids share a wall, which can come in with material missing.
+  - a STEP import whose solids share a wall, which can come in with material missing;
+  - a chamfer on a long edge of a flat on a tapered shaft, which can take off many times too much, even at
+    small sizes, or one with an angle close to the largest the edge allows;
+  - a fillet or chamfer whose edge ends in a valley between two sloped faces: make it before the slopes;
+  - a loft through three sketches with an angle, strength or G1 to G3 at an end, which can run past an end
+    sketch, or one whose guide rail bulges out and runs on past the sections: end the rail on them;
+  - `solid.transform_face` on a wall, top or bottom of a closed hollow, which can fill the whole hollow;
+  - `face.delete` on several chamfered bosses or pockets at once without their chamfers: pick the chamfers
+    too, or use one step for each;
+  - a perforation without its cut into the solid (off by default): the STL or STEP has no holes;
+  - a hole that runs to an object in a component that was moved: measure its depth;
+  - after a parameter change: a two-distance chamfer whose distances swap sides, two tangent circles that
+    end up one inside the other (give the centre distance instead), and a fillet, chamfer, face move or shell
+    on a thickened flat sheet that moves to another side.
 
   Measured distances can be wrong too: between two round faces `inspect.measure` can read too
   large (vendor notes: by up to 10 mm for two cylinders at an angle). Give one part as a whole body.
 
+  Fixed in 0.81.0, so check parts built in 0.80.0 or earlier: a patterned or mirrored copy of a hole that starts
+  above the part, which was as deep as if it started on the face (reproduced: a 60×20×10 block, Ø4, from 5 mm
+  above, depth 10, three in a row: 11685.8 instead of 11811.5 mm³, with exit 0), `face.delete` on the walls and
+  top of a chamfered boss, which left part of it (reproduced, a fault of 0.80.0 alone: 16972 instead of
+  16000 mm³), a variable fillet on a whole round rim, which ignored `start` (reproduced: same volume, but the
+  radii sat elsewhere on the rim) and, by the vendor's notes, a shell of a tank that widens upwards, which came
+  out almost solid (now refused), a cut through a hole touching a sheet-metal bend line, a loft
+  through three sketches with the middle one close to an end, a steep chamfer on a leaning flat, a thread
+  beside a counterbore, and a rib lost at one exact distance of `solid.offset_face` (now refused). A design saved
+  with one of these opens as it was saved, with a message.
   Fixed in 0.80.0, so check parts built in 0.79.0 or earlier: a chamfer wider than the gap to a pin or
   round boss, which cut under it (reproduced: a 40×40×10 plate, Ø6 pin 2 mm from the edge, 4 mm chamfer:
   15962.7 instead of 15969.6 mm³, with exit 0; two distances, or a distance and an angle, are now refused
@@ -225,10 +247,10 @@
   (some shells, variable fillets, sketches on a converted mesh whose parts run through each other) open as saved but
   stop following edits; don't save over such a file. Since 0.71.0 a join that would lose part of a body, and a
   cut that would leave the body whole with the tool inside it, are refused.
-- **A design from an older release can hold a body that 0.80.0 builds differently, and the routes
+- **A design from an older release can hold a body that 0.81.0 builds differently, and the routes
   disagree on it.** `eval` and `run` (also `run --in … --out`) use the rebuilt body and only warn on
   stderr. An MCP session and the app keep the saved body as a base feature that no longer follows
-  earlier features or parameters: the chamfer plate above, saved by 0.79.0 and its length set from 40 to
+  earlier features or parameters: the chamfer plate above, saved by 0.79.0, opened in 0.80.0 and its length set from 40 to
   60, stayed 40 mm long with exit 0, and the CLI's `run --param` gave 60. `sc_params.py --set`
   now refuses such a design, `sc_run.py` warns and lists it under `kept_as_saved`, and `--use-rebuilt`
   runs `timeline.use_rebuilt` first (23809.6 mm³ at 60 mm, as calculated). Tell the user when the
@@ -247,6 +269,10 @@
   2000 instead of 1500 mm³, with exit 0), so check such designs.
 - **An export can't replace a design since 0.79.0.** `file.export` with `format: "step"` to an existing
   `part.sc` is refused; 0.78.0 wrote the STEP over the design with exit 0.
+- **`surface.thicken` with `faces` leaves the copied face behind as a hidden sheet** (`Body1`, no volume).
+  `eval` shows it under `open_bodies_skipped` and STEP reads back right, but an STL of the whole design comes out
+  open, with no volume, so `sc_run.py --out part.stl` fails its check. Remove the sheet with a last step
+  `solid.remove {"bodies": ["Body1"]}`, or export with `visible_only: true` (both: 8800 mm³, closed).
 - **`--save` must not be the input file.** Write `NAME-v2.solidcraft`. `file.save {}` in a
   session also overwrites the opened file.
 - **Saving over an existing design leaves `NAME.sc.bak` beside it** (the previous file),
@@ -278,6 +304,6 @@
   `--in`, and refuses `--connect` (`exec doesn't take --connect`; earlier releases
   ignored the flag silently).
 - **The CLI on PATH may be older than the app** (0.22.1 against 0.25.0 once, 0.57.0
-  against 0.58.0 later; matching from 0.59.0 to 0.80.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
+  against 0.58.0 later; matching from 0.59.0 to 0.81.0). Commands it lacks, such as `solid.cone`, fail as unknown, and it refuses
   designs saved by the newer app (`format 41; reads up to 36`). Use the app's copy,
   which `sclib.cli()` picks.

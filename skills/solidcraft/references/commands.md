@@ -1,7 +1,7 @@
-# Command ids by task (pinned to 0.80.0)
+# Command ids by task (pinned to 0.81.0)
 
-These ids were checked against `solidcraft-cli commands` from SolidCraft 0.80.0, which
-has 1346 commands. The parameter shapes are long and change between releases, so look
+These ids were checked against `solidcraft-cli commands` from SolidCraft 0.81.0, which
+has 1347 commands. The parameter shapes are long and change between releases, so look
 them up instead of copying them from here:
 - `sc_commands.py WORD…` for one-line signatures;
 - `sc_commands.py --id ID` for the full text and the typed signature, `--schemas` for the
@@ -31,6 +31,41 @@ In the parameter shapes, `expr` means a number in mm, or text such as `"thicknes
 | Views | `view.save`, `view.fit`, `view.home` | A view saved in the design can be passed to `snapshot --view NAME` |
 | Sheet metal | `sheet.convert`, `sheet.flange`, `sheet.path_flange`, `sheet.hem`, `sheet.fold`, `sheet.unfold`, `sheet.refold`, `sheet.rules`, `sheet.flat_pattern`, `sheet.export_dxf`, `sheet.export_bend_table` | Bend rules, the segment contract and a worked part: `sc_commands.py --doc solidcraft-sheetmetal/reference.md` |
 | Components | `component.create`, `component.activate`, `component.move_bodies`, `component.mirror` (new in 0.59.0), `joint.*`, `motion.*` | Assemblies and mechanisms: `sc_commands.py --doc solidcraft-mechanisms` |
+
+**Changed in 0.81.0:** the registry grew from 1346 to 1347 ids (`annotation.rebind`), diffed against the
+0.80.0 CLI's own registry; none removed. Exercised, with hand-calculated results where there is a number;
+0.80.0 refuses each of these:
+- `surface.thicken {faces: [[x,y,z]], thickness, operation?}` thickens faces of a solid (2 mm on the top of a
+  20 mm cube: 800 mm³ as a new body, 8800 joined). It leaves a hidden sheet behind, see
+  [gotchas.md](gotchas.md#files-and-runs);
+- `solid.hole` takes `min_wall`, and the hole warns when less is left (Ø4, 3 mm from the side, 1.6 asked:
+  `the wall beside the hole is 1 mm`); the hole is cut all the same;
+- patterns and mirrors copy a `solid.emboss` (a 5×5×1 deboss three times in a 60×20×5 plate: 5925 mm³);
+- `solid.torus` with a tube as wide as the ring or wider (major 10, minor 12: 28515.6 mm³);
+- `surface.extend` with a negative `distance` pulls an edge back (a 30×20 sheet by −5: 450 mm²);
+- `thread_clearance` on `file.export`, with `model_threads`, for printed threads (M8×1.25, 20 long, as STL:
+  826.5 mm³ without, 781.7 with 0.1 mm per side; the design keeps its plain Ø8 cylinder);
+- `feature_edges: true` on `file.export_obj` writes the sharp edges as `l` lines;
+- `parts.insert` takes `body_name` and Torx screws (`socket_head_cap_screw_hexalobular`, ISO 14579; also
+  `pan_head_…` and `countersunk_screw_hexalobular`).
+
+**Behaves differently since 0.81.0:**
+- a pattern or mirror copy of a hole that starts above the part, a variable fillet on a whole round rim and
+  `face.delete` on a chamfered boss give another, right shape ([gotchas.md](gotchas.md#silent-failures)). A
+  design saved by 0.80.0 with such a hole keeps its old body in a session until `timeline.use_rebuilt`;
+- by the vendor's notes: a tapped hole beside a counterbore or across a slot gets its whole thread, welds
+  saved earlier can be laid again on opening, an emboss whose profile runs past the picked side is refused,
+  a linked part's value is refused until `component.update_links` has run, and a sweep along a helix takes
+  6 to 10 times as long as in 0.79.0 (use `solid.coil`).
+
+Also new, not exercised: `annotation.rebind` (a dry run only), `failing` in the replies of `edit.undo`,
+`edit.redo` and the history marker, `sketch_notes` on `parameters.change`, `narrow_face` and `loose_edge`
+findings and `tolerance_mm` on `inspect.check_body`, `x|y|z` on `sketch.project_to_surface`, several `faces`
+on `surface.untrim`, a guide rail with G1/G2 ends on `surface.loft`, angle strips off solid edges on
+`surface.extend`, `material` on `frame.member` and `frame.end_plate`, `follow` on `material.assign`,
+`shapes: "simple"` on `canvas.to_sketch`, `whole` on `canvas.edit`, `bevel_edges` in
+`form.prototype.topology`, `outputs` on `render.batch` and `follow_edge_lines` on drawing views. The 42
+MCP tools are the same. All six recipes rebuilt to the same volumes.
 
 **Changed in 0.80.0:** the registry grew from 1304 to 1346 ids, diffed against the 0.79.0 CLI's
 own registry; none removed. Exercised, with hand-calculated results where there is a number; 0.79.0
