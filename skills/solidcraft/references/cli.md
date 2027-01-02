@@ -1,11 +1,11 @@
-# solidcraft-cli 0.80.0
+# solidcraft-cli 0.81.0
 
 Use the CLI inside the app (`/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli`).
 A separately installed standalone copy (`~/.local/bin/solidcraft-cli`, a link into
 `~/.local/share/artcraft-cli/solidcraft/current/`, itself a link to a version folder
-such as `0.80.0/`; there is no `artcraft-cli` command on PATH) can be
+such as `0.81.0/`; there is no `artcraft-cli` command on PATH) can be
 older: it was once 0.22.1, with 461 commands instead of 493, and at the 0.58.0 check it
-was still 0.57.0. At 0.59.0, 0.60.1, 0.60.2, 0.61.0, 0.62.0, 0.63.0, 0.64.0, 0.65.0, 0.66.0, 0.67.0, 0.68.0, 0.69.1, 0.70.0, 0.71.0, 0.72.0, 0.72.1, 0.73.0, 0.74.0, 0.75.0, 0.76.0, 0.77.0, 0.78.0, 0.79.0 and 0.80.0 both copies match (same version, help text and
+was still 0.57.0. At 0.59.0, 0.60.1, 0.60.2, 0.61.0, 0.62.0, 0.63.0, 0.64.0, 0.65.0, 0.66.0, 0.67.0, 0.68.0, 0.69.1, 0.70.0, 0.71.0, 0.72.0, 0.72.1, 0.73.0, 0.74.0, 0.75.0, 0.76.0, 0.77.0, 0.78.0, 0.79.0, 0.80.0 and 0.81.0 both copies match (same version, help text and
 registry), and without the app the standalone copy works on its own. When they differ,
 `sclib.cli()` warns and uses the app's copy.
 The files differ: the app's `solidcraft-cli` is a small launcher that runs the app binary
@@ -16,7 +16,7 @@ and shows as `solidcraft-cli …`.
 
 ```sh
 SC=/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli
-$SC --version          # solidcraft-cli 0.80.0
+$SC --version          # solidcraft-cli 0.81.0
 $SC --help             # the full usage text below
 ```
 
@@ -65,12 +65,13 @@ format. `eval` and `run` replay it.
 `--camera` takes `{target:[x,y,z], yaw, pitch, distance, fov?}` in mm and radians.
 `--section` takes `z=27` (keeps the smaller side), `z=27,flip`, `XY`, `XZ` or `YZ`.
 Two global flags work with any subcommand: `--max-file-size 2GB` reads STEP and design
-files above the 512 MB / 256 MB defaults, and `--debug` logs to stderr. The 0.80.0 help (no new flags; the folder-limit flags of `mcp` are from 0.79.0; `compare` and `eval --fail-on-warnings` are from 0.78.0; `snapshot --threads` is from 0.75.0; with `snapshot --labels bodies`, new since 0.62.0) also
+files above the 512 MB / 256 MB defaults, and `--debug` logs to stderr. The 0.81.0 help (no new flags; the folder-limit flags of `mcp` are from 0.79.0; `compare` and `eval --fail-on-warnings` are from 0.78.0; `snapshot --threads` is from 0.75.0; with `snapshot --labels bodies`, new since 0.62.0) also
 lists plugin-session flags (`--plugins-dir DIR`, `--keep-plugin-approvals`, `--plugin-limits F.json`) and
 `render --legacy-memory-admission`; the skill uses none of them. `run --timings`
 (with `--profile` for the kernel's share) prints per-step milliseconds for a slow script.
 `run` and `eval --fail-on-import-warnings` (new in 0.68.0) exit 1 on any STEP, mesh or point-cloud
 input warning before anything is written, even with `--allow-errors`; a clean STEP exits 0.
+Since 0.81.0 it also stops on a file that a step of the script imports (vendor notes, not exercised).
 `--fail-on-missing-fonts` (new in 0.71.0, not exercised) does the same when a design's sketch text
 uses a font this machine lacks, which otherwise only warns on stderr.
 Since 0.80.0 a failed `run` names the files its own steps had already written (`file.save`,
@@ -133,7 +134,7 @@ which:
   temp folder. Since 0.79.0 there is **no limit without `--allow-path`**; `--require-allow-path` refuses
   to start then (`needs at least one --allow-path DIR`), so pass both. `--allow-any-path` lifts the
   limit even beside `--allow-path`; don't use it;
-- `tools/list` names only the core tools in 0.80.0 (`find_commands`, which takes `fields` since 0.76.0 to return only those, `call_command`,
+- `tools/list` names only the core tools in 0.81.0 (`find_commands`, which takes `fields` since 0.76.0 to return only those, `call_command`,
   `batch`, `run_script` (new in 0.67.0, see below), `measure`, `inspect_design`, `body_topology`, `screenshot` (core since
   0.60.1), `conjure_mode` (new in 0.70.0), `skill_reference`, `pending`);
   every other tool still answers by name, which is how the scripts call them, and

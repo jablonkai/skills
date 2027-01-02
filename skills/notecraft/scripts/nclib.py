@@ -18,7 +18,7 @@ import subprocess
 import sys
 import tempfile
 
-PINNED_VERSION = "0.0.47"
+PINNED_VERSION = "0.0.48"
 REAL_FOLDER = os.path.realpath(os.path.expanduser("~/Documents/NoteCraft"))
 TREE_LINE = re.compile(r"^( *)(.*?)  \[([a-z-]+)(?:, (html|md))?\]  (\S.*)$")
 # Commands an MCP session refuses since 0.0.43 ("takes a path outside the notebooks folder and
